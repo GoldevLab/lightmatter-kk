@@ -1,0 +1,1097 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seminario I · Lightmatter</title>
+<meta name="description" content="Seminario I de la tesis: respuesta óptica lineal, función dieléctrica y relaciones de Kramers–Kronig. Golfredo Pérez Fernández, Universidad de los Andes.">
+<link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="assets/css/deck.css">
+<style>
+  .figbox { display: flex; flex-direction: column; gap: 22px; height: 100%; }
+  .figbox > .view { flex: 1; min-height: 0; position: relative; }
+  /* hoja de ruta */
+  .route { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 80px; height: 100%; align-items: center; }
+  .route h3 { font-family: var(--display); font-weight: 400; font-size: 62px; line-height: 1.04; margin-bottom: 8px; }
+  .route .when { font-family: var(--mono); font-size: 22px; color: var(--mute); margin-bottom: 44px; }
+  .route ul { list-style: none; position: relative; display: flex; flex-direction: column; gap: 34px; padding-left: 44px; }
+  .route ul::before { content: ""; position: absolute; left: 8px; top: 16px; bottom: 16px; width: 2px; background: var(--line-2); }
+  .route li { position: relative; font-size: 35px; line-height: 1.25; color: var(--ink-2); }
+  .route li::before { content: ""; position: absolute; left: -44px; top: .42em; width: 20px; height: 20px; border-radius: 50%; background: var(--bg); border: 3px solid var(--lm); }
+  .route .c2 li::before { border-color: var(--e2); } .route .c3 li::before { border-color: var(--e1); }
+  .route .ink { color: var(--ink); }
+  /* flujo de dos caminos */
+  .flow { display: flex; flex-direction: column; gap: 14px; }
+  .flow .node { border: 1.5px solid var(--line-2); border-radius: 12px; padding: 14px 24px; font-size: 27px; color: var(--ink-2); width: fit-content; max-width: 100%; }
+  .flow .node.lm { border-color: var(--lm); color: var(--ink); background: color-mix(in srgb, var(--lm) 7%, transparent); }
+  .flow .arrow { font-family: var(--mono); color: var(--mute); font-size: 26px; padding-left: 28px; line-height: 1; }
+  .big-q { font-family: var(--display); font-size: 62px; line-height: 1.06; max-width: 1400px; text-wrap: balance; }
+  .ans { color: var(--ink-2); font-size: 33px; max-width: 58ch; }
+  .answers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 64px; }
+  .answers h4 { font-family: var(--display); font-weight: 400; font-size: 48px; line-height: 1.08; margin-bottom: 18px; }
+  .big-num { font-family: var(--mono); font-size: 40px; color: var(--ink); }
+  .audit-grid { display: grid; grid-template-columns: auto 1fr auto; column-gap: 40px; row-gap: 0; align-items: baseline; }
+  .audit-grid > * { padding: 18px 0; border-bottom: 1px solid var(--line); }
+  .audit-grid .k { color: var(--ink); font-size: 30px; }
+  .audit-grid .d { color: var(--mute); font-size: 24px; }
+  .audit-grid .v { font-family: var(--mono); font-size: 36px; color: var(--lm); text-align: right; }
+  .qa { display: grid; grid-template-columns: 1fr 1fr; gap: 44px 80px; }
+  .qa h5 { font-weight: 600; font-size: 34px; color: var(--ink); margin-bottom: 6px; line-height: 1.25; }
+  .qa p { font-size: 29px; color: var(--ink-2); line-height: 1.35; }
+  .refs { font-size: 25px; color: var(--ink-2); display: flex; flex-direction: column; gap: 16px; max-width: 1300px; }
+  .refs b { color: var(--ink); font-weight: 600; }
+  .shot { border: 1.5px solid var(--line-2); border-radius: 14px; overflow: hidden; }
+  .shot img { display: block; width: 100%; height: auto; }
+  svg.diagram text { font-size: 23px; }
+</style>
+</head>
+<body>
+
+<div id="stage">
+
+<!-- ═════════ 1 · Portada ═════════ -->
+<section class="slide cover" data-title="Portada">
+  <div data-fig="hero" class="fig" style="position:absolute;inset:0"></div>
+  <div class="veil"></div>
+  <div class="wrap">
+    <div>
+      <h1>Del reflejo a la <em>función dieléctrica</em></h1>
+      <p class="sub">Seminario I. Respuesta óptica lineal, causalidad y la idea que usa Lightmatter para recuperar $\hat\varepsilon$(ω) sin imponer osciladores.</p>
+    </div>
+    <div>
+      <p class="cap" style="margin-bottom:26px;max-width:46em;color:var(--ink-2);font-size:23px">Análisis variacional Kramers–Kronig restringido de espectros ópticos: modelado de la función dieléctrica, validación y comparación con RefFIT</p>
+      <div class="who">
+        <img src="assets/img/ula-white.png" alt="Escudo de la Universidad de los Andes">
+        <div class="names">
+          <b>Golfredo Pérez Fernández</b>
+          <span>Tutor: Juan Martín</span>
+          <span>Universidad de los Andes · Facultad de Ciencias · Mérida, Venezuela</span>
+          <span class="mute">Noviembre de 2026</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Buenas. Soy Golfredo Pérez Fernández, mi tutor es Juan Martín. Hoy presento el primero de tres seminarios de mi trabajo de grado.</p>
+    <p>La idea de toda la tesis cabe en una frase: cuando un espectrómetro mide cuánta luz refleja un cristal, mide un solo número por frecuencia, pero la física del material tiene dos. Hoy vamos a ver, paso a paso, de dónde salen esos dos números y qué los obliga a estar ligados.</p>
+    <p>Al final les muestro Lightmatter, el programa que escribí en Rust, analizando un espectro real, y lo uso para comprobar numéricamente lo que deduje a mano en esta presentación.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 2 · El gancho ═════════ -->
+<section class="slide" data-title="Medimos un número, necesitamos dos">
+  <h2 class="title">Medimos un número. <em>Necesitamos dos.</em></h2>
+  <div class="body">
+    <div class="cols c-4-8">
+      <div class="stack loose">
+        <p class="lede step">Un espectrómetro de reflectividad responde una sola pregunta por frecuencia: <strong>¿cuánta luz vuelve?</strong></p>
+        <p class="lede step">La respuesta del material tiene dos partes: cuánto <span class="c1">se polariza</span> y cuánto <span class="c2">absorbe</span>.</p>
+        <div class="result step eq"><span>$R(\omega)\;\longrightarrow\;\eone(\omega),\ \etwo(\omega)$</span></div>
+      </div>
+      <div style="display:flex;flex-direction:column;height:100%;gap:10px">
+        <div data-fig="r1" data-kind="raw" class="fig" style="flex:1;min-height:0;height:auto"></div>
+        <p class="cap" style="text-align:right">R1.DAT · 4793 puntos · tutorial público de RefFIT</p>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Este es un espectro real: la reflectividad R en función del número de onda, de 20 a 4000 cm⁻¹. Es el archivo R1.DAT del tutorial público de RefFIT, el programa de Kuzmenko, y es el mismo que uso en el seminario tres como caso de estudio.</p>
+    <p>La curva es todo lo que midió el instrumento. Pero el material responde con una función compleja: parte real, que es cuánto se polariza en fase con el campo, y parte imaginaria, que es cuánto absorbe. Dos funciones, un solo dato por frecuencia. Ese es el problema.</p>
+    <p>Pueden pasar el mouse sobre la curva para leer valores. Todo lo que hay en esta presentación que parezca un dato, viene de la corrida real del motor.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 3 · Hoja de ruta ═════════ -->
+<section class="slide" data-title="Hoja de ruta">
+  <h2 class="title">Hoja de ruta de hoy</h2>
+  <div class="body">
+    <div class="route">
+      <div class="step">
+        <h3>De Maxwell a $\hat\varepsilon$</h3>
+        <div class="when">lo que dice la física</div>
+        <ul>
+          <li>Ondas en el vacío</li>
+          <li>Polarización y corriente en un sólido</li>
+          <li class="ink">El truco −iω que crea $\hat\varepsilon$</li>
+          <li>Ecuación de onda y onda plana</li>
+        </ul>
+      </div>
+      <div class="step c2">
+        <h3>De $\hat\varepsilon$ a lo medible</h3>
+        <div class="when">lo que ve el instrumento</div>
+        <ul>
+          <li>n, k y la ley de Beer</li>
+          <li>Conductividad óptica</li>
+          <li class="ink">Reflectividad y la fase perdida</li>
+          <li>ε∞, transmitancia y procesos ópticos</li>
+        </ul>
+      </div>
+      <div class="step c3">
+        <h3>Causalidad y programa</h3>
+        <div class="when">lo que cierra el problema</div>
+        <ul>
+          <li class="ink">Kramers–Kronig, paso a paso</li>
+          <li>La base de triángulos</li>
+          <li>Lightmatter sobre R1.DAT</li>
+          <li>Auditoría de la tesis con el motor</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Esta presentación sigue el capítulo dos y tres de la tesis, y como pidieron en el departamento, la deducción va sin saltar eslabones.</p>
+    <p>Primero, de Maxwell a la función dieléctrica compleja. Segundo, de esa función a lo que sí se puede medir: n, k, absorción, conductividad, reflectividad, transmitancia. Tercero, la restricción que falta: la causalidad, que son las relaciones de Kramers–Kronig. Con eso queda cerrado el problema que resuelve Lightmatter, y lo veremos funcionando.</p>
+    <p>Los tres seminarios son: hoy los fundamentos, el segundo el método variacional y el código en Rust, y el tercero la validación y la comparación con RefFIT.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 4 · Problema inverso ═════════ -->
+<section class="slide" data-title="El problema inverso">
+  <h2 class="title">Reconstruir $\hat\varepsilon$(ω) sin <em>imponer</em> osciladores</h2>
+  <div class="body">
+    <div class="cols c-5-7">
+      <div class="stack loose">
+        <p class="lede step">Se dispone de un espectro <span class="mono">(ω<sub>i</sub>, y<sub>i</sub>, σ<sub>i</sub>)</span>, con <span class="mono">y</span> = R, T, α, n, k, ε₁ o ε₂.</p>
+        <p class="lede step">La incógnita es la función dieléctrica completa en la ventana medida, no una lista de polos de Lorentz decidida de antemano.</p>
+        <p class="small step">Un modelo de osciladores sesga la lectura cuando la muestra no cabe en esas formas. Aquí se busca el <strong>ε₂ causal</strong> que mejor explica los datos.</p>
+      </div>
+      <div class="stack loose">
+        <div class="eq big step">$$\min_{\{A_k\},\,\varepsilon_\infty}\ \Phi=\textcolor{#3ee0c5}{\chi^2_{\text{datos}}}+\textcolor{#b79cff}{P_{\text{suavidad}}}+\textcolor{#ffb44f}{P_{\text{negatividad}}}$$</div>
+        <div class="eq step">$$\chi^2_{\text{datos}}=\sum_{i=1}^{N}\left(\frac{y_i-Q(\omega_i;\{A_k\},\varepsilon_\infty)}{\sigma_i}\right)^{2}$$</div>
+        <p class="small step"><strong>Q</strong> es la proyección de $\hat\varepsilon$ sobre lo que se mide (R, T, α…). Las <strong>A<sub>k</sub></strong> son las alturas de triángulos que describen ε₂. Cómo se minimiza es el Seminario II; hoy toca entender por qué ese ε₂ determina ε₁.</p>
+        <span class="tag lm step">sin abandonar Kramers–Kronig en ningún paso del ajuste</span>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Planteamiento formal. Tengo N puntos: frecuencia, valor medido y error. El valor medido puede ser reflectividad, que es el caso típico, u otra magnitud óptica.</p>
+    <p>La incógnita es la función dieléctrica compleja en la ventana. No quiero ponerle polos de Lorentz a mano, porque si el material no se parece a eso, el modelo me inventa estructura.</p>
+    <p>Lo que busco es el ε₂ causal que, pasado por Kramers–Kronig para obtener ε₁, reproduce lo medido. Φ es la suma de la discrepancia con los datos, más una penalización de suavidad y una de negatividad. Los detalles del minimizador están en el seminario dos. Hoy me concentro en la parte física: de dónde sale cada símbolo.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 5 · Objetivos ═════════ -->
+<section class="slide" data-title="Objetivos de la tesis">
+  <h2 class="title">Qué se propone esta <em>tesis</em></h2>
+  <div class="body">
+    <div class="cols c-5-7">
+      <div class="stack loose">
+        <p class="lede step">Formular e implementar un procedimiento para <strong>modelar $\hat\varepsilon(\omega)$</strong> a partir de espectros ópticos con análisis variacional restringido por Kramers–Kronig.</p>
+        <p class="small step">Y definir pruebas que evalúen la consistencia del resultado bajo las hipótesis del modelo. No una demostración universal de cómo responde el material.</p>
+      </div>
+      <ol class="steps goals">
+        <li class="step"><span>Derivar desde Maxwell las constantes ópticas y su vínculo con $\hat\varepsilon$.</span><em class="tag lm">hoy</em></li>
+        <li class="step"><span>Exponer la base triangular y la minimización por Levenberg–Marquardt.</span><em class="tag">Seminario II</em></li>
+        <li class="step"><span>Especificar cómo entra cada magnitud medible (R, T, α, n, k) en $\chi^2$ y en $\Phi$.</span><em class="tag">Seminario II</em></li>
+        <li class="step"><span>Evaluar consistencia: causalidad, pasividad, reproducción de datos y relaciones algebraicas.</span><em class="tag">Seminario III</em></li>
+        <li class="step"><span>Comparar con RefFIT bajo los mismos criterios y delimitar cuándo conviene cada enfoque.</span><em class="tag">Seminario III</em></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Antes de entrar a la teoría, el objetivo general: formular e implementar un procedimiento para modelar la función dieléctrica compleja con análisis variacional restringido por Kramers–Kronig, y definir pruebas para evaluar la consistencia de los resultados. Subrayo la palabra consistencia: las pruebas no demuestran de forma universal cómo responde el material.</p>
+    <p>Los cinco objetivos específicos se reparten en los tres seminarios. Hoy cubro el primero: derivar las constantes ópticas desde Maxwell y ver cómo se conectan con epsilon. El método y las magnitudes medibles son el seminario dos; la evaluación y la comparación con RefFIT son la defensa final.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 6 · Alcance ═════════ -->
+<section class="slide" data-title="Alcance y límites">
+  <h2 class="title">Hasta dónde llega <em>este trabajo</em></h2>
+  <div class="body">
+    <div class="cols c-6-6">
+      <div class="stack loose">
+        <p class="lede step" style="color:var(--lm)">Dentro del alcance</p>
+        <ul class="list step">
+          <li>Respuesta lineal y medios no magnéticos (μ = 1).</li>
+          <li>Incidencia normal desde el vacío.</li>
+          <li>Muestras semi-infinitas, o láminas en aire con reflexiones múltiples incoherentes.</li>
+          <li>Recuperar el par (ε₁, ε₂) desde reflectividad bajo el formalismo de Kuzmenko.</li>
+        </ul>
+      </div>
+      <div class="stack loose">
+        <p class="lede step" style="color:var(--e2)">Fuera del alcance</p>
+        <ul class="list amber step">
+          <li>Elipsometría anisótropa y multicapas arbitrarias sobre sustrato.</li>
+          <li>Luminiscencia como par de Kramers–Kronig: su intensidad no es ε₂.</li>
+          <li>Restar un fondo de Drude antes del ajuste.</li>
+          <li>Auditar todas las librerías de modelos de RefFIT.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Delimito el alcance para que nadie espere más de lo que el trabajo promete. Dentro: respuesta lineal, medios no magnéticos, incidencia normal desde el vacío, muestras semi-infinitas o láminas en aire con reflexiones incoherentes, y recuperar el par epsilon uno, epsilon dos a partir de reflectividad con el formalismo de Kuzmenko.</p>
+    <p>Fuera: elipsometría anisótropa y multicapas sobre sustrato; la luminiscencia, cuya intensidad no es epsilon dos y no define un par de Kramers–Kronig; el fondo de Drude, que esta implementación no resta; y una auditoría completa de RefFIT. La comparación con RefFIT se limita a reflectividad.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 5 · Maxwell en el vacío ═════════ -->
+<section class="slide" data-title="Maxwell en el vacío">
+  <h2 class="title">Maxwell en el vacío: <em>una onda que viaja a c</em></h2>
+  <div class="body">
+    <div class="cols c-6-6">
+      <div class="stack">
+        <div class="eq step">$$\nabla\!\cdot\!\vb E=4\pi\rho \qquad \nabla\!\cdot\!\vb B=0$$</div>
+        <p class="small step" style="margin-top:-6px">Gauss eléctrica; y no hay monopolos magnéticos.</p>
+        <div class="eq step">$$\nabla\!\times\!\vb E=-\frac1c\frac{\partial\vb B}{\partial t} \qquad \nabla\!\times\!\vb B=\frac{4\pi}{c}\vb J+\frac1c\frac{\partial\vb E}{\partial t}$$</div>
+        <p class="small step" style="margin-top:-6px">Faraday; y Ampère–Maxwell.</p>
+        <p class="lede step" style="margin-top:20px">Sin fuentes (ρ = 0, J = 0), rotacional de Faraday + identidad vectorial:</p>
+        <div class="eq big step">$$\nabla^{2}\vb E-\frac{1}{c^{2}}\frac{\partial^{2}\vb E}{\partial t^{2}}=0$$</div>
+        <div class="result step eq" style="font-size:1em">$\vb E=\vb E_0\,e^{i(qz-\omega t)}\ \Rightarrow\ q=\pm\,\omega/c$</div>
+      </div>
+      <div style="height:calc(100% - 60px);margin-top:60px"><div data-fig="vacwave" class="fig"></div></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Empiezo en el vacío, con las cuatro ecuaciones de Maxwell en unidades gaussianas. Gauss, sin monopolos, Faraday y Ampère con corriente de desplazamiento.</p>
+    <p>Sin fuentes, tomo el rotacional de Faraday, uso la identidad del rotacional del rotacional, y con la divergencia de E nula más Ampère obtengo la ecuación de onda. Una onda plana la cumple si q vale más o menos ω sobre c. La velocidad de fase es c y el índice de refracción del vacío es uno. Ese número uno va a ser el punto de comparación cuando lleguemos al sólido.</p>
+    <p>La animación muestra E y B en fase y perpendiculares entre sí.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 6 · Un sólido ═════════ -->
+<section class="slide" data-title="Del vacío al sólido: P y J">
+  <h2 class="title">Un sólido no está vacío: <em>responde</em></h2>
+  <div class="body">
+    <div class="cols c-5-7">
+      <div class="stack loose">
+        <p class="lede step">Hay muchísimos átomos y la luz infrarroja o visible es mucho más larga que su separación. <strong>No se sigue cada electrón: se promedia</strong>.</p>
+        <div class="step">
+          <p class="lede"><span class="c1">Polarización P</span>: los electrones ligados se desplazan y forman dipolos. Si P cambia, es una corriente ∂P/∂t.</p>
+        </div>
+        <div class="step">
+          <p class="lede"><span class="clm">Conducción</span>: los electrones libres se mueven. En respuesta lineal local:</p>
+          <div class="eq" style="margin-top:6px">$$\vb J_{\text{cond}}=\sigma_1\,\vb E$$</div>
+        </div>
+        <p class="small step">σ₁ es la conductividad óptica real (disipativa). Además μ = 1, así que B = H.</p>
+      </div>
+      <div style="height:100%"><div data-fig="solid" class="fig"></div></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>En un sólido hay átomos. Como son muchísimos y la longitud de onda es mucho mayor que la distancia entre ellos, promedio: trabajo con campos macroscópicos.</p>
+    <p>Cuando llega E pasan dos cosas. Los electrones ligados se desplazan un poco respecto al núcleo y forman dipolos: eso es la polarización P, y si cambia en el tiempo equivale a una corriente. Y los electrones libres, en metales o semiconductores dopados, se mueven: con aproximación de Ohm la corriente es σ uno por E.</p>
+    <p>En la animación, primero se ven las nubes de carga ligada oscilando y después los portadores libres derivando. Asumo que el material no es magnético, μ igual a uno.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 7 · D ═════════ -->
+<section class="slide" data-title="Por qué aparece D">
+  <h2 class="title">Por qué aparece el desplazamiento <em>D</em></h2>
+  <div class="body">
+    <div class="cols c-7-5">
+      <div class="stack">
+        <p class="lede step">La polarización deja carga ligada en el material:</p>
+        <div class="eq step">$$\rho_{\text{lig}}=-\nabla\!\cdot\!\vb P$$</div>
+        <p class="lede step">Con eso, la ley de Gauss se reescribe agrupando lo que hace el material:</p>
+        <div class="eq step">$$\nabla\!\cdot\!\bigl(\vb E+4\pi\vb P\bigr)=4\pi\rho_{\text{lib}}$$</div>
+        <div class="result step eq big">$$\vb D\equiv\vb E+4\pi\vb P$$</div>
+      </div>
+      <div class="stack">
+        <p class="small step" style="color:var(--ink)">Maxwell en medios</p>
+        <div class="eq step">$$\begin{aligned}\nabla\!\cdot\!\vb D&=4\pi\rho_{\text{lib}}\\ \nabla\!\cdot\!\vb B&=0\\ \nabla\!\times\!\vb E&=-\tfrac1c\,\partial_t\vb B\\ \nabla\!\times\!\vb H&=\tfrac{4\pi}{c}\vb J_{\text{lib}}+\tfrac1c\,\partial_t\vb D\end{aligned}$$</div>
+        <p class="small step">El material aparece en <strong>D</strong> y, si hay portadores libres, en <strong>J</strong>. La corriente de polarización viaja dentro de ∂D/∂t.</p>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>¿Por qué definimos D? Porque no quiero escribir por separado el campo en el vacío y el efecto de estirar dipolos. La carga ligada es menos la divergencia de P. Sustituyo en Gauss y me queda divergencia de E más cuatro pi P, igual a cuatro pi rho libre.</p>
+    <p>Ese paréntesis es D. Con D las ecuaciones de Maxwell en medios tienen la misma forma que en el vacío: el material queda escondido en D y en la corriente libre. La corriente de polarización se agrupa dentro de la derivada temporal de D.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 8 · Ampère real ═════════ -->
+<section class="slide" data-title="Ampère con ε₁ y σ₁">
+  <h2 class="title">Ampère, todavía con números reales</h2>
+  <div class="body">
+    <div class="cols c-6-6">
+      <div class="stack loose">
+        <p class="lede step">En un medio lineal e isótropo, D es proporcional a E:</p>
+        <div class="eq step">$$\vb D=\eone\,\vb E$$</div>
+        <p class="lede step">Con $\mathbf B=\mathbf H$ y la corriente de Ohm, Ampère da:</p>
+        <div class="eq big step">$$c\,\nabla\!\times\!\vb H=\textcolor{#ffb44f}{4\pi\sigma_1\vb E}+\textcolor{#62c0ff}{\varepsilon_1\,\frac{\partial\vb E}{\partial t}}$$</div>
+      </div>
+      <div class="stack loose" style="padding-top:20px">
+        <p class="lede step"><span class="c2">4πσ₁E</span>: conducción libre. La energía se disipa.</p>
+        <p class="lede step"><span class="c1">ε₁ ∂E/∂t</span>: polarización y corriente de desplazamiento. El material <strong>responde en fase</strong>.</p>
+        <p class="small step">σ₁ y ε₁ pueden depender de la frecuencia, pero en cada ω son coeficientes reales. Todavía no hay complejos: ahí está el truco de la siguiente diapositiva.</p>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>En un medio lineal D es ε uno por E, con ε uno real. Eso, junto con la corriente de Ohm, me da esta forma de Ampère: cuatro pi sigma uno E, la conducción, más epsilon uno por la derivada temporal de E, la polarización.</p>
+    <p>Fíjense que los dos términos tienen papeles distintos: uno disipa energía, el otro responde en fase con el campo. Ahora mismo todo es real. En la siguiente diapositiva los voy a juntar en un solo objeto complejo.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 9 · El truco ═════════ -->
+<section class="slide" data-title="El truco que define ε̂">
+  <h2 class="title">Campo armónico: el truco que <em>crea $\hat\varepsilon$</em></h2>
+  <div class="body">
+    <div class="cols c-6-6">
+      <div class="stack">
+        <p class="lede step">Para una onda de frecuencia ω, la dependencia es $e^{-i\omega t}$. Derivar en t equivale a multiplicar por $-i\omega$:</p>
+        <div class="eq step">$$\frac{\partial}{\partial t}\ \longmapsto\ -i\omega$$</div>
+        <div class="eq step">$$c\,\nabla\!\times\!\vb H=4\pi\sigma_1\vb E-i\omega\,\varepsilon_1\vb E$$</div>
+        <p class="lede step">Quiero factorizar $-i\omega\vb E$. El primer término no lo tiene: multiplico y divido por $-i\omega$, con $1/(-i)=i$:</p>
+        <div class="eq step">$$4\pi\sigma_1\vb E=-i\omega\left(\frac{4\pi\sigma_1}{-i\omega}\right)\vb E=-i\omega\left(i\,\frac{4\pi\sigma_1}{\omega}\right)\vb E$$</div>
+      </div>
+      <div class="stack">
+        <p class="lede step">Factorizando:</p>
+        <div class="eq sm step">$$\begin{aligned}c\,\nabla\!\times\!\vb H&=-i\omega\Bigl(\eone+i\,\tfrac{4\pi\sigma_1}{\omega}\Bigr)\vb E\\&=-i\omega\,\ehat(\omega)\,\vb E\end{aligned}$$</div>
+        <div class="result step eq">$$\begin{aligned}\ehat(\omega)&=\eone(\omega)+i\,\etwo(\omega)\\[2pt]\etwo&=\frac{4\pi\sigma_1}{\omega}\end{aligned}$$</div>
+        <p class="small step">Polarización y absorción en un único número complejo. De $\hat\varepsilon$ se leen n, k, R, α y σ <strong>sin un segundo ajuste</strong>.</p>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Como estudio ondas de frecuencia ω, la dependencia es e a la menos i omega t, y derivar respecto al tiempo equivale a multiplicar por menos i omega. Ampère queda con cuatro pi sigma uno E menos i omega epsilon uno E.</p>
+    <p>Quiero factorizar menos i omega E. El primer término no tiene ese factor, entonces lo multiplico y divido por menos i omega, y uso que uno sobre menos i es i. Sale i por cuatro pi sigma uno sobre omega.</p>
+    <p>Factorizo, y lo que queda entre paréntesis es epsilon uno más i por cuatro pi sigma uno sobre omega. Ese número complejo es la función dieléctrica. La parte imaginaria, epsilon dos, es cuatro pi sigma uno sobre omega. Esta es la función central de toda la tesis.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 10 · Qué es ε₂ ═════════ -->
+<section class="slide" data-title="ε₁ en fase, ε₂ en cuadratura">
+  <h2 class="title">¿Qué significan <span class="c1">ε₁</span> y <span class="c2">ε₂</span>? Un <em>retraso</em></h2>
+  <div class="body">
+    <div class="cols c-4-8">
+      <div class="stack loose">
+        <p class="lede step">En Fourier $\vb P=\chihat\,\vb E$, con $\chihat=|\chi|\,e^{i\delta}$. Entonces P(t) = |χ| cos(ωt − δ): <strong>P llega con retraso δ</strong>.</p>
+        <p class="lede step"><span class="c1">ε₁ − 1 ∝ cos δ</span>: la parte de P en fase con E. Es dispersión.</p>
+        <p class="lede step"><span class="c2">ε₂ ∝ sin δ</span>: la parte en cuadratura. Es absorción.</p>
+        <p class="small step">Sin retraso (δ = 0) no hay absorción. En un medio pasivo, δ ∈ [0°, 180°] y ε₂ ≥ 0.</p>
+      </div>
+      <div style="height:100%"><div data-fig="lag" class="fig" data-delta="55"></div></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>¿Qué significa físicamente la parte real y la imaginaria? Un desfase. Con campo armónico, la polarización es susceptibilidad por campo, y la susceptibilidad compleja se escribe módulo por e a la i delta. En el tiempo, P es módulo por coseno de omega t menos delta: la polarización llega tarde, con retraso delta.</p>
+    <p>La parte de P que coincide con E es epsilon uno menos uno, proporcional a coseno delta. La parte que va a noventa grados es epsilon dos, proporcional a seno delta: es la que intercambia energía de forma irreversible, la absorción.</p>
+    <p>Mueve el deslizador: con delta cero no hay absorción; a noventa grados, es máxima. Y para un medio pasivo delta está entre cero y ciento ochenta, así que epsilon dos nunca es negativa.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 11 · Tres lenguajes ═════════ -->
+<section class="slide" data-title="Tres lenguajes, una respuesta">
+  <h2 class="title">Tres lenguajes para la <em>misma respuesta</em></h2>
+  <div class="body">
+    <div class="stack loose">
+      <div class="eq xl step">$$\ehat(\omega)=1+4\pi\,\chihat(\omega)=1+\frac{4\pi i}{\omega}\,\sighat(\omega)$$</div>
+      <div class="cols c-6-6" style="height:auto;margin-top:12px">
+        <div class="stack">
+          <div class="eq step">$$\etwo=\frac{4\pi\sigma_1}{\omega}\qquad \sigma_1=\frac{\omega\,\etwo}{4\pi}$$</div>
+          <div class="eq step">$$\eone=\varepsilon_\infty-\frac{4\pi\sigma_2}{\omega}\qquad \sigma_2=\frac{\omega\,(\varepsilon_\infty-\eone)}{4\pi}$$</div>
+        </div>
+        <div class="stack">
+          <p class="lede step"><strong>$\hat\chi$</strong>: la teoría de la polarización. <strong>$\hat\sigma$</strong>: la forma habitual en espectroscopía de sólidos. <strong>$\hat\varepsilon$</strong>: la que entra en la ecuación de onda.</p>
+          <p class="small step">Advertencia: si la respuesta se escribe como $\hat\sigma$ total, <strong>no se suma otra vez</strong> la corriente inducida. Contaría dos veces la misma física.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>La misma respuesta puede escribirse de tres maneras equivalentes. Con la susceptibilidad: epsilon es uno más cuatro pi chi. Con la conductividad compleja: epsilon es uno más cuatro pi i sobre omega por sigma.</p>
+    <p>Separando partes reales e imaginarias aparecen las relaciones que usaremos para reportar resultados: sigma uno es omega epsilon dos sobre cuatro pi, y sigma dos involucra epsilon infinito menos epsilon uno. No son ajustes independientes. La conductividad que reporta Lightmatter sale del par que ya ajustó.</p>
+    <p>Un cuidado que anoto en la tesis: si todo se escribe como conductividad total, no hay que sumar de nuevo una corriente inducida.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 12 · Ecuación de onda ═════════ -->
+<section class="slide" data-title="Ecuación de onda en el medio">
+  <h2 class="title">La onda dentro del sólido</h2>
+  <div class="body">
+    <div class="cols c-6-6">
+      <div class="stack">
+        <p class="lede step">Eliminando H entre Faraday y Ampère, con ∇·E = 0:</p>
+        <div class="eq step">$$\nabla^{2}\vb E=\frac1{c^{2}}\Bigl(\eone\,\frac{\partial^{2}\vb E}{\partial t^{2}}+4\pi\sigma_1\frac{\partial\vb E}{\partial t}\Bigr)$$</div>
+        <p class="lede step">En régimen armónico, esa misma física es:</p>
+        <div class="eq big step">$$\nabla^{2}\vb E+\frac{\omega^{2}}{c^{2}}\,\ehat(\omega)\,\vb E=0$$</div>
+        <p class="small step">Comparen con el vacío: $\hat\varepsilon$ = 1 devuelve la ecuación del vacío. Todo el material está en $\hat\varepsilon$.</p>
+      </div>
+      <div class="stack">
+        <p class="lede step">Se prueba una onda plana transversal:</p>
+        <div class="eq step">$$\vb E=\vb E_0\,e^{i(\vb q\cdot\vb r-\omega t)}$$</div>
+        <div class="eq step">$$\nabla^{2}\vb E=-q^{2}\vb E,\quad \partial_t\vb E=-i\omega\vb E,\quad \partial_t^{2}\vb E=-\omega^{2}\vb E$$</div>
+        <div class="result step eq big">$$q^{2}=\frac{\omega^{2}}{c^{2}}\,\ehat(\omega)\ \Rightarrow\ q=\frac{\omega}{c}\sqrt{\ehat}$$</div>
+        <p class="small step">q es complejo: dentro del sólido la onda no solo oscila, <strong>también se atenúa</strong>.</p>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Para ver cómo viaja la luz dentro del sólido elimino H. Tomo el rotacional de Faraday, uso la identidad del doble rotacional, y sustituyo Ampère. En el tiempo queda esta ecuación, con coeficientes epsilon uno y sigma uno. En régimen armónico, la misma física es laplaciano de E más omega cuadrado sobre c cuadrado por epsilon por E, igual a cero. Con epsilon igual a uno, recupero el vacío.</p>
+    <p>Pruebo una onda plana. Sus derivadas son menos q cuadrado, menos i omega y menos omega cuadrado. Al sustituir, q cuadrado es omega cuadrado sobre c cuadrado por epsilon. Entonces q es omega sobre c por la raíz de epsilon. Como epsilon es complejo, q es complejo: la onda se atenúa.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 13 · N = n + ik ═════════ -->
+<section class="slide" data-title="N̂ = n + ik">
+  <h2 class="title">El índice complejo: <em>$\hat N = n + ik$</em></h2>
+  <div class="body">
+    <div class="cols c-4-8">
+      <div class="stack loose">
+        <div class="eq big step">$$\hat N\equiv\frac{c\,q}{\omega}=\nn+i\,\kk\qquad\boxed{\hat N^{2}=\ehat}$$</div>
+        <p class="lede step"><span class="c1">n</span> fija la velocidad de fase, v = c/n, y acorta la longitud de onda.</p>
+        <p class="lede step"><span class="ck">k</span> fija cuánto se atenúa la amplitud al avanzar.</p>
+        <p class="small step">Prueba: sube k y mira cómo la envolvente se cierra. Sube n y las crestas se juntan. Con k = 0 no hay pérdida.</p>
+      </div>
+      <div style="height:100%"><div data-fig="medium" class="fig" data-mode="nk" data-n="2.2" data-k="0.45"></div></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Defino el índice de refracción complejo N como c por q sobre omega. Es n más i k. Y de q cuadrado igual a omega cuadrado sobre c cuadrado por epsilon sale la relación fundamental: N cuadrado es epsilon.</p>
+    <p>n fija la velocidad de fase: v es c sobre n. k fija cuánto se atenúa la amplitud. La animación muestra una onda que llega desde el vacío, a la izquierda, y entra al sólido, a la derecha. Muevan n y k: n acorta la longitud de onda; k hace que la envolvente decaiga. Los presets son un vidrio, un semiconductor, un absorbente y algo parecido a un metal.</p>
+    <p>La onda que se ve en el vacío es la suma de la incidente y la reflejada. Eso lo retomo cuando llegue a la reflectividad.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 14 · Despeje ═════════ -->
+<section class="slide" data-title="Despejar n y k">
+  <h2 class="title">Despejar n y k a partir de $\hat\varepsilon$</h2>
+  <div class="body">
+    <div class="cols c-5-7">
+      <div class="stack">
+        <div class="eq step">$$(n+ik)^{2}=\eone+i\etwo\ \Rightarrow\ \begin{cases}\eone=n^{2}-k^{2}\\[2pt]\etwo=2nk\end{cases}$$</div>
+        <div class="eq step">$$\begin{aligned}\eone^{2}+\etwo^{2}&=(n^{2}-k^{2})^{2}+4n^{2}k^{2}\\&=(n^{2}+k^{2})^{2}\end{aligned}$$</div>
+        <div class="eq step">$$n^{2}+k^{2}=|\ehat|\quad\text{y}\quad n^{2}-k^{2}=\eone$$</div>
+        <div class="result step eq">$$\begin{aligned}n&=\sqrt{\tfrac{|\ehat|+\eone}{2}}\\[4pt]k&=\sqrt{\tfrac{|\ehat|-\eone}{2}}\end{aligned}$$</div>
+        <p class="small step">El signo de k es el de ε₂. En un medio pasivo ε₂ ≥ 0 y k ≥ 0.</p>
+      </div>
+      <div style="height:100%"><div data-fig="argand" class="fig" data-mode="drag"></div></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Desarrollo el cuadrado de n más i k e igualo partes real e imaginaria: epsilon uno es n cuadrado menos k cuadrado, epsilon dos es dos n k.</p>
+    <p>Elevo al cuadrado ambas y sumo: me da n cuadrado más k cuadrado al cuadrado, es decir, el módulo de epsilon es n cuadrado más k cuadrado. Sumando y restando con n cuadrado menos k cuadrado igual a epsilon uno, despejo n y k.</p>
+    <p>A la derecha está la geometría. Elevar al cuadrado en el plano complejo duplica el ángulo y eleva el módulo al cuadrado. Arrastren el punto azul, que es N, y vean cómo se mueve el ámbar, que es epsilon. También pueden arrastrar el ámbar y se recalcula N.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 15 · Beer ═════════ -->
+<section class="slide" data-title="Absorción y ley de Beer">
+  <h2 class="title">Absorción: <em>$\alpha = 4\pi\,\tilde\nu\,k$</em></h2>
+  <div class="body">
+    <div class="cols c-5-7">
+      <div class="stack">
+        <p class="lede step">Una onda que viaja en +z lleva el factor $e^{-\omega k z/c}$. La intensidad es el cuadrado del módulo:</p>
+        <div class="eq step">$$I(z)=I_0\,e^{-2\omega k z/c}$$</div>
+        <p class="lede step">Beer escribe $I=I_0e^{-\alpha z}$. Por tanto $\alpha=2\omega k/c$ y, con $\tilde\nu=\omega/2\pi c$ en cm⁻¹:</p>
+        <div class="result step eq big">$$\alpha=4\pi\,\tilde\nu\,\kk$$</div>
+        <p class="small step">La profundidad de penetración es 1/α. Con $\tilde\nu$ = 1000 cm⁻¹ y k = 0.05, la luz cae a 1/e en unos 16 µm.</p>
+      </div>
+      <div style="height:100%"><div data-fig="beer" class="fig"></div></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>La onda plana que viaja hacia z positivo lleva el factor e a la menos omega k z sobre c. La intensidad es el cuadrado del módulo del campo, así que decae con el doble en el exponente.</p>
+    <p>La ley de Beer escribe I igual a I cero por e a la menos alfa z. Igualando, alfa es dos omega k sobre c. Con el número de onda en cm⁻¹ queda alfa igual a cuatro pi nu tilde k. Es una conversión directa desde k.</p>
+    <p>En la gráfica pueden mover la frecuencia y k. La marca ámbar es la profundidad de penetración, uno sobre alfa.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 16 · Conductividad ═════════ -->
+<section class="slide" data-title="Conductividad óptica">
+  <h2 class="title">Conductividad óptica, con <em>datos reales</em></h2>
+  <div class="body">
+    <div class="cols c-5-7">
+      <div class="stack">
+        <p class="lede step">Separando el fondo de alta frecuencia ε∞ (lo no medido en la ventana):</p>
+        <div class="eq step">$$\ehat=\varepsilon_\infty+\frac{4\pi i}{\omega}\,\sighat_{\text{ef}},\qquad \sighat_{\text{ef}}=\sigma_1+i\sigma_2$$</div>
+        <p class="lede step">En unidades de espectroscopía, con $\tilde\nu$ en cm⁻¹ y σ en Ω⁻¹cm⁻¹:</p>
+        <div class="result step eq">$$\sigma_1=\frac{\tilde\nu\,\etwo}{60},\qquad \sigma_2=\frac{\tilde\nu\,(\varepsilon_\infty-\eone)}{60}$$</div>
+        <p class="small step">σ₁ mide disipación y σ₂ la parte reactiva. No es un ajuste aparte: sale del mismo par (ε₁, ε₂).</p>
+      </div>
+      <div style="height:100%"><div data-fig="r1" data-kind="sigma" class="fig"></div></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>En espectroscopía de sólidos conviene separar epsilon infinito, que resume todo lo que absorbe por encima de la ventana, y definir una conductividad efectiva solo para lo que absorbe adentro. Desarrollando el producto con i, sale que epsilon uno es epsilon infinito menos cuatro pi sigma dos sobre omega, y epsilon dos es cuatro pi sigma uno sobre omega.</p>
+    <p>Con el número de onda en cm⁻¹ y sigma en ohm⁻¹cm⁻¹ queda sigma uno igual a nu tilde por epsilon dos sobre sesenta. La curva que ven es esa fórmula aplicada a mi análisis de R1.DAT, con el programa. Su máximo, unos mil quinientos cuarenta ohm⁻¹cm⁻¹, cae en doscientos treinta y seis, justo donde epsilon dos es máxima.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 17 · Experimento ═════════ -->
+<section class="slide" data-title="Reflexión a incidencia normal">
+  <h2 class="title">Reflectividad: lo que <em>sí</em> mide el instrumento</h2>
+  <div class="body">
+    <div class="cols c-5-7">
+      <div class="stack">
+        <p class="lede step">Luz desde el vacío golpea el sólido perpendicularmente: onda incidente, reflejada y transmitida. Continuidad de E y H tangenciales en z = 0, con $H_i=E_i$, $H_r=-E_r$, $H_t=\hat N E_t$:</p>
+        <div class="eq step">$$E_i+E_r=E_t\qquad E_i-E_r=\hat N\,E_t$$</div>
+        <div class="eq step">$$E_i(1-\hat N)=E_r(1+\hat N)$$</div>
+        <div class="result step eq">$$\hat r=\frac{E_r}{E_i}=\frac{1-\hat N}{1+\hat N}=|\hat r|\,e^{i\phi_r}$$</div>
+        <div class="eq step">$$R=|\hat r|^{2}=\frac{(n-1)^{2}+k^{2}}{(n+1)^{2}+k^{2}}$$</div>
+      </div>
+      <div style="height:100%"><div data-fig="medium" class="fig" data-mode="fresnel" data-n="2.2" data-k="0.45"></div></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>El experimento: la luz viene del vacío y golpea perpendicularmente la superficie. Hay una onda incidente, una reflejada y una transmitida. Las ecuaciones de Maxwell piden continuidad de las componentes tangenciales de E y H en la interfaz.</p>
+    <p>Con las amplitudes magnéticas asociadas, la continuidad de E da E incidente más E reflejado igual a E transmitido, y la de H da E incidente menos E reflejado igual a N por E transmitido. Despejando, sale el coeficiente de Fresnel: uno menos N sobre uno más N. Es complejo, con módulo y fase.</p>
+    <p>La reflectancia es el módulo al cuadrado, y con N igual a n más i k queda la fórmula clásica. En la animación el trazo punteado azul es lo incidente, el ámbar es lo reflejado, y en blanco la suma en el vacío: una onda parcialmente estacionaria. A la derecha, lo transmitido, en verde, con envolvente coral. Muevan n y k y lean R.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 18 · La fase perdida ═════════ -->
+<section class="slide" data-title="El problema de la fase">
+  <h2 class="title">Un solo R no fija el par (n, k)</h2>
+  <div class="body">
+    <div class="cols c-4-8">
+      <div class="stack loose">
+        <p class="lede step">El detector mide <strong>intensidad</strong>. Se pierde la fase φ<sub>r</sub> de $\hat r$.</p>
+        <p class="lede step">Con un R dado, la ecuación $R=\frac{(n-1)^2+k^2}{(n+1)^2+k^2}$ es un <strong>círculo</strong> en el plano (n, k):</p>
+        <div class="eq step">$$\Bigl(n-\tfrac{1+R}{1-R}\Bigr)^{2}+k^{2}=\Bigl(\tfrac{2\sqrt R}{1-R}\Bigr)^{2}$$</div>
+        <p class="small step">Cada punto del círculo da el mismo R pero un $\hat\varepsilon$ distinto (derecha). Falta una condición. <strong>La causalidad la aporta.</strong></p>
+      </div>
+      <div style="height:100%"><div data-fig="argand" class="fig" data-mode="circle"></div></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Aquí está el corazón del problema. El detector mide intensidad, no el campo complejo, así que se pierde la fase del coeficiente de reflexión. Con un solo número por frecuencia no puedo despejar dos incógnitas.</p>
+    <p>Concretamente: fijado R, la ecuación de Fresnel es una circunferencia en el plano n, k, con centro en uno más R sobre uno menos R y radio dos raíz de R sobre uno menos R. La animación recorre ese círculo y a la derecha vemos a dónde va ε: cada punto es una función dieléctrica distinta que reproduce exactamente el mismo R.</p>
+    <p>El círculo marca con un anillo blanco el punto sin absorción, k igual a cero. Para R igual a cero coma catorce, el valor del extremo alto de R1.DAT, ese punto da n de dos coma dos.</p>
+    <p>La causalidad es la condición extra que escoge un punto del círculo en cada frecuencia, y lo hace de forma consistente en todo el espectro.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 19 · Dos caminos ═════════ -->
+<section class="slide" data-title="La ruta clásica y la ruta variacional">
+  <h2 class="title">Dos maneras de recuperar la fase</h2>
+  <div class="body">
+    <div class="cols c-6-6">
+      <div class="stack loose">
+        <p class="lede step" style="color:var(--ink)">La ruta clásica</p>
+        <div class="flow step">
+          <div class="node">KK sobre ln √R en todo el eje</div><div class="arrow">↓</div>
+          <div class="node">fase φ<sub>r</sub> de $\hat r$</div><div class="arrow">↓</div>
+          <div class="node">$\hat N$ = (1 − $\hat r$)/(1 + $\hat r$)</div><div class="arrow">↓</div>
+          <div class="node">$\hat\varepsilon$ = $\hat N$²</div>
+        </div>
+        <p class="small step">Es correcta a incidencia normal, pero necesita R en todo el eje y extrapolaciones, y no se generaliza sin esfuerzo a T, α o n.</p>
+      </div>
+      <div class="stack loose">
+        <p class="lede step" style="color:var(--lm)">La ruta variacional (esta tesis)</p>
+        <div class="flow step">
+          <div class="node lm">ε₂ = suma de triángulos con alturas A<sub>k</sub></div><div class="arrow">↓ KK analítico</div>
+          <div class="node lm">ε₁ = ε∞ + Σ A<sub>k</sub> K<sub>k</sub>(ω)</div><div class="arrow">↓ $\hat N$ = √$\hat\varepsilon$</div>
+          <div class="node lm">Q(ω): R, T, α, n, k…  frente a los datos</div><div class="arrow">↺ Levenberg–Marquardt cambia A<sub>k</sub></div>
+        </div>
+        <p class="small step">Causal por construcción en cada iteración. La misma maquinaria sirve para cualquier magnitud medible.</p>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Hay dos formas de cerrar el problema de la fase. La clásica aplica Kramers–Kronig sobre el logaritmo de la raíz de R, obtiene la fase, invierte Fresnel y llega a epsilon. Es correcta a incidencia normal, pero necesita R en todo el eje de frecuencias y no se generaliza fácil.</p>
+    <p>La que usa esta tesis, siguiendo a Kuzmenko, va al revés: parametriza epsilon dos con triángulos, calcula epsilon uno de forma analítica con Kramers–Kronig, obtiene n y k, proyecta la magnitud medida y ajusta las alturas. La causalidad no se verifica al final: está en cada paso.</p>
+    <p>Más adelante, en el seminario dos, desarrollo cada flecha.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 20 · ε∞ desde R ═════════ -->
+<section class="slide" data-title="ε∞ desde R: el límite transparente">
+  <h2 class="title">Estimar ε∞ desde R, sin inventar</h2>
+  <div class="body">
+    <div class="cols c-5-7">
+      <div class="stack">
+        <p class="lede step">Si k → 0 en el extremo alto (la muestra es transparente ahí):</p>
+        <div class="eq step">$$R=\Bigl(\frac{n-1}{n+1}\Bigr)^{2}\ \Rightarrow\ n=\frac{1+\sqrt R}{1-\sqrt R}$$</div>
+        <div class="eq step">$$\varepsilon_\infty\simeq n^{2}$$</div>
+        <p class="lede step">Con R1.DAT, la media de los últimos 24 puntos da el valor de la gráfica: <strong>ε∞ = 4.809</strong>.</p>
+        <p class="small step">Condición honesta: solo vale si R &lt; 0.95 y n² ≤ 25. Si no, Lightmatter <strong>no inventa</strong>: deja ε∞ = 1 y lo dice.</p>
+      </div>
+      <div style="height:100%"><div data-fig="r1" data-kind="tail" class="fig"></div></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Una aplicación inmediata. Si en el extremo alto no hay absorción, k tiende a cero, y la fórmula de Fresnel se invierte: n es uno más raíz de R sobre uno menos raíz de R. Epsilon infinito es aproximadamente n cuadrado.</p>
+    <p>Esta gráfica hace la cuenta con datos reales de R1.DAT: la media de los últimos veinticuatro puntos da R igual a cero coma catorce, n igual a dos coma ciento noventa y tres, epsilon infinito cuatro coma ocho cero nueve.</p>
+    <p>Es una hipótesis, y el programa lo dice: solo se usa cuando R es menor de cero coma noventa y cinco y n cuadrado no pasa de veinticinco. Si no se cumple, no se inventa nada: se deja uno y se avisa.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 21 · Transmitancia ═════════ -->
+<section class="slide" data-title="Transmitancia de una lámina">
+  <h2 class="title">Transmitancia de una lámina: una serie geométrica</h2>
+  <div class="body">
+    <div class="cols c-5-7">
+      <div class="stack">
+        <p class="lede step">Sea $x=e^{-\alpha d}$ lo que sobrevive a un paso de espesor d. La primera luz que sale lleva un factor (1 − R) en cada cara:</p>
+        <div class="eq step">$$T_0=(1-R)^{2}\,x$$</div>
+        <p class="lede step">Cada ida y vuelta interna agrega $R^{2}x^{2}$. Sumando de forma incoherente:</p>
+        <div class="eq step">$$T=(1-R)^{2}x\sum_{m=0}^{\infty}(R^{2}x^{2})^{m}=\frac{(1-R)^{2}\,x}{1-R^{2}x^{2}}$$</div>
+        <p class="small step">Supone dos caras iguales, espesor uniforme y fases promediadas. No describe una película sobre sustrato ni interferencia Fabry–Pérot coherente.</p>
+      </div>
+      <div style="height:100%"><div data-fig="slab" class="fig"></div></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Si en vez de reflectividad mido transmitancia de una lámina de espesor d, aparece una serie geométrica. Defino x como e a la menos alfa d, lo que sobrevive a un paso. La primera luz transmitida lleva un factor uno menos R en cada cara y x del recorrido.</p>
+    <p>Cada rebote interno agrega dos reflexiones y dos recorridos, un factor R cuadrado x cuadrado. Sumo la serie y obtengo el cociente. Las barras muestran cómo aporta cada orden y cuánto converge; la línea ámbar es el total.</p>
+    <p>Esto supone reflexiones múltiples incoherentes. No describe interferencias Fabry–Pérot ni película sobre sustrato, y no pretendo hacerlo en esta tesis.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 22 · Procesos ópticos ═════════ -->
+<section class="slide" data-title="Procesos ópticos y la ventana">
+  <h2 class="title">Cada rango del espectro cuenta <em>una historia distinta</em></h2>
+  <div class="body" style="display:flex;flex-direction:column;justify-content:center">
+    <svg class="diagram chart" viewBox="0 0 1680 440" style="overflow:visible;width:100%;height:auto;flex:none">
+      <g transform="translate(40,0)">
+        <!-- eje superior en eV -->
+        <g id="axis-top">
+          <line class="ax" x1="0" x2="1600" y1="96" y2="96"/>
+        </g>
+        <!-- bandas: x = (log10(v) − 1) / 5 · 1600 -->
+        <rect class="step" data-step="1" x="104" y="140" width="640" height="150" rx="10" fill="rgba(62,224,197,.16)" stroke="#3ee0c5" stroke-width="2"/>
+        <text class="step t-big t-ink" data-step="1" x="124" y="190" style="fill:#3ee0c5">Infrarrojo lejano y medio</text>
+        <text class="step" data-step="1" x="124" y="228">fonones y portadores libres (Drude)</text>
+        <text class="step" data-step="1" x="124" y="262" style="fill:#3ee0c5">ventana de R1.DAT: 20 – 4000 cm⁻¹</text>
+
+        <rect class="step" data-step="2" x="768" y="140" width="560" height="150" rx="10" fill="rgba(98,192,255,.14)" stroke="#62c0ff" stroke-width="2"/>
+        <text class="step t-big" data-step="2" x="788" y="190" style="fill:#62c0ff">Visible y UV cercano</text>
+        <text class="step" data-step="2" x="788" y="228">transiciones interbanda, excitones</text>
+
+        <rect class="step" data-step="3" x="1344" y="140" width="256" height="150" rx="10" fill="rgba(255,180,79,.12)" stroke="#ffb44f" stroke-width="2" stroke-dasharray="6 6"/>
+        <text class="step t-big" data-step="3" x="1360" y="190" style="fill:#ffb44f">Mayor energía</text>
+        <text class="step" data-step="3" x="1360" y="228">se amontona en ε∞</text>
+
+        <!-- eje inferior en cm⁻¹ (log) -->
+        <line class="ax" x1="0" x2="1600" y1="330" y2="330"/>
+        <g id="ticks-cm"></g>
+        <text x="1600" y="400" text-anchor="end" class="lbl">número de onda  ν̃  (cm⁻¹, escala logarítmica)</text>
+        <text x="0" y="74" class="lbl">energía</text>
+      </g>
+    </svg>
+    <div class="stack" style="margin-top:34px">
+      <p class="lede step" data-step="4">Lo que queda <strong>fuera de la ventana</strong> no se ignora: se resume en ε∞ (por encima) y en colas de ε₂ (por debajo), y por eso importa tanto declararlo.</p>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Cada rango del espectro domina un mecanismo. En el infrarrojo lejano y medio, fonones y portadores libres, que describe el modelo de Drude. En el visible y el ultravioleta cercano, transiciones entre bandas y excitones. A energías aún mayores, procesos que desde una ventana limitada se ven como un fondo constante, y por eso aparece epsilon infinito.</p>
+    <p>La banda verde es la ventana de R1.DAT: de veinte a cuatro mil números de onda. Todo lo que hay por encima no lo midió el instrumento y hay que declararlo, no se puede ignorar: el análisis lo resume en epsilon infinito y en colas suaves de epsilon dos.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 23 · Drude ═════════ -->
+<section class="slide" data-title="El fondo de portadores libres: Drude">
+  <h2 class="title">El fondo de portadores libres: <em>Drude</em></h2>
+  <div class="body">
+    <div class="cols c-6-6">
+      <div class="stack">
+        <p class="lede step">Un electrón con amortiguamiento γ bajo $E_0e^{-i\omega t}$:</p>
+        <div class="eq step">$$m^{*}\ddot x+m^{*}\gamma\dot x=-eE_0e^{-i\omega t}\ \Rightarrow\ x_0=\frac{eE_0}{m^{*}(\omega^{2}+i\gamma\omega)}$$</div>
+        <p class="lede step">Con $P=-N_e e x$, $\varepsilon=\varepsilon_\infty+4\pi P/E$ y $\omega_p^{2}=4\pi N_ee^{2}/m^{*}$:</p>
+        <div class="eq step">$$\ehat_{\mathrm D}=\varepsilon_\infty-\frac{\omega_p^{2}}{\omega^{2}+i\gamma\omega}\ \Rightarrow\ \etwo=\frac{\omega_p^{2}\gamma\omega}{\omega^{4}+\gamma^{2}\omega^{2}}$$</div>
+        <p class="small step">Kuzmenko permite restar este fondo antes de ajustar los triángulos. <strong>Esta implementación no lo hace</strong>: ε₂,D = 0 y las anclas describen todo el espectro, incluido el metal.</p>
+      </div>
+      <div style="height:100%"><div data-fig="drude" class="fig"></div></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Para los portadores libres se usa el modelo de Drude. Un electrón con masa efectiva y amortiguamiento gamma responde al campo con una ecuación de movimiento amortiguada. Busco una solución a la misma frecuencia, la sustituyo y obtengo la amplitud. Con N electrones por unidad de volumen, la polarización y la frecuencia de plasma, sale epsilon de Drude.</p>
+    <p>Separando partes: epsilon dos crece hacia baja frecuencia, y epsilon uno es negativa por debajo del borde de plasma. En la gráfica se ve cómo epsilon uno cruza el cero.</p>
+    <p>Una aclaración importante de alcance: Kuzmenko permite restar este fondo antes de ajustar. En esta implementación no lo ofrezco: el término de Drude vale cero y los triángulos describen todo el espectro. Si el material es metálico, el aporte de baja frecuencia entra por la cola de conductividad constante.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 24 · Función de pérdida ═════════ -->
+<section class="slide" data-title="Función de pérdida">
+  <h2 class="title">Función de pérdida: dónde <em>pega</em> la luz longitudinal</h2>
+  <div class="body">
+    <div class="cols c-5-7">
+      <div class="stack">
+        <div class="eq big step">$$-\mathrm{Im}\!\left(\frac1{\ehat}\right)=\frac{\etwo}{\eone^{2}+\etwo^{2}}$$</div>
+        <p class="lede step">Resalta los <strong>modos longitudinales</strong> y el plasmón: los máximos caen donde ε₁ cruza el cero.</p>
+        <p class="small step">Un ε∞ demasiado bajo infla esta magnitud, porque |1/$\hat\varepsilon$| crece. Es otro motivo para no ignorar ε∞.</p>
+      </div>
+      <div style="height:100%"><div data-fig="r1" data-kind="loss" class="fig"></div></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Otra magnitud que se obtiene de epsilon sin ajustar nada más es la función de pérdida de energía: menos la parte imaginaria de uno sobre epsilon. Resalta modos longitudinales y el plasmón. Sus máximos caen donde epsilon uno cruza el cero.</p>
+    <p>La curva es la de R1.DAT con el motor. Y como un epsilon infinito demasiado bajo infla esta magnitud, vuelve a mostrar por qué hay que declarar esa hipótesis.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 25 · Capítulo causalidad ═════════ -->
+<section class="slide chapter" data-title="Causalidad">
+  <h2 class="title">Si el efecto no puede <em>preceder</em> a la causa…</h2>
+  <p class="lede step">…entonces ε₁ y ε₂ no son dos funciones libres. Son una sola, vista desde dos ángulos.</p>
+  <aside class="notes">
+    <p>Llegamos al tercer bloque. Hasta ahora, ε₁ y ε₂ parecen dos funciones independientes. Pero hay un principio físico que las liga: la causalidad. El material no puede responder antes de que llegue el campo.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 26 · Respuesta causal ═════════ -->
+<section class="slide" data-title="De la respuesta temporal a la frecuencia">
+  <h2 class="title">De la respuesta en el tiempo a $\hat\varepsilon$(ω)</h2>
+  <div class="body">
+    <div class="cols c-6-6">
+      <div class="stack">
+        <div class="eq step">$$\begin{aligned}\vb P(t)&=\int_{-\infty}^{t}\chi(t-t')\,\vb E(t')\,dt'\\&=\int_{0}^{\infty}\chi(\tau)\,\vb E(t-\tau)\,d\tau\end{aligned}$$</div>
+        <p class="lede step">Causalidad: <strong>χ(τ) = 0 para τ &lt; 0</strong>. Para un campo $e^{-i\omega t}$:</p>
+        <div class="eq step">$$\chihat(\omega)=\int_{0}^{\infty}\chi(\tau)\,e^{i\omega\tau}\,d\tau,\qquad \ehat=1+4\pi\chihat$$</div>
+        <p class="lede step">Con ω → ω + iη, η &gt; 0, aparece $e^{-\eta\tau}$ y la integral converge:</p>
+        <div class="result step eq">$\ehat(z)-1$ es <strong>analítica en el semiplano superior</strong></div>
+      </div>
+      <div style="height:100%"><div data-fig="impulse" class="fig"></div></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>En respuesta lineal, la polarización en el tiempo t depende de los campos presentes y pasados, ponderados por la función de respuesta χ. Con el retardo tau, la causalidad se escribe: χ de tau es cero para tau negativo. La gráfica lo muestra: antes del pulso, nada.</p>
+    <p>Para un campo armónico, la susceptibilidad es la transformada de χ sobre tau positivo. Si extiendo la frecuencia al plano complejo con una parte imaginaria positiva, aparece una exponencial decreciente y la integral converge: epsilon menos uno es analítica en el semiplano superior. Eso es todo lo que hace falta de la causalidad: analiticidad arriba.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 27 · Contorno de Cauchy ═════════ -->
+<section class="slide" data-title="El contorno de Cauchy">
+  <h2 class="title">Analítica arriba ⇒ <em>Cauchy</em></h2>
+  <div class="body">
+    <div class="cols c-5-7">
+      <div class="stack">
+        <p class="lede step">Sea $F(\omega)=\ehat(\omega)-1$. Si F → 0 a alta frecuencia y no hay polo en el origen, la integral de Cauchy sobre el contorno del semiplano superior da, sobre el eje real:</p>
+        <div class="eq big step">$$F(\omega)=\frac{1}{i\pi}\,\mathcal P\!\!\int_{-\infty}^{\infty}\frac{F(\omega')}{\omega'-\omega}\,d\omega'$$</div>
+        <p class="small step">𝒫 es el valor principal: el denominador se anula en ω′ = ω, y el pequeño semicírculo que rodea el polo aporta la mitad del residuo.</p>
+      </div>
+      <svg class="diagram chart" viewBox="0 0 900 740" style="overflow:visible;height:100%">
+        <defs><marker id="m-lm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#3ee0c5"/></marker></defs>
+        <rect class="step" data-step="1" x="20" y="40" width="860" height="340" fill="rgba(98,192,255,.07)"/>
+        <line class="ax" x1="0" x2="900" y1="380" y2="380"/><line class="ax" x1="450" x2="450" y1="20" y2="560"/>
+        <text x="880" y="418" text-anchor="end" class="lbl">Re ω</text><text x="466" y="38" class="lbl">Im ω</text>
+        <text class="step lbl lbl-1" data-step="1" x="450" y="270" text-anchor="middle" style="font-size:25px">Im ω &gt; 0: F es analítica</text>
+        <path class="step draw" data-step="2" pathLength="1" d="M 130 380 L 300 380 A 22 22 0 0 1 344 380 L 770 380 A 320 320 0 0 0 130 380" fill="none" stroke="#3ee0c5" stroke-width="5" marker-end="url(#m-lm)"/>
+        <circle class="step" data-step="3" cx="322" cy="380" r="9" fill="#ffb44f"/>
+        <text class="step lbl" data-step="3" x="322" y="430" text-anchor="middle" style="fill:#ffb44f;font-size:25px">polo ω′ = ω</text>
+        <text class="step lbl lbl-lm" data-step="4" x="450" y="200" text-anchor="middle" style="font-size:24px">arco de radio R → ∞: aporta 0</text>
+        <text class="step lbl" data-step="4" x="450" y="600" text-anchor="middle" style="font-size:23px;fill:#b6c2cd">∮ F(ω′)/(ω′ − ω) dω′ = 0  (F analítica dentro)</text>
+      </svg>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Defino F igual a epsilon menos uno. Si F tiende a cero a alta frecuencia y no hay un polo en el origen, aplico el teorema integral de Cauchy sobre un contorno en el semiplano superior: el eje real, un pequeño semicírculo que esquiva el polo en omega prima igual a omega, y un arco enorme que cierra.</p>
+    <p>La función es analítica adentro, así que la integral cerrada vale cero. El arco grande no aporta porque F decae. El semicírculo pequeño aporta la mitad del residuo, con signo, y de ahí el valor principal. Resultado: F de omega es uno sobre i pi por el valor principal de la integral de F sobre omega prima menos omega.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 28 · KK paso a paso ═════════ -->
+<section class="slide" data-title="Kramers–Kronig paso a paso">
+  <h2 class="title">Kramers–Kronig, paso a paso</h2>
+  <div class="body">
+    <div class="cols c-6-6">
+      <div class="stack">
+        <p class="lede step">La respuesta temporal es real, así que $F(-\omega)=F^{*}(\omega)$: F₁ es par y F₂ es impar. Multiplicando por i y separando partes:</p>
+        <div class="eq step">$$F_1(\omega)=\frac1\pi\,\mathcal P\!\!\int_{-\infty}^{\infty}\frac{F_2(\omega')}{\omega'-\omega}\,d\omega'$$</div>
+        <p class="lede step">Agrupando $+\omega'$ y $-\omega'$:</p>
+        <div class="eq step">$$\frac1{\omega'-\omega}+\frac1{\omega'+\omega}=\frac{2\omega'}{\omega'^{2}-\omega^{2}}$$</div>
+      </div>
+      <div class="stack">
+        <p class="lede step">Con eso la integral queda sobre $[0,\infty)$:</p>
+        <div class="result step eq big">$$\eone(\omega)-1=\frac2\pi\,\mathcal P\!\!\int_{0}^{\infty}\frac{x\,\etwo(x)}{x^{2}-\omega^{2}}\,dx$$</div>
+        <div class="eq step">$$\etwo(\omega)=-\frac{2\omega}{\pi}\,\mathcal P\!\!\int_{0}^{\infty}\frac{\eone(x)-1}{x^{2}-\omega^{2}}\,dx+\frac{4\pi\sigma_{\text{dc}}}{\omega}$$</div>
+        <p class="small step">El último término aparece si hay conductividad continua. En el ajuste se usa la primera relación para <strong>construir ε₁ desde el modelo de ε₂</strong>; la segunda es comprobación.</p>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>La respuesta temporal es real, entonces F de menos omega es el conjugado de F de omega: la parte real es par y la imaginaria impar. Multiplicando la relación de Cauchy por i y separando partes, obtengo dos integrales sobre todo el eje.</p>
+    <p>Usando la paridad, agrupo las contribuciones de omega prima positivo y negativo; los denominadores se combinan en dos omega prima sobre omega prima cuadrado menos omega cuadrado. Y la integral queda de cero a infinito. Así salen las dos relaciones de Kramers–Kronig de frecuencia positiva.</p>
+    <p>La segunda trae, si hay conductividad continua, un término de baja frecuencia. En la práctica del análisis variacional uso la primera para construir epsilon uno a partir del modelo de epsilon dos. La segunda es una forma de comprobar.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 29 · KK interactivo ═════════ -->
+<section class="slide" data-title="KK con triángulos, en vivo">
+  <h2 class="title">Mueve ε₂. <em>ε₁ no te pide permiso.</em></h2>
+  <div class="body" style="margin-top:-18px">
+    <div data-fig="kk" class="fig"></div>
+  </div>
+  <aside class="notes">
+    <p>Esta es la pieza central. Dibujé epsilon dos como una suma de triángulos, las líneas punteadas; las alturas son las incógnitas que ajusta Lightmatter. Arrastren los puntos ámbar.</p>
+    <p>Abajo a la izquierda está epsilon uno. Nadie la dibuja: sale de aplicar la integral de Kramers–Kronig a los triángulos, con una fórmula cerrada para cada tramo lineal. Cada vez que muevo un triángulo, epsilon uno cambia de forma dispersiva en toda la ventana. A la derecha: la reflectividad que mediría el detector, y n y k.</p>
+    <p>Con el deslizador de epsilon infinito pueden ver que sube epsilon uno completo, rígidamente. Esa es la hipótesis sobre lo que no se mide.</p>
+    <p>Esto no es un ejemplo de juguete: es el mismo esquema que usa el motor, con el eje en unidades arbitrarias y fuera de la ventana el ε₂ vale cero. Si lo aplico a datos reales, el programa busca las alturas que hacen que R coincida con el espectro medido.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 30 · Ventana finita ═════════ -->
+<section class="slide" data-title="Lo no medido: ε∞ y las colas">
+  <h2 class="title">Lo que no medimos: <em>ε∞ y las colas</em></h2>
+  <div class="body">
+    <div class="stack loose">
+      <div class="eq step">$$\eone(\omega)=\varepsilon_\infty+\frac2\pi\,\mathcal P\!\!\int_{\omega_{\min}}^{\omega_{\max}}\frac{x\,\etwo(x)}{x^{2}-\omega^{2}}\,dx+\text{(colas)}$$</div>
+      <table class="data step" style="width:100%;margin-top:6px">
+        <thead><tr><th>si lo medido es…</th><th>qué ocurre con ε∞</th></tr></thead>
+        <tbody>
+          <tr><td><strong>R</strong></td><td>se estima de n² del extremo alto si es transparente (k pequeño); si no, queda en 1 y se avisa. <span class="mute">No se ajusta junto con ε₂.</span></td></tr>
+          <tr><td><strong>n</strong> o <strong>ε₁</strong></td><td>se ajusta junto con las alturas de ε₂.</td></tr>
+          <tr><td><strong>k</strong>, <strong>α</strong> o <strong>T</strong></td><td>la magnitud no lo fija: queda en 1.</td></tr>
+          <tr><td>lo escribe el usuario</td><td>se respeta tal cual.</td></tr>
+        </tbody>
+      </table>
+      <p class="lede step" style="max-width:1500px">Fuera de la ventana, ε₂ no está fijada por los datos. El modelo la continúa con <strong>colas suaves</strong> (σ₁ constante por debajo, caída ω⁻³ por encima) o con ε₂ = 0, y esa elección <em>puede cambiar ε₁ dentro del rango</em>. Se declara en cada corrida.</p>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>En la práctica la integral no puede ir de cero a infinito: solo tengo datos entre omega mínimo y máximo. Lo que está por encima lo resumo en epsilon infinito, más colas para lo que queda fuera.</p>
+    <p>Qué hago con epsilon infinito depende de la magnitud. Si mido R y no lo doy, lo estimo del extremo alto cuando es transparente; si no se puede, lo dejo en uno y lo digo. Si mido n o epsilon uno, se ajusta. Si mido k, alfa o transmitancia, esa magnitud no lo fija y queda en uno. Si el usuario lo escribe, se respeta.</p>
+    <p>Fuera de la ventana, epsilon dos tampoco queda fijada. Uso colas suaves o cero, según el caso, y esa decisión puede cambiar epsilon uno dentro del rango. Por eso en el reporte de cada corrida queda escrita la elección.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 31 · Pasividad ═════════ -->
+<section class="slide" data-title="Pasividad">
+  <h2 class="title">Pasividad: un medio no <em>crea</em> luz</h2>
+  <div class="body">
+    <div class="cols c-6-6">
+      <div class="stack loose">
+        <div class="result step eq xl">$$\etwo(\omega)\ \ge\ 0$$</div>
+        <p class="lede step">Un medio pasivo solo absorbe. Un ε₂ negativo equivale a ganancia: no es física en un material en equilibrio.</p>
+        <p class="lede step">En el ajuste se impide que ε₂ baje de cero. Es una <strong>regularización física</strong>, no un dato experimental adicional.</p>
+      </div>
+      <div class="stack loose">
+        <p class="lede step" style="color:var(--ink)">Qué se puede afirmar y qué no</p>
+        <ul class="list blue step">
+          <li>Con pasividad y causalidad, el par (ε₁, ε₂) queda fuertemente acotado.</li>
+          <li>Pasar las pruebas muestra <strong>consistencia</strong> con las hipótesis del modelo.</li>
+          <li>No es una demostración universal de que el material responda así fuera de la ventana.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Una última restricción física: pasividad. Un medio pasivo solo absorbe energía, entonces epsilon dos es mayor o igual a cero. Si el ajuste produjera epsilon dos negativa, estaría describiendo ganancia, que no es física en un material en equilibrio.</p>
+    <p>En el ajuste evito que baje de cero. Es una regularización física, no un dato. Y quiero ser honesto con el alcance: las pruebas que defino en la tesis mostrarán consistencia con las hipótesis del modelo, pero no son una demostración universal de lo que el material hace fuera de la ventana.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 32 · Capítulo Lightmatter ═════════ -->
+<section class="slide chapter" data-title="Entra Lightmatter">
+  <h2 class="title">Y ahora, <em>un programa</em> que lo hace</h2>
+  <p class="lede step">Lightmatter: el motor en Rust que implementa el análisis variacional restringido de Kramers–Kronig. Todo lo que sigue es una corrida real.</p>
+  <aside class="notes">
+    <p>Todo lo anterior se puede resumir en un procedimiento. Lightmatter es el programa que escribí en Rust. No es un ajustador de osciladores: es el análisis variacional de Kuzmenko, con la restricción de Kramers–Kronig en cada paso. En esta presentación no hay números inventados: los resultados que siguen salen de ejecutarlo sobre un archivo real.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 33 · Pipeline ═════════ -->
+<section class="slide" data-title="El flujo de Lightmatter">
+  <h2 class="title">El flujo de Lightmatter, de punta a punta</h2>
+  <div class="body" style="display:flex;flex-direction:column;justify-content:center">
+    <svg class="diagram chart" viewBox="0 0 1680 440" style="overflow:visible;width:100%;height:auto;flex:none">
+      <defs>
+        <marker id="pa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#8493a1"/></marker>
+        <marker id="pl" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#3ee0c5"/></marker>
+        <path id="route" d="M 0 140 H 1680"/>
+      </defs>
+      <!-- cajas -->
+      <g class="step" data-step="1"><rect x="0" y="60" width="290" height="160" rx="14" fill="none" stroke="#354557" stroke-width="2"/><text x="26" y="112" class="t-ink" style="font-size:27px;fill:#eaf0f4">Archivo de datos</text><text x="26" y="152">(ω<tspan dy="6" font-size="16">i</tspan><tspan dy="-6">, y</tspan><tspan dy="6" font-size="16">i</tspan><tspan dy="-6">, σ</tspan><tspan dy="6" font-size="16">i</tspan><tspan dy="-6">)</tspan></text><text x="26" y="190">R, T, α, n, k, ε₁, ε₂</text></g>
+      <g class="step" data-step="2"><rect x="348" y="60" width="290" height="160" rx="14" fill="rgba(255,180,79,.08)" stroke="#ffb44f" stroke-width="2"/><text x="374" y="112" style="font-size:27px;fill:#ffb44f">Malla triangular</text><text x="374" y="152">ε₂ = Σ A<tspan dy="6" font-size="16">k</tspan><tspan dy="-6"> Λ</tspan><tspan dy="6" font-size="16">k</tspan><tspan dy="-6">(ω)</tspan></text><text x="374" y="190">anclas entre datos</text></g>
+      <g class="step" data-step="3"><rect x="696" y="60" width="290" height="160" rx="14" fill="rgba(98,192,255,.08)" stroke="#62c0ff" stroke-width="2"/><text x="722" y="112" style="font-size:27px;fill:#62c0ff">KK discreta</text><text x="722" y="152">ε₁ = ε∞ + Σ A<tspan dy="6" font-size="16">k</tspan><tspan dy="-6"> K</tspan><tspan dy="6" font-size="16">k</tspan><tspan dy="-6">(ω)</tspan></text><text x="722" y="190">forma cerrada por tramo</text></g>
+      <g class="step" data-step="4"><rect x="1044" y="60" width="290" height="160" rx="14" fill="none" stroke="#354557" stroke-width="2"/><text x="1070" y="112" style="font-size:27px;fill:#eaf0f4">Proyección Q(ω)</text><text x="1070" y="152">N̂ = √ε̂ → R, T, α…</text><text x="1070" y="190">la magnitud medida</text></g>
+      <g class="step" data-step="5"><rect x="1392" y="60" width="288" height="160" rx="14" fill="rgba(62,224,197,.08)" stroke="#3ee0c5" stroke-width="2"/><text x="1418" y="112" style="font-size:27px;fill:#3ee0c5">Φ = χ² + P</text><text x="1418" y="152">compara con los datos</text><text x="1418" y="190">y regulariza</text></g>
+      <!-- flechas -->
+      <g class="step" data-step="2"><line x1="296" y1="140" x2="342" y2="140" stroke="#8493a1" stroke-width="3" marker-end="url(#pa)"/></g>
+      <g class="step" data-step="3"><line x1="644" y1="140" x2="690" y2="140" stroke="#8493a1" stroke-width="3" marker-end="url(#pa)"/></g>
+      <g class="step" data-step="4"><line x1="992" y1="140" x2="1038" y2="140" stroke="#8493a1" stroke-width="3" marker-end="url(#pa)"/></g>
+      <g class="step" data-step="5"><line x1="1340" y1="140" x2="1386" y2="140" stroke="#8493a1" stroke-width="3" marker-end="url(#pa)"/></g>
+      <!-- lazo LM -->
+      <path class="step" data-step="6" d="M 1536 228 V 330 H 493 V 228" fill="none" stroke="#3ee0c5" stroke-width="3.5" stroke-dasharray="3 9" stroke-linecap="round" marker-end="url(#pl)"/>
+      <text class="step" data-step="6" x="1014" y="376" text-anchor="middle" style="font-size:27px;fill:#3ee0c5">Levenberg–Marquardt actualiza las alturas A<tspan dy="6" font-size="17">k</tspan><tspan dy="-6"> hasta que Φ ya no baja</tspan></text>
+      <!-- salida -->
+      <g class="step" data-step="7"><path d="M 840 480 H 1000" stroke="#8493a1" stroke-width="3" fill="none" marker-end="url(#pa)"/><text x="0" y="492" style="font-size:27px;fill:#eaf0f4">Salida</text><text x="0" y="530">ε̂(ω) causal en toda la ventana</text><text x="0" y="566">y con ella n, k, R, α, σ, pérdida…</text></g>
+      <g class="step" data-step="7"><text x="1014" y="492" style="fill:#eaf0f4;font-size:27px">Sin osciladores impuestos.</text><text x="1014" y="530">Cada iteración es causal por construcción.</text></g>
+    </svg>
+  </div>
+  <aside class="notes">
+    <p>Este es el flujo completo, que explico en detalle en el seminario dos. Entra un archivo de datos con frecuencia, valor medido y, si hay, el error. Se construye una malla de anclas entre los datos y epsilon dos se escribe como suma de triángulos. Con la fórmula cerrada de Kramers–Kronig se obtiene epsilon uno. De epsilon se obtiene N, y de N la magnitud que se midió. Esa magnitud se compara con los datos en chi cuadrado, más las penalizaciones.</p>
+    <p>El lazo punteado es Levenberg–Marquardt: cambia las alturas de los triángulos hasta que Φ ya no baja. Lo importante: ninguna iteración sale de la causalidad. La salida es una función dieléctrica completa en la ventana, y de ahí se leen todas las magnitudes que vimos hoy.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 34 · Dogfooding I ═════════ -->
+<section class="slide" data-title="Lightmatter sobre R1.DAT: el ajuste">
+  <h2 class="title">Lightmatter sobre R1.DAT: <em>el ajuste</em></h2>
+  <div class="body">
+    <div class="cols c-4-8">
+      <div class="stack loose">
+        <p class="lede step">Corrida real, malla completa con colas explícitas, 15 iteraciones.</p>
+        <table class="data step">
+          <tbody>
+            <tr><td>puntos / anclas</td><td class="num">4793 / 4791</td></tr>
+            <tr><td>χ²</td><td class="num">7.317×10⁻⁹</td></tr>
+            <tr><td>RMS</td><td class="num">1.236×10⁻⁶</td></tr>
+            <tr><td>máx |residuo|</td><td class="num"><span data-audit="max_residuo_R" data-fmt="sci"></span></td></tr>
+            <tr><td>ε∞</td><td class="num">4.809</td></tr>
+          </tbody>
+        </table>
+        <p class="small step">En la gráfica, el modelo causal (verde) cubre la medida (gris) y el residuo queda por debajo de 6×10⁻⁵ en todo el rango.</p>
+      </div>
+      <div style="height:100%"><div data-fig="r1" data-kind="fit" class="fig"></div></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Corrí Lightmatter sobre R1.DAT con malla completa y colas explícitas. Se resuelve con cuatro mil setecientas noventa y una anclas interiores, quince iteraciones, y llega a un RMS de uno coma dos por diez a la menos seis.</p>
+    <p>En la gráfica la reflectividad medida es la línea ancha gris y el modelo es la verde encima: no se distinguen. Abajo está el residuo amplificado por cien mil: nunca pasa de cinco por diez a la menos cinco.</p>
+    <p>Una advertencia: un residuo pequeño es condición necesaria, no suficiente. Un modelo con muchos grados de libertad ajusta bien casi cualquier cosa; por eso lo que sigue importa más: ¿qué función dieléctrica salió, y es consistente?</p>
+  </aside>
+</section>
+
+<!-- ═════════ 35 · Dogfooding II ═════════ -->
+<section class="slide" data-title="Lightmatter sobre R1.DAT: ε̂ y n, k">
+  <h2 class="title">De R a <em>$\varepsilon_1,\ \varepsilon_2,\ n$ y $k$</em></h2>
+  <div class="body">
+    <div class="cols c-6-6">
+      <div style="height:calc(100% - 150px)"><div data-fig="r1" data-kind="eps" class="fig"></div></div>
+      <div style="height:calc(100% - 150px)"><div data-fig="r1" data-kind="nk" class="fig"></div></div>
+    </div>
+    <p class="small step" style="position:absolute;left:0;right:0;bottom:-4px;max-width:1500px">Un solo espectro de R produjo todo esto: una banda de reststrahlen con ε₂ máximo en 236.5 cm⁻¹ (ε₂ = 391.5), un ε₁ que baja hasta −144, y k de hasta 15 donde la reflectividad es alta.</p>
+  </div>
+  <aside class="notes">
+    <p>De esa única curva de reflectividad sale esta función dieléctrica. A la izquierda, epsilon uno y epsilon dos. Epsilon dos tiene su máximo en doscientos treinta y seis coma cinco números de onda, con valor de trescientos noventa y uno. Epsilon uno baja hasta menos ciento cuarenta y cuatro, y eso es lo que hace que la reflectividad sea alta en esa banda. A la derecha, n y k.</p>
+    <p>Los dos paneles son las mismas funciones vistas de otra forma: n y k salen de epsilon con las fórmulas del principio. Pasen el mouse por las gráficas.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 36 · Dogfooding III ═════════ -->
+<section class="slide" data-title="Auditoría de la tesis con el motor">
+  <h2 class="title">Auditar mi tesis con <em>mi propio programa</em></h2>
+  <div class="body">
+    <div class="stack loose">
+      <p class="lede step" style="max-width:1500px">Cuatro comprobaciones independientes, hechas aparte en Python sobre el volcado de R1.DAT, de las fórmulas que deduje hoy:</p>
+      <div class="audit-grid step">
+        <div class="k">ε₁ = n² − k²  y  ε₂ = 2nk</div><div class="d">n y k despejados con las fórmulas de la diapositiva 16</div><div class="v"><span data-audit="max_abs_eps1_vs_n2_menos_k2" data-fmt="sci"></span></div>
+        <div class="k">R de Fresnel frente a R del motor</div><div class="d">máxima diferencia con (n−1)²+k² sobre (n+1)²+k²</div><div class="v"><span data-audit="max_abs_R_fresnel_vs_motor" data-fmt="sci"></span></div>
+        <div class="k">ε₁ por Kramers–Kronig, recalculado</div><div class="d">integral cerrada de ε₂ lineal a trozos + colas, 240 puntos. La diferencia es casi constante: es el redondeo de ε∞</div><div class="v"><span data-audit="kk_dispersion" data-fmt="sci"></span></div>
+        <div class="k">R medida frente al modelo</div><div class="d">RMS en las 4793 frecuencias</div><div class="v"><span data-audit="rmse_R" data-fmt="sci"></span></div>
+      </div>
+      <p class="small step" style="max-width:1500px">Estas pruebas confirman <strong>consistencia interna</strong>: las identidades de la tesis y el motor dicen lo mismo. No prueban que el material tenga esa respuesta fuera de la ventana. Eso se discute en el Seminario III.</p>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Quiero cerrar la parte numérica usando el programa contra mi propia tesis. Escribí un script aparte, independiente del código en Rust, que lee el volcado de la corrida sobre R1.DAT y comprueba las fórmulas que deduje hoy.</p>
+    <p>Primero, que epsilon uno sea n cuadrado menos k cuadrado y epsilon dos sea dos n k, con n y k despejados con mis fórmulas: coincide a diez a la menos catorce. Segundo, que la reflectividad de Fresnel calculada a partir de n y k sea la que reporta el motor: coincide a diez a la menos dieciséis.</p>
+    <p>Tercero, el más exigente: recalculé epsilon uno desde cero, con la integral de Kramers–Kronig hecha en forma cerrada sobre el epsilon dos lineal a trozos del motor, más sus colas, y la comparé con epsilon uno del motor. La diferencia es casi constante, de unos cinco por diez a la menos cinco, y es el redondeo del epsilon infinito que imprime el programa; la dispersión alrededor de ese desplazamiento es del orden de diez a la menos seis. Cuarto, el RMS del ajuste.</p>
+    <p>Con honestidad: esto es consistencia interna, no una prueba de que el material sea así fuera de la ventana. Eso se discute en el seminario tres.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 37 · Llevarse ═════════ -->
+<section class="slide" data-title="Lo que debe quedar">
+  <h2 class="title">Tres preguntas que ahora se pueden responder</h2>
+  <div class="body" style="display:flex;align-items:center">
+    <div class="answers">
+      <div class="step">
+        <h4>¿Qué se gana con $\hat\varepsilon$ frente a quedarse con R o α?</h4>
+        <p class="ans">Una sola función de la que salen n, k, R, α, T, σ y la pérdida, sin un segundo ajuste y con las mismas hipótesis para todas.</p>
+      </div>
+      <div class="step">
+        <h4>¿Por qué ajustar ε₁ y ε₂ por separado puede violar causalidad?</h4>
+        <p class="ans">Porque no son independientes: ε₂ en todo el eje fija ε₁. Dos ajustes libres pueden producir un par que ningún material causal tiene.</p>
+      </div>
+      <div class="step">
+        <h4>¿Qué hipótesis entran al estimar ε∞ desde R?</h4>
+        <p class="ans">Que k ≈ 0 en el extremo alto (R &lt; 0.95, n² ≤ 25) y que lo que absorbe por encima se resume en una constante. Si no se cumple, se declara.</p>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Si algo deben llevarse, son estas tres respuestas. Qué se gana con la función dieléctrica: una función de la que salen todas las magnitudes, con las mismas hipótesis. Por qué ajustar epsilon uno y epsilon dos por separado puede violar causalidad: porque no son independientes, una fija a la otra. Y qué hipótesis entran al estimar epsilon infinito: que no hay absorción en el extremo alto, con límites explícitos; si no se cumple, se declara.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 38 · Puente ═════════ -->
+<section class="slide" data-title="Hacia el Seminario II">
+  <h2 class="title">Seminario II: <em>cómo se minimiza</em> y cómo está hecho</h2>
+  <div class="body">
+    <div class="cols c-6-6">
+      <div class="stack loose">
+        <p class="lede step">Hoy quedó planteado el qué: encontrar el ε₂ causal que explica la medida.</p>
+        <ul class="list step">
+          <li>La base triangular y la forma cerrada de ε₁.</li>
+          <li>Levenberg–Marquardt, mallas de gruesa a fina, Cholesky.</li>
+          <li>Cómo entra cada magnitud (R, T, α, n, k) en Φ.</li>
+          <li>El motor en Rust: módulos, <span class="mono">run_fit</span> y jobs en el servidor.</li>
+        </ul>
+      </div>
+      <div class="stack loose">
+        <p class="lede step">Y el Seminario III cierra con validación y comparación con RefFIT:</p>
+        <ul class="list amber step">
+          <li>Recuperación sintética de un $\hat\varepsilon$ conocido.</li>
+          <li>Caso de estudio R1.DAT, paso a paso.</li>
+          <li>Qué se demostró y qué queda fuera del alcance.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Hoy quedó planteado el qué. En el seminario dos explico el cómo: la base de triángulos, la forma cerrada de epsilon uno, el algoritmo de Levenberg–Marquardt con mallas de gruesa a fina, cómo entra cada magnitud medida en la función que se minimiza, y cómo está construido el motor en Rust.</p>
+    <p>El seminario tres es la defensa: recuperar un epsilon conocido sintéticamente, el caso de estudio completo, la comparación con RefFIT y, sobre todo, qué se demostró y qué queda fuera del alcance. Gracias; con gusto escucho preguntas.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 39 · Preguntas esperadas (apéndice) ═════════ -->
+<section class="slide" data-title="Apéndice: preguntas esperadas">
+  <h2 class="title">Apéndice: preguntas que pueden surgir</h2>
+  <div class="body" style="display:flex;align-items:center">
+    <div class="qa">
+      <div><h5>¿Por qué no un modelo Drude–Lorentz?</h5><p>Puede sesgar la lectura si la muestra no cabe en esas formas. La malla triangular no supone forma; RefFIT admite ambos enfoques y se compara en el Seminario III.</p></div>
+      <div><h5>¿Qué pasa fuera de la ventana?</h5><p>ε₂ no queda fijada por los datos. Se usan colas o ε₂ = 0 y se declara; esa elección puede mover ε₁ dentro del rango.</p></div>
+      <div><h5>¿Un buen χ² prueba que el resultado es único?</h5><p>No. Es condición necesaria. Por eso se definen pruebas de causalidad, pasividad y sensibilidad a lo no medido.</p></div>
+      <div><h5>¿Y la incidencia no normal o las multicapas?</h5><p>Fuera de alcance: se trabaja a incidencia normal, desde el vacío, con muestras semi-infinitas o láminas en aire.</p></div>
+      <div><h5>¿Por qué unidades gaussianas?</h5><p>Son las de Jackson y Dressel–Grüner, y dan 4π explícitos en σ y χ. La conversión a Ω⁻¹cm⁻¹ es $\tilde\nu$ ε₂ / 60.</p></div>
+      <div><h5>¿Qué es la banda de reststrahlen?</h5><p>Una región de alta reflectividad entre las frecuencias transversal y longitudinal de un fonón, donde ε₁ es negativa. En R1.DAT está cerca de 240 cm⁻¹.</p></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Esta lámina es de apoyo para las preguntas. No hace falta mostrarla salvo que alguien lo pida.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 40 · Referencias ═════════ -->
+<section class="slide" data-title="Referencias">
+  <h2 class="title">Referencias</h2>
+  <div class="body">
+    <div class="refs">
+      <p><b>A. B. Kuzmenko</b>, <em>Kramers–Kronig constrained variational analysis of optical spectra</em>, Rev. Sci. Instrum. 76, 083108 (2005).</p>
+      <p><b>A. B. Kuzmenko</b>, <em>Guide to RefFIT: software to fit optical spectra</em>, Universidad de Ginebra (2005).</p>
+      <p><b>M. Dressel y G. Grüner</b>, <em>Electrodynamics of Solids</em>, Cambridge University Press (2003).</p>
+      <p><b>J. D. Jackson</b>, <em>Classical Electrodynamics</em>, 3.ª ed., Wiley (1999).</p>
+      <p><b>M. Fox</b>, <em>Optical Properties of Solids</em>, Oxford University Press (2001).</p>
+      <p><b>N. W. Ashcroft y N. D. Mermin</b>, <em>Solid State Physics</em>, Holt, Rinehart and Winston (1976).</p>
+      <p><b>R. P. Prasankumar y A. J. Taylor</b>, <em>Optical Techniques for Solid-State Materials Characterization</em>, CRC Press (2012).</p>
+      <p class="mute" style="margin-top:20px">Código y tesis: github.com/GoldevLab/lightmatter-kk · Golfredo Pérez Fernández · Tutor: Juan Martín · Universidad de los Andes, Facultad de Ciencias, Mérida, Venezuela.</p>
+    </div>
+  </div>
+  <aside class="notes"><p>Referencias principales. Todo el desarrollo sigue los capítulos dos y tres de la tesis.</p></aside>
+</section>
+
+</div><!-- /#stage -->
+
+<script src="assets/vendor/katex/katex.min.js"></script>
+<script src="assets/vendor/katex/auto-render.min.js"></script>
+<script src="data/r1.js"></script>
+<script src="assets/js/deck.js"></script>
+<script src="assets/js/figs-core.js"></script>
+<script src="assets/js/figs-planes.js"></script>
+<script src="assets/js/figs-kk.js"></script>
+<script src="assets/js/figs-extra.js"></script>
+<script>
+  /* Marcas de la escala de energías (diapositiva «Procesos ópticos») */
+  (() => {
+    const g = document.getElementById('ticks-cm'); if (!g) return;
+    const NS = 'http://www.w3.org/2000/svg', X = (v) => ((Math.log10(v) - 1) / 5) * 1600;
+    const sup = { 1: '10', 2: '10²', 3: '10³', 4: '10⁴', 5: '10⁵', 6: '10⁶' };
+    for (let p = 1; p <= 6; p++) {
+      const l = document.createElementNS(NS, 'line'); l.setAttribute('class', 'tick'); l.setAttribute('x1', X(10 ** p)); l.setAttribute('x2', X(10 ** p)); l.setAttribute('y1', 330); l.setAttribute('y2', 340); g.appendChild(l);
+      const t = document.createElementNS(NS, 'text'); t.setAttribute('x', X(10 ** p)); t.setAttribute('y', 372); t.setAttribute('text-anchor', 'middle'); t.textContent = sup[p]; g.appendChild(t);
+    }
+    const top = document.getElementById('axis-top');
+    [[0.01, '0.01 eV'], [0.1, '0.1 eV'], [1, '1 eV'], [10, '10 eV'], [100, '100 eV']].forEach(([ev, lab]) => {
+      const v = ev * 8065.54, x = X(v);
+      const l = document.createElementNS(NS, 'line'); l.setAttribute('class', 'tick'); l.setAttribute('x1', x); l.setAttribute('x2', x); l.setAttribute('y1', 86); l.setAttribute('y2', 96); top.appendChild(l);
+      const t = document.createElementNS(NS, 'text'); t.setAttribute('x', x); t.setAttribute('y', 74); t.setAttribute('text-anchor', 'middle'); t.textContent = lab; top.appendChild(t);
+    });
+  })();
+</script>
+</body>
+</html>

@@ -57,7 +57,7 @@ Se repite el ajuste con $\varepsilon_\infty$ variado en un intervalo f\'sicament
 \begin{itemize}[leftmargin=*]
 \item Para medida $\alpha$ o $k$: $\alpha$ y $k$ deben permanecer esencialmente iguales; $n$, $R$, p\'erdida y $\sigma_2$ pueden cambiar.
 \item Para medida $n$ o $\varepsilon_1$: $\varepsilon_\infty$ ajustado debe converger de forma estable.
-\item Para medida $R$: la estimaci\'on de $\varepsilon_\infty$ desde el extremo alto solo es fiable si all\'i $k$ es peque\~no; en la implementaci\'on de este trabajo el ajuste de $R$ mantiene $\varepsilon_\infty$ dentro de $[1,50]$ y, si se conoce $n$ en zona transparente, se fija $\varepsilon_\infty=n^{2}$.
+\item Para medida $R$: la estimaci\'on desde el extremo alto solo es fiable si all\'i $k$ es peque\~no. Si lo es, $\varepsilon_\infty=n^{2}$ queda fijo y no se ajusta. Si $n^{2}$ pasar\'ia de $25$, se deja en $1$. Si se conoce $n$ en zona transparente, se escribe $\varepsilon_\infty=n^{2}$.
 \end{itemize}
 
 \section{Prueba E --- Regularizaci\'on}
@@ -76,7 +76,7 @@ Esta prueba cuantifica la capacidad de recuperaci\'on bajo el modelo generador e
 
 Sobre el \emph{mismo} archivo de datos, la misma unidad de $\omega$, la misma magnitud y las mismas hip\'otesis de $\varepsilon_\infty$ (fija o auto), se obtiene $\hat\varepsilon$ con este trabajo y con RefFIT~\cite{guide}.
 Se comparan $\chi^{2}_{\mathrm{datos}}$, $\varepsilon_1(\omega)$, $\varepsilon_2(\omega)$ y, cuando aplique, el modelo de osciladores frente a la malla triangular.
-La Prueba~G es el cierre experimental del Seminario~III: no sustituye A--F; las supone.
+La Prueba~G es el cierre experimental del Seminario~III: no sustituye A--F; las supone. Sus resultados, frente a los modelos guardados de Kuzmenko y de Speqqle, est\'an en el cap\'itulo~\ref{ch:kuz}.
 
 
 \chapter{Evidencia cuantitativa: recuperaci\'on sint\'etica}
@@ -91,7 +91,7 @@ Para la Prueba~F se usa un diel\'ectrico de referencia con $\varepsilon_\infty=2
 \end{equation}
 con $(\omega_0,\omega_p,\gamma)=(300,400,30)$ y $(600,300,60)$.
 Se muestrean 120 frecuencias equiespaciadas entre $100$ y $1000\,\mathrm{cm}^{-1}$ y se proyecta la magnitud elegida ($R$, $\alpha$, $k$, $T$, $n$) con las f\'ormulas del cap\'itulo~\ref{ch:marco}.
-El ajuste se ejecuta con hasta 80 pasos de Levenberg--Marquardt, sin suavidad y con penalizaci\'on de negatividad $\lambda_-=100$.
+El ajuste se ejecuta con hasta 80 pasos de Levenberg--Marquardt, sin suavidad y con la cota $\varepsilon_2\ge 0$ encendida ($\lambda_-=100$). Con 120 puntos la malla autom\'atica no adelgaza a N/2: los dos picos no son m\'as finos que el paso.
 
 \section{Umbrales de aceptaci\'on alcanzados}
 
@@ -106,8 +106,8 @@ No son medidas de laboratorio sobre una muestra f\'isica; son la evidencia contr
 \toprule
 Medida & $\varepsilon_\infty$ & Criterio de aceptaci\'on & Observaci\'on \\
 \midrule
-$R$ & fijo $2.5$ & $\chi^{2}_{\mathrm{datos}}<10^{-3}$ & malla media de Kuzmenko \\
-$R$ & auto $[1,50]$ & $|\Delta\varepsilon_2|$ medio $<0.05$ & cota evita colapso a $0$ \\
+$R$ & fijo $2.5$ & $\chi^{2}_{\mathrm{datos}}<10^{-3}$ & malla completa en este muestreo \\
+$R$ & auto, fijo tras estimar & $\chi^{2}_{\mathrm{datos}}<10^{-3}$ & $n^{2}$ del extremo alto; cota $\varepsilon_2\ge 0$ \\
 $\alpha$ & fijo $2.5$ & $|\Delta\varepsilon_2|$ medio $<0.03$ & fija extinci\'on \\
 $k$ & fijo $2.5$ & $|\Delta\varepsilon_2|$ medio $<0.03$ & idem \\
 $T$ & fijo $2.5$, $d=2\,\mu\mathrm{m}$ & $|\Delta\varepsilon_2|$ medio $<0.05$ & l\'amina incoherente \\
@@ -129,7 +129,7 @@ La Prueba~D, le\'ida junto con la tabla~\ref{tab:pruebaF}, deja tres reglas oper
 \begin{itemize}[leftmargin=*]
 \item medir $\alpha$ o $k$ determina la extinci\'on; no determina el \'indice absoluto;
 \item un $\varepsilon_\infty=1$ por defecto en un \'oxido con $n\approx 2$ deforma $R$, la p\'erdida y $\sigma_2$, aunque $\alpha$ siga clavado a los datos;
-\item fijar $\varepsilon_\infty=n^{2}$ conocido restaura el conjunto completo; con solo $R$, auto estima $n=(1+\sqrt{R})/(1-\sqrt{R})$ en la cola alta y mantiene $\varepsilon_\infty\in[1,50]$.
+\item fijar $\varepsilon_\infty=n^{2}$ conocido restaura el conjunto completo; con solo $R$, si el extremo alto es transparente se toma $n=(1+\sqrt{R})/(1-\sqrt{R})$ y $\varepsilon_\infty=n^{2}$ queda fijo (no se ajusta). Si $n^{2}$ pasar\'ia de $25$, el extremo no es transparente y $\varepsilon_\infty$ se deja en $1$.
 \end{itemize}
 
 \section{Materiales de referencia y lectura f\'isica}
@@ -143,7 +143,7 @@ La Prueba~D, le\'ida junto con la tabla~\ref{tab:pruebaF}, deja tres reglas oper
 \label{fig:refs}
 \end{figure}
 
-En metales, el fondo Drude debe absorber la respuesta de portadores libres antes de que los tri\'angulos modelen estructura adicional~\eqref{eq:drude}.
+En metales, Kuzmenko separa antes la respuesta de portadores libres~\eqref{eq:drude}. Aqu\'i ese fondo no se resta: cae en los tri\'angulos y, si el extremo bajo sigue reflejando como un conductor, en la cola de $\sigma_1$.
 En diel\'ectricos con bandas localizadas, la base triangular sigue los picos sin forzar un n\'umero prefijado de osciladores.
 Ambos reg\'imenes son accesibles al mismo formalismo~\cite{constrained}.
 
@@ -181,7 +181,7 @@ El objetivo de este cap\'itulo no es ``ganar'' a RefFIT, sino responder tres pre
 
 \begin{table}[H]
 \centering
-\caption{Plantilla de la Prueba~G (comparaci\'on con RefFIT). La fila Lightmatter se rellena en el cap\'itulo~\ref{ch:r1}; RefFIT en el Seminario~III.}
+\caption{Plantilla de la Prueba~G (comparaci\'on con RefFIT). La fila Lightmatter se rellena en el cap\'itulo~\ref{ch:r1}; lo que hay de RefFIT, en la tabla~\ref{tab:reffit-filled}.}
 \label{tab:reffit-plantilla}
 \begin{tabular}{@{}lp{3.6cm}ccc@{}}
 \toprule
@@ -209,7 +209,7 @@ Con solo $R$, RefFIT y este trabajo pueden estimar $\varepsilon_\infty$ de modos
 
 El archivo \texttt{R1.DAT} del tutorial~\cite{guide} contiene $4793$ puntos $(\tilde\nu,R)$ entre $20$ y $4000\,\mathrm{cm}^{-1}$, con una banda de reststrahlen marcada cerca de $240\,\mathrm{cm}^{-1}$.
 Es el candidato natural para la Prueba~G: es p\'ublico, est\'a dise\~nado para RefFIT y permite repetir la corrida ante el jurado.
-La secci\'on siguiente documenta la corrida con la implementaci\'on Rust de este trabajo; la columna RefFIT de la tabla~\ref{tab:reffit-plantilla} se completa en la sesi\'on del Seminario~III con los mismos metadatos.
+La secci\'on siguiente documenta la corrida con la implementaci\'on Rust de este trabajo; la comparaci\'on con el modelo guardado de RefFIT para ese archivo est\'a en el cap\'itulo~\ref{ch:kuz}.
 
 \section{Criterio de \'exito de la comparaci\'on}
 
@@ -225,14 +225,15 @@ Se considera exitosa la Prueba~G si se cumple al menos uno de los siguientes, co
 \label{ch:r1}
 
 Esta secci\'on ejecuta el an\'alisis completo con el c\'odigo Rust del trabajo sobre el archivo p\'ublico \texttt{R1.DAT} del tutorial de RefFIT~\cite{guide}.
-No sustituye la Prueba~G (falta la columna RefFIT), pero cierra las pruebas A--B y F en un espectro real del mismo formalismo, con n\'umeros reproducibles.
+La comparaci\'on con RefFIT sobre este mismo archivo est\'a en el cap\'itulo~\ref{ch:kuz}; aqu\'i se cierran las pruebas A, B, C y E en un espectro real del mismo formalismo, con n\'umeros reproducibles.
 
 \section{Controles de la corrida}
 
 \begin{itemize}[leftmargin=*]
 \item Medida: reflectividad $R$ a incidencia normal; eje en cm$^{-1}$.
-\item Malla: autom\'atica $\to$ completa (un ancla entre cada par de datos).
-\item Extrapolaci\'on: colas suaves; sin fondo Drude; suavidad $0$; negatividad $\lambda_-=100$.
+\item Malla: completa, forzada. El modo autom\'atico, en este archivo, elegir\'ia N/2: el muestreo es m\'as fino que el ruido. La tabla fija la malla completa para repetir este informe.
+\item Extrapolaci\'on: colas suaves, pedidas de forma expl\'icita. El modo autom\'atico, con este $R$, bajar\'ia $\varepsilon_2$ a cero en los bordes: el extremo bajo no es un conductor y el extremo alto s\'i es transparente.
+\item Sin fondo Drude; suavidad $0$; cota $\varepsilon_2\ge 0$ encendida (el control vale $100$; no entra en $\chi^{2}$).
 \item Sistema lineal: autom\'atico (Cholesky en esta corrida, $M\simeq 4790$).
 \item $\varepsilon_\infty$: auto desde la cola alta de $R$ (l\'imite transparente).
 \item Tope: $2000$ pasos de Levenberg--Marquardt.
@@ -241,7 +242,7 @@ La corrida se lanza con el ejemplo \texttt{spectrum\_bench} del crate (misma f\'
 \begin{verbatim}
 cargo run --release --example spectrum_bench -- \
   r test-data/reffit-tutorial/Tutorial/Part1/R1.DAT \
-  2000 auto auto 100 dump.tsv tails
+  2000 full auto 100 dump.tsv tails
 \end{verbatim}
 
 \section{Resultados num\'ericos}
@@ -276,6 +277,38 @@ El m\'aximo de $|\varepsilon_1-(n^{2}-k^{2})|$ y de $|\varepsilon_2-2nk|$ es del
 \paragraph{Prueba B (proyecci\'on).}
 $\chi^{2}_{\mathrm{datos}}=7.3\times 10^{-9}$ con $\sigma_i=1$ implica un residual t\'ipico de $R$ del orden de $10^{-6}$: la curva modelo se solapa con los datos en toda la ventana, incluida la banda de reststrahlen.
 
+\paragraph{Prueba C (Kramers--Kronig independiente).}
+Con la $\varepsilon_2$ reportada (alturas en las anclas, lineal entre ellas y con las colas suaves del motor fuera de la malla) se calcul\'o $\varepsilon_1$ por cuadratura num\'erica de valor principal: Gauss--Legendre de $12$ puntos en cada tramo y sustracci\'on de la singularidad en el entorno de $\omega$, sin usar la funci\'on cerrada $G$ de la ecuaci\'on~\eqref{eq:G} (\texttt{scripts/prueba\_c.py}).
+En $683$ nodos repartidos por toda la ventana, la diferencia con la $\varepsilon_1$ reportada es, tras absorber una constante, de a lo sumo $1.9\times10^{-10}$ (RMS $6.8\times10^{-11}$), frente a un rango de $\varepsilon_1$ de $360$.
+La constante que casa es $\varepsilon_\infty=4.80865$, igual a la del informe ($4.8087$) dentro de su redondeo.
+Esto confirma que el $\varepsilon_1$ reportado es la transformada de Kramers--Kronig del $\varepsilon_2$ reportado con las colas declaradas; no dice nada sobre si esas colas o ese $\varepsilon_\infty$ son los de la muestra.
+
+\paragraph{Prueba E (regularizaci\'on).}
+Se repiti\'o la corrida de la tabla~\ref{tab:r1-lm} con la penalizaci\'on de suavidad $\lambda_s$ entre $0$ y $1$ (\texttt{scripts/prueba\_e.py}; el resto de controles no cambia).
+Los resultados est\'an en la tabla~\ref{tab:pruebaE}.
+La rugosidad es el promedio de $|\Delta^2\varepsilon_2|$ sobre la rejilla de salida, y baja de forma mon\'otona; pero el RMS de $R$ crece de $10^{-6}$ a $10^{-2}$ y, sobre todo, el pico de $\varepsilon_2$ se aplana: de $391.5$ a $122.1$.
+Con $\lambda_s\le 10^{-8}$ el cambio es despreciable; con $\lambda_s=10^{-4}$ el residual m\'aximo ya es $1.5\times10^{-2}$, m\'as de cien veces el ruido de la reflectividad (del orden de $2\times10^{-5}$).
+La conclusi\'on operativa es que, en este espectro, que est\'a muy por encima del ruido, no hace falta suavizar: $\lambda_s=0$ es admisible y los valores grandes sacrifican la altura del pico.
+La suavidad es un control de espectros ruidosos o submuestreados, no un ``embellecedor'' de $\varepsilon_2$.
+
+\begin{table}[H]
+\centering
+\caption{Prueba~E sobre \texttt{R1.DAT}: efecto de la suavidad $\lambda_s$ (malla completa, colas suaves, $\varepsilon_\infty$ auto).}
+\label{tab:pruebaE}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$\lambda_s$ & RMS de $R$ & Residuo m\'ax. de $R$ & Pico de $\varepsilon_2$ & Rugosidad \\
+\midrule
+$0$ & $1.2\times10^{-6}$ & $5.1\times10^{-5}$ & $391.5$ & $2.5\times10^{-2}$ \\
+$10^{-8}$ & $2.7\times10^{-6}$ & $6.9\times10^{-5}$ & $391.3$ & $2.5\times10^{-2}$ \\
+$10^{-6}$ & $5.6\times10^{-5}$ & $1.4\times10^{-3}$ & $385.3$ & $2.3\times10^{-2}$ \\
+$10^{-4}$ & $7.6\times10^{-4}$ & $1.5\times10^{-2}$ & $331.2$ & $1.4\times10^{-2}$ \\
+$10^{-2}$ & $3.3\times10^{-3}$ & $4.4\times10^{-2}$ & $229.5$ & $6.0\times10^{-3}$ \\
+$1$ & $9.0\times10^{-3}$ & $7.5\times10^{-2}$ & $122.1$ & $1.9\times10^{-3}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \paragraph{Lectura f\'isica.}
 El pico dominante de $\varepsilon_2$ cerca de $237\,\mathrm{cm}^{-1}$ es la absorci\'on asociada a la banda de reststrahlen de $R$.
 $\varepsilon_\infty\simeq 4.81$ corresponde a $n\simeq 2.19$ en el extremo alto, coherente con el l\'imite transparente de~\eqref{eq:R} cuando $k\to 0$.
@@ -284,7 +317,7 @@ Las colas suaves y el valor de $\varepsilon_\infty$ siguen siendo hip\'otesis: s
 \paragraph{Paso a paso, del archivo al informe.}
 \begin{enumerate}[leftmargin=*]
 \item \texttt{parse\_spectrum} lee las $4793$ filas $(\tilde\nu,R)$.
-\item \texttt{guess\_eps\_inf} fija $\varepsilon_\infty\simeq 4.81$ desde la cola alta de $R$.
+\item \texttt{eps\_inf\_if\_transparent} fija $\varepsilon_\infty\simeq 4.81$ desde la cola alta de $R$ y no lo ajusta.
 \item \texttt{dense::solve} construye $4791$ anclas interiores (malla completa), siembra $\varepsilon_2$ y corre $5$ niveles de malla con Levenberg--Marquardt.
 \item Cada evaluaci\'on reconstruye $\varepsilon_2=\sum A_k\Lambda_k$ y $\varepsilon_1=\varepsilon_\infty+\sum A_k K_k$; $Q=R(n,k)$ se compara con los datos.
 \item \texttt{run\_fit} exporta $n$, $k$, $R$, $\alpha$, $\sigma_1$, $\sigma_2$ y la funci\'on de p\'erdida; el cierre algebraico (Prueba~A) confirma coherencia interna.
@@ -293,7 +326,7 @@ Esa cadena es exactamente la del cap\'itulo~\ref{ch:app}: aqu\'i solo se fija a 
 
 \begin{table}[H]
 \centering
-\caption{Prueba~G parcialmente rellenada: columna Lightmatter con \texttt{R1.DAT}.}
+\caption{Prueba~G, rellenada con lo que hay de RefFIT para \texttt{R1.DAT}. En la fila de osciladores, el RMS es la diferencia con Lightmatter en toda la ventana y su ajuste a $R$ tiene un RMSE de $8.1\times10^{-3}$, no un $\chi^2$ (cap\'itulo~\ref{ch:kuz}); la salida triangular de RefFIT no est\'a disponible.}
 \label{tab:reffit-filled}
 \begin{tabular}{@{}lp{3.8cm}ccc@{}}
 \toprule
@@ -304,9 +337,169 @@ $\varepsilon_\infty$ auto $4.809$; colas; malla completa &
 $7.3\times 10^{-9}$ & --- & --- \\
 RefFIT (tri\'angulos / KK) & mismos $\varepsilon_\infty$ y ventana &
 --- & --- & --- \\
+RefFIT (\texttt{MODEL3.RFM}) & Drude + 2 Lorentz, $\varepsilon_\infty=4.993$ &
+--- & $11.0$ & $11.0$ \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+
+\chapter[Comparación con Kuzmenko (Prueba~G)]{Comparación con las referencias de Kuzmenko: resultados de la Prueba~G}
+\label{ch:kuz}
+
+Este capítulo ejecuta la Prueba~G con lo que el repositorio contiene de A.~B.~Kuzmenko y de su programa, y dice con claridad qué se comparó y qué no.
+
+\section{Qué referencias hay y qué se puede comparar}
+
+\begin{itemize}[leftmargin=*]
+\item \textbf{Tutorial de RefFIT~\cite{guide}.} El archivo \texttt{R1.DAT} y el modelo guardado \texttt{MODEL3.RFM} (Drude más dos Lorentz, con $\varepsilon_\infty=4.993$). Los parámetros del modelo se leyeron del archivo binario \texttt{.rfm}; la frecuencia TO nula del primer oscilador lo hace un Drude. La macro \texttt{KK.rfs} del tutorial describe el análisis variacional KK de ese mismo espectro, pero el tutorial no guarda la salida triangular de RefFIT.
+\item \textbf{Reflectividad de SrTiO$_3$ en tres detectores.} Los tres archivos se unen en un solo espectro de $4687$ puntos entre $27.5$ y $7000\,\mathrm{cm}^{-1}$ (el \emph{stitched}), con cortes en $82.686$ y $642.181\,\mathrm{cm}^{-1}$, el punto medio de cada solape. Los detectores no coinciden en sus solapes, así que cada uno se reescala al anterior con la mediana del cociente de $R$: $\times 1.0054$ el segundo y $\times 1.0333$ el tercero. Como referencia se usa el modelo Drude--Lorentz guardado en la sesión de Speqqle: $\varepsilon_\infty=5.3145$ y tres osciladores $(\omega_0,\omega_p,\gamma)=(92.76,1540.5,8.61)$, $(175.86,347.7,3.13)$ y $(544.89,637.5,19.78)$ en cm$^{-1}$. La sesión se detuvo en $20$ iteraciones sin converger.
+\end{itemize}
+
+Ninguno de esos números entra como dato del ajuste: Lightmatter estima $\varepsilon_\infty$ a partir de $R$ en el extremo alto y deja libres todas las alturas $A_k$. Los parámetros de los modelos de Kuzmenko y de Speqqle se usan solo para calcular $\hat\varepsilon$ de referencia y compararlo.
+
+Como no hay salida triangular de RefFIT ni de Speqqle, lo que se compara es la malla triangular de este trabajo con el \emph{modelo de osciladores} de cada referente. Eso da material para los criterios 2 y 3 de la Prueba~G (capítulo~\ref{ch:reffit}); el criterio 1, triangular frente a triangular, queda abierto. Todo se reproduce con
+\begin{verbatim}
+cargo build --release --example spectrum_bench
+python3 scripts/compare_kuzmenko.py
+\end{verbatim}
+que escribe \texttt{comparison.json} y las figuras de este capítulo. Los tres detectores se unen con la misma función \texttt{merge\_spectra} de la aplicación; la malla es N/2 y la extrapolación, \texttt{auto} para el SrTiO$_3$ y colas explícitas para \texttt{R1.DAT}.
+
+\section{\texttt{R1.DAT} frente a \texttt{MODEL3.RFM}}
+
+La tabla~\ref{tab:kuz-r1} compara cantidades que no dependen de la forma exacta de los picos: posiciones de los máximos de $\varepsilon_2$, ceros de $\varepsilon_1$ y máximos de la función de pérdida. Estos últimos señalan las frecuencias longitudinales.
+
+\begin{table}[H]
+\centering
+\caption{\texttt{R1.DAT}: Lightmatter (malla completa, colas, $\varepsilon_\infty$ auto) frente al modelo \texttt{MODEL3.RFM} de RefFIT.}
+\label{tab:kuz-r1}
+\small
+\begin{tabular}{@{}p{5.2cm}p{4.2cm}p{4.2cm}@{}}
+\toprule
+Cantidad & \texttt{MODEL3.RFM} & Lightmatter \\
+\midrule
+$\varepsilon_\infty$ & $4.993$ (modelo) & $4.809$ (de $R$) \\
+RMSE de $R$ frente a los datos & $8.1\times10^{-3}$ & $1.2\times10^{-6}$ \\
+Pico principal de $\varepsilon_2$ (cm$^{-1}$) & $238.4$ & $236.5$ \\
+Altura de ese pico & $559$ & $391.5$ \\
+Mínimo de $\varepsilon_1$ entre $150$ y $700\,\mathrm{cm}^{-1}$ & $-268.6$ & $-143.9$ \\
+Ceros de $\varepsilon_1$ (cm$^{-1}$) & $238.7;\ 459.0;\ 491.6;\ 586.4$ & $236.8;\ 458.4;\ 490.8;\ 585.6$ \\
+Máximos de la pérdida (cm$^{-1}$) & $588.7;\ 457.3$ & $589.6;\ 456.8$ \\
+$\varepsilon_1$ en $4000\,\mathrm{cm}^{-1}$ & $4.855$ & $4.783$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{comparacion-r1.png}
+\caption{\texttt{R1.DAT}. (a) Reflectividad: dato, Lightmatter y \texttt{MODEL3.RFM}. (b) $\varepsilon_2$. (c) $\varepsilon_1$ ampliada. (d) Función de pérdida. En (a) el dato y Lightmatter se superponen.}
+\label{fig:kuz-r1}
+\end{figure}
+
+Las frecuencias coinciden: los cuatro ceros de $\varepsilon_1$ difieren entre $0.6$ y $2.0\,\mathrm{cm}^{-1}$ y los dos máximos de la pérdida, menos de $1\,\mathrm{cm}^{-1}$. Por encima de $700\,\mathrm{cm}^{-1}$, $\varepsilon_1$ difiere un 1.0\,\% en norma relativa. Esa coincidencia viene de aplicar Fresnel y Kramers--Kronig a la misma curva $R$, por dos caminos independientes: una malla libre y un modelo de tres osciladores.
+
+Las alturas no coinciden: $391.5$ frente a $559$ en el pico de $\varepsilon_2$ y $-143.9$ frente a $-268.6$ en el mínimo de $\varepsilon_1$. Entre $150$ y $700\,\mathrm{cm}^{-1}$ la diferencia relativa de $\varepsilon_1$ es de 37\,\% y baja a 5.8\,\% si se excluye la banda de $225$ a $255\,\mathrm{cm}^{-1}$, así que casi toda sale de ese pico. La de $\varepsilon_2$ es de 36\,\% y sigue en 45\,\% sin el pico: fuera de él $\varepsilon_2$ vale unidades y las dos curvas difieren en sus detalles. La causa de fondo está en la segunda fila de la tabla: el modelo de osciladores reproduce $R$ con un RMSE de $8.1\times10^{-3}$ y un error máximo de $0.12$ en $352\,\mathrm{cm}^{-1}$, una estructura estrecha del dato que el modelo no tiene, mientras que la malla triangular lo hace al nivel de $10^{-6}$. El modelo de tres osciladores no es, para este espectro, una referencia de la verdad. Es el referente del método. La sección~\ref{sec:kuz-alt} comprueba que la diferencia de alturas no viene del ruido ni de la malla, y la sección~\ref{sec:kuz-rt} que tampoco es un sesgo del método.
+
+\subsection{Por qué difieren las alturas}
+\label{sec:kuz-alt}
+
+Se probó si la altura del pico de $\varepsilon_2$ ($391.5$ frente a $559$) puede deberse al ruido, a la malla o a los controles. El \texttt{scripts/sensibilidad\_r1.py} y el \texttt{scripts/sensibilidad\_r1\_ventanas.py} repiten todo lo que sigue.
+\begin{itemize}[leftmargin=*]
+\item \textbf{Ruido de los datos.} Estimado con la segunda diferencia de $R$ entre $1000$ y $4000\,\mathrm{cm}^{-1}$, es de $2.4\times10^{-5}$. El modelo de osciladores se separa de los datos mucho más que eso: un RMS de $0.029$ entre $225$ y $255\,\mathrm{cm}^{-1}$, con el modelo por encima del dato ($0.875$ frente a $0.860$ de media). Esa diferencia de $R$, que no es ruido, basta para mover el pico de $\varepsilon_2$.
+\item \textbf{Malla.} Con la malla N/2 (la mitad de anclas) el pico es de $392.7$, frente a $391.5$ con la completa.
+\item \textbf{$\varepsilon_\infty$ y colas.} Con colas explícitas, $\varepsilon_\infty$ entre $4.0$ y $4.993$ da picos de $369$ a $397$. Solo con $\varepsilon_\infty=5.5$ y $6.0$ el pico sube ($525$ y $569$), pero entonces la malla ya no reproduce $R$ (RMSE de $1.2\times10^{-2}$ y $2.4\times10^{-2}$, frente a $10^{-6}$ a $10^{-4}$), es decir, se aleja de los datos. Con la extrapolación \texttt{auto} el pico va de $395$ a $436$ para $\varepsilon_\infty\le 4.993$.
+\item \textbf{Ruido, con la verdad conocida.} Se tomó la $R$ de \texttt{MODEL3.RFM} y se le sumó ruido gaussiano (seis repeticiones por nivel). El pico verdadero es $556.7$. Sin ruido se recupera $554.5$; con $10^{-3}$, $557\pm6$; con $3\times10^{-3}$, $569\pm16$; con $8\times10^{-3}$, $674\pm34$. El ruido hace subir el pico, no bajarlo, y con $R$ limpia no hay sesgo.
+\end{itemize}
+Por tanto, la altura de $391$ es lo que piden estos datos de $R$, que son casi limpios, con $\varepsilon_\infty$ en el entorno de $4.8$; la de $559$ corresponde a una curva de $R$ que se separa de los datos en el pico. La salvedad que queda es que la altura sí depende de $\varepsilon_\infty$ (alrededor de $5$ y por encima, pero a costa de ajustar peor $R$), y que sin la salida triangular de RefFIT no puedo decir qué altura daría su propio análisis KK sobre estos datos.
+
+\section{SrTiO$_3$ unido frente a Speqqle}
+
+\begin{table}[H]
+\centering
+\caption{SrTiO$_3$, tres detectores unidos: Lightmatter (N/2, extrapolación \texttt{auto}) frente al modelo Drude--Lorentz de la sesión de Speqqle.}
+\label{tab:kuz-sto}
+\small
+\begin{tabular}{@{}p{4.6cm}p{4.9cm}p{4.9cm}@{}}
+\toprule
+Cantidad & Speqqle (modelo) & Lightmatter \\
+\midrule
+$\varepsilon_\infty$ & $5.315$ (ajustado) & $5.646$ (de $R$) \\
+RMSE de $R$, datos unidos & $2.2\times10^{-2}$ & $1.4\times10^{-3}$ \\
+\quad detector 1 / 2 / 3 & $9.5\times10^{-3}$ / $3.7\times10^{-2}$ / $1.3\times10^{-2}$ & $1.2\times10^{-3}$ / $5.3\times10^{-4}$ / $1.6\times10^{-3}$ \\
+Fonón 1: pico de $\varepsilon_2$ (cm$^{-1}$) & $92.76$ ($\varepsilon_2=2968$) & $92.81$ ($2159$) \\
+Fonón 2: pico de $\varepsilon_2$ (cm$^{-1}$) & $175.86$ ($226$) & $175.74$ ($172$) \\
+Fonón 3: pico de $\varepsilon_2$ (cm$^{-1}$) & $544.89$ ($38$) & $546.02$ ($68$) \\
+Máximos de la pérdida (cm$^{-1}$) & $787.7;\ 479.5$ & $799.3;\ 474.7$ \\
+$\varepsilon_1$ en $28\,\mathrm{cm}^{-1}$ & $313.9$ & $341.4$ \\
+$\varepsilon_1$ en $7000\,\mathrm{cm}^{-1}$ & $5.255$ & $5.466$ \\
+$\varepsilon_2<0$ & --- & $0$ puntos \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{comparacion-sto.png}
+\caption{SrTiO$_3$ unido. (a) Reflectividad. (b) $\varepsilon_2$ en escala logarítmica, con piso en $0.1$. (c) $\varepsilon_1$. (d) Función de pérdida.}
+\label{fig:kuz-sto}
+\end{figure}
+
+Los dos fonones intensos aparecen en $92.81$ y $175.74\,\mathrm{cm}^{-1}$, a $0.06$ y $0.12\,\mathrm{cm}^{-1}$ de los $\omega_0$ de la referencia, y el tercero a $1.1\,\mathrm{cm}^{-1}$. Esas posiciones salen de la malla sin haberle dicho a Lightmatter cuántos osciladores hay ni dónde. Las longitudinales (máximos de la pérdida) difieren más: $11.6$ y $4.8\,\mathrm{cm}^{-1}$.
+
+La fila del RMSE de $R$ no debe leerse como que Lightmatter ajusta mejor en un sentido físico. La malla tiene $2343$ anclas libres y el modelo de Speqqle, diez parámetros, y esa sesión se detuvo sin converger: su error en el detector 2 es de $3.7\times10^{-2}$. Las alturas de los picos de $\varepsilon_2$ también difieren ($2159$ frente a $2968$ en el fonón 1, y $68$ frente a $38$ en el tercero), y la frecuencia longitudinal más alta, $799.3$ frente a $787.7\,\mathrm{cm}^{-1}$ (1.5\,\%), no se reproduce con la misma exactitud que las transversales. Además, $\varepsilon_2$ ondula entre $27$ y $60\,\mathrm{cm}^{-1}$, donde el detector 1 es más ruidoso. Con la extrapolación \texttt{auto}, $\varepsilon_2$ vale cero fuera del rango y no queda ningún punto negativo. Estas diferencias son los límites de la comparación, no un acuerdo que se pueda dar por bueno.
+
+\section{Recuperar los modelos de Kuzmenko y de Speqqle}
+\label{sec:kuz-rt}
+
+Para separar el error del método del desacuerdo entre los datos reales y un modelo de osciladores, se hizo una prueba de recuperación con los propios modelos de las referencias. Se calcula $R(\omega)$ con \texttt{MODEL3.RFM} en las $4793$ frecuencias de \texttt{R1.DAT}, y con el modelo de Speqqle en las $4687$ del espectro unido. Se ajusta esa $R$, sin ruido, con la configuración de la sección anterior, y se compara con el $\hat\varepsilon$ que la generó.
+
+\begin{table}[H]
+\centering
+\caption{Recuperación de $\hat\varepsilon$ de los modelos de Kuzmenko (\texttt{MODEL3.RFM}) y de Speqqle desde su propia $R$, sin ruido.}
+\label{tab:kuz-rt}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Cantidad & \texttt{MODEL3.RFM} ($R1$) & Speqqle (STO) \\
+\midrule
+$\varepsilon_\infty$: modelo / estimado & $4.993\ /\ 4.856$ & $5.314\ /\ 5.255$ \\
+RMSE de $R$ & $4.3\times10^{-6}$ & $1.2\times10^{-4}$ \\
+Diferencia relativa de $\varepsilon_2$ (norma) & 1.3\,\% & 0.86\,\% \\
+Diferencia relativa de $\varepsilon_1$ (norma) & 1.3\,\% & 0.71\,\% \\
+Pico principal de $\varepsilon_2$: modelo $\to$ recuperado & $559.1 \to 554.5$ & $2968 \to 2973$ \\
+Segundo y tercer pico de $\varepsilon_2$ & $13.6 \to 13.6$ & $226 \to 235;\ 37.8 \to 37.1$ \\
+Mínimo de $\varepsilon_1$: modelo $\to$ recuperado & $-268.6 \to -266.8$ & $-1403 \to -1397$ \\
+Máximos de la pérdida: posición & idéntica & idéntica \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{comparacion-recuperacion.png}
+\caption{Recuperación desde $R$ generada por el modelo: $\varepsilon_2$ y $\varepsilon_1$ conocidos (rojo) y recuperados (verde), para el modelo de RefFIT (izquierda) y el de Speqqle (derecha).}
+\label{fig:kuz-rt}
+\end{figure}
+
+Cuando la $R$ viene de un modelo de Kuzmenko, Lightmatter recupera $\hat\varepsilon$ con una diferencia relativa de 1.3\,\% (\texttt{R1}) y 0.9\,\% (STO), las posiciones de los máximos coinciden exactamente en la rejilla de frecuencias y las alturas se recuperan entre 0.2\,\% y 4\,\%. El pico de $559$ del modelo de RefFIT se recupera como $554.5$. Por tanto, la diferencia de alturas de la tabla~\ref{tab:kuz-r1} no es incapacidad de la malla para representar un pico así de fino: aparece porque los datos reales no son la curva de ese modelo.
+
+La recuperación tiene límites. Es sin ruido, usa el mismo generador que la referencia, y $\varepsilon_\infty$ se estima de $R$ en el extremo alto y no coincide con el del modelo ($4.856$ frente a $4.993$), lo que desplaza $\varepsilon_1$ en lo que queda de la cola. En el borde bajo del STO, la extrapolación \texttt{auto} lleva $\varepsilon_2$ a cero y la recuperada queda por debajo de la verdadera hacia $27\,\mathrm{cm}^{-1}$ (figura~\ref{fig:kuz-rt}).
+
+\section{Qué prueba esta comparación y qué no}
+
+Con las tres tablas y las tres figuras de este capítulo puede afirmarse lo siguiente.
+\begin{itemize}[leftmargin=*]
+\item Sobre espectros reales, la malla triangular reproduce las frecuencias de las referencias de Kuzmenko sin imponer osciladores. En \texttt{R1.DAT}, los ceros de $\varepsilon_1$ difieren entre $0.6$ y $2.0\,\mathrm{cm}^{-1}$ y los máximos de la pérdida, menos de $1\,\mathrm{cm}^{-1}$. En el SrTiO$_3$, las frecuencias transversales difieren entre $0.06$ y $1.1\,\mathrm{cm}^{-1}$ y las longitudinales, en $4.8$ y $11.6\,\mathrm{cm}^{-1}$.
+\item Cuando los datos salen de un modelo de Kuzmenko, la implementación recupera $\hat\varepsilon$ completo dentro del 1.3\,\% en norma, con alturas de pico entre $0.2$ y 4\,\%.
+\item La parte real, $\varepsilon_1$, que Lightmatter obtiene por Kramers--Kronig a partir de $\varepsilon_2$, coincide con la del modelo de osciladores (causal por construcción) dentro del 1.0\,\% por encima de $700\,\mathrm{cm}^{-1}$ en \texttt{R1.DAT}, y dentro del 1.3\,\% en toda la ventana cuando el dato sale del modelo.
+\end{itemize}
+No se afirma que
+\begin{itemize}[leftmargin=*]
+\item la salida triangular de RefFIT coincida con la de este trabajo: no se tiene, y la fila correspondiente de la tabla~\ref{tab:reffit-filled} sigue vacía; falta correr \texttt{KK.rfs} sobre \texttt{R1.DAT} en RefFIT con los mismos metadatos;
+\item las alturas de pico reales sean las de Lightmatter y no las de los modelos de osciladores: la altura de Lightmatter es la que reproduce los datos de $R$ (sección~\ref{sec:kuz-alt}), pero depende de $\varepsilon_\infty$ y no se ha contrastado con la salida triangular de RefFIT;
+\item el resultado sea único (capítulo~\ref{ch:verdad}): la prueba de recuperación es la de un caso favorable, sin ruido y con generador conocido.
+\end{itemize}
+Frente a los criterios de éxito de la Prueba~G (capítulo~\ref{ch:reffit}): se cumple el 3, porque se documenta por qué las alturas no coinciden; no se cumple el 2, porque el residual del modelo de osciladores ($8.1\times10^{-3}$ en \texttt{R1.DAT}) no es comparable al triangular ($1.2\times10^{-6}$); y el 1 queda abierto hasta tener la salida triangular de RefFIT.
 
 
 \chapter{Discusi\'on}
@@ -317,7 +510,7 @@ Lo que s\'i elimina es la falsa seguridad de ajustar $\varepsilon_1$ y $\varepsi
 
 La recuperaci\'on sint\'etica (Prueba~F) y la corrida sobre \texttt{R1.DAT} (cap\'itulo~\ref{ch:r1}) muestran, en dos reg\'imenes distintos, que el motor Rust cierra el problema inverso cuando los controles est\'an bien declarados:
 $\chi^{2}_{\mathrm{datos}}$ del orden de $10^{-9}$ en un espectro p\'ublico con miles de puntos, y cierre algebraico a precisi\'on m\'aquina.
-La comparaci\'on con RefFIT ancla ese resultado en la herramienta est\'andar del m\'etodo de Kuzmenko.
+La comparaci\'on con los modelos de Kuzmenko (cap\'itulo~\ref{ch:kuz}) lo contrasta con la herramienta est\'andar del m\'etodo: las frecuencias de los modos coinciden con las de \texttt{MODEL3.RFM} y con las de la sesi\'on de Speqqle, y los modelos de las referencias se recuperan desde su propia $R$ dentro del 1.3\,\%; las alturas de pico en datos reales, no.
 Su valor, para el f\'isico de materiales, se mide por la trazabilidad:
 mismos datos y mismos controles deben reproducir el mismo $\hat\varepsilon$, y las pruebas A--G deben poder repetirse.
 
@@ -327,7 +520,7 @@ Limitaciones abiertas:
 \item estimaci\'on fr\'agil de $\varepsilon_\infty$ desde $R$ si el extremo alto a\'un absorbe;
 \item geometr\'ias fuera de semi-infinito / l\'amina incoherente en aire;
 \item luminiscencia, que no define $\hat\varepsilon$;
-\item la Prueba~G requiere una sesi\'on con RefFIT sobre el mismo \texttt{R1.DAT} (o el archivo acordado); la plantilla~\ref{tab:reffit-plantilla} se completa en el Seminario~III.
+\item la Prueba~G est\'a hecha frente a los modelos de osciladores de Kuzmenko y de Speqqle, no frente a la salida triangular de RefFIT, que no se tiene; falta correr \texttt{KK.rfs} sobre \texttt{R1.DAT} con los mismos metadatos.
 \end{itemize}
 
 
@@ -340,14 +533,15 @@ Limitaciones abiertas:
 \item El an\'alisis variacional con base triangular implementa esa restricci\'on en cada evaluaci\'on del modelo y adapta $\varepsilon_2$ a datos arbitrarios sin fijar a priori un modelo de osciladores.
 \item Levenberg--Marquardt minimiza $\Phi$, cuyo t\'ermino $\chi^{2}_{\mathrm{datos}}$ mide la reproducci\'on de la magnitud realmente observada; las constantes restantes siguen por \'algebra.
 \item La implementaci\'on Rust (m\'odulos \texttt{measure}, \texttt{fit}, \texttt{dense}) materializa ese contrato: cada paso del modelo reconstruye $\varepsilon_1$ por n\'ucleos anal\'iticos $K_k$, no por un post-proceso.
-\item Las pruebas A--F, con recuperaci\'on sint\'etica cuantificada (tabla~\ref{tab:pruebaF}), la corrida reproducible sobre \texttt{R1.DAT} (tabla~\ref{tab:r1-lm}) y la Prueba~G frente a RefFIT constituyen el protocolo de validaci\'on de este trabajo de grado.
+\item Las pruebas A--F (la C y la E sobre \texttt{R1.DAT}), con recuperaci\'on sint\'etica cuantificada (tabla~\ref{tab:pruebaF}), la corrida reproducible sobre \texttt{R1.DAT} (tabla~\ref{tab:r1-lm}) y la Prueba~G, hecha frente a los modelos de Kuzmenko (cap\'itulo~\ref{ch:kuz}), constituyen el protocolo de validaci\'on de este trabajo de grado.
+\item Frente a las referencias de Kuzmenko, la malla triangular reproduce las frecuencias de los modos de \texttt{R1.DAT} (ceros de $\varepsilon_1$ dentro de $2\,\mathrm{cm}^{-1}$) y del SrTiO$_3$ unido (transversales dentro de $1.1\,\mathrm{cm}^{-1}$), y recupera sus modelos desde su propia reflectividad dentro del 1.3\,\% en $\hat\varepsilon$. Las alturas de pico en datos reales difieren de las de los modelos de osciladores, y no se dispone de la salida triangular de RefFIT.
 \item El itinerario de seminarios del Departamento queda cubierto: Seminario~I (lenguaje de respuesta lineal), Seminario~II (procedimiento e implementaci\'on) y Seminario~III (validaci\'on, caso de estudio y defensa final).
 \end{enumerate}
 
 \section*{Trabajo futuro}
 
 \begin{itemize}[leftmargin=*]
-\item Completar y publicar la tabla~\ref{tab:reffit-plantilla} con los n\'umeros de la sesi\'on RefFIT del Seminario~III sobre \texttt{R1.DAT}.
+\item Correr la macro \texttt{KK.rfs} en RefFIT sobre \texttt{R1.DAT} y comparar su salida triangular con la de este trabajo, para completar la fila vac\'ia de la tabla~\ref{tab:reffit-filled} (criterio 1 de la Prueba~G).
 \item Extender el formalismo a multicapas coherentes y elipsometr\'ia anisotr\'opica.
 \item Automatizar la Prueba~F (y un exportador de columnas hacia RefFIT) dentro del propio flujo de an\'alisis.
 \end{itemize}
@@ -369,7 +563,7 @@ Cerrar el trabajo de grado ante el jurado del Departamento de F\'isica Aplicada 
 \item Un ajuste no es ``verdadero'' solo porque baje $\chi^{2}$: debe ser causal, algebraicamente cerrado y honesto sobre $\varepsilon_\infty$.
 \item La recuperaci\'on sint\'etica (Prueba~F) demuestra capacidad de recuperaci\'on bajo un generador conocido.
 \item El caso \texttt{R1.DAT} (cap\'itulo~\ref{ch:r1}) muestra el mismo motor sobre un espectro p\'ublico del tutorial de RefFIT, con $\chi^{2}$ y $\varepsilon_\infty$ documentados.
-\item RefFIT es el referente del mismo m\'etodo; la Prueba~G fija metadatos iguales y compara $\hat\varepsilon$ y residuos.
+\item RefFIT es el referente del mismo m\'etodo; la Prueba~G compara $\hat\varepsilon$ con los modelos de Kuzmenko y de Speqqle: acuerdo en las frecuencias, recuperaci\'on de sus modelos dentro del 1.3\,\%, y diferencias de altura que se explican y no se ocultan.
 \item El producto cient\'ifico es $\hat\varepsilon(\omega)$ reproducible, no el nombre de un programa.
 \end{enumerate}
 
@@ -380,7 +574,7 @@ Cerrar el trabajo de grado ante el jurado del Departamento de F\'isica Aplicada 
 \item \textbf{8~min.} Tri\'angulos, $K_k$, $\Phi$ y Levenberg--Marquardt (recordatorio del Seminario~II).
 \item \textbf{8~min.} Pruebas A--F y tabla~\ref{tab:pruebaF}.
 \item \textbf{8~min.} Caso \texttt{R1.DAT}: controles, tabla~\ref{tab:r1-lm}, pico de $\varepsilon_2$ y lectura de $\varepsilon_\infty$.
-\item \textbf{12~min.} Demostraci\'on viva o figuras de la Prueba~G: mismo archivo en este trabajo y en RefFIT; rellenar~\ref{tab:reffit-plantilla}.
+\item \textbf{12~min.} Prueba~G: figuras~\ref{fig:kuz-r1}, \ref{fig:kuz-sto} y~\ref{fig:kuz-rt}, y tablas~\ref{tab:kuz-r1}--\ref{tab:kuz-rt}.
 \item \textbf{5~min.} Conclusiones, limitaciones y preguntas.
 \end{enumerate}
 
@@ -398,8 +592,9 @@ El jurado debe poder responder:
 \begin{itemize}[leftmargin=*]
 \item PDF de esta memoria y diapositivas con las ecuaciones~\eqref{eq:eps2-tri}--\eqref{eq:Kk} y~\eqref{eq:chi2}.
 \item Archivo \texttt{R1.DAT} (tutorial RefFIT) y comando \texttt{spectrum\_bench} para repetir la tabla~\ref{tab:r1-lm}.
-\item Tabla~\ref{tab:reffit-plantilla} impresa (fila Lightmatter ya rellena) para completar RefFIT en vivo si la sesi\'on lo permite.
+\item Tablas~\ref{tab:kuz-r1}--\ref{tab:kuz-rt} y el gui\'on \texttt{scripts/compare\_kuzmenko.py}, que repite la comparaci\'on completa.
 \item Copia de~\cite{constrained} y del guide de RefFIT~\cite{guide} para citar la equivalencia del formalismo.
+\item Las tres presentaciones HTML (\texttt{docs/seminario1}, \allowbreak\texttt{docs/seminario2} y \allowbreak\texttt{docs/seminario3}), con su gui\'on hablado (\texttt{GUION.md}) y su exportaci\'on a PDF.
 \end{itemize}
 
 

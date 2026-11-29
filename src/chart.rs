@@ -817,14 +817,7 @@ pub fn result_markup(source: &str, report: &FitReport, download_href: &str, lang
     } else {
         report.iters_used.min(budget)
     };
-    let status = if report.converged && report.chisq < 1e-8 {
-        match lang {
-            Lang::Es => format!("Usó {steps} de {budget} pasos. Paró porque el residuo ya está dentro del ruido de la medida o el objetivo dejó de bajar."),
-            Lang::En => format!("Used {steps} of {budget} steps. It stopped because the residual is already within the measurement noise or the objective stopped falling."),
-            Lang::Zh => format!("用了 {budget} 步中的 {steps} 步。残差已降到测量噪声以内，或目标不再下降，所以停止。"),
-            Lang::Pt => format!("Usou {steps} de {budget} passos. Parou porque o resíduo já está dentro do ruído da medida ou o objetivo deixou de cair."),
-        }
-    } else if report.converged {
+    let status = if report.converged {
         match lang {
             Lang::Es => format!("Usó {steps} de {budget} pasos. Paró porque el residuo ya está dentro del ruido de la medida o el objetivo dejó de bajar."),
             Lang::En => format!("Used {steps} of {budget} steps. It stopped because the residual is already within the measurement noise or the objective stopped falling."),

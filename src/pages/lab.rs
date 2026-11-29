@@ -9,11 +9,7 @@ use crate::store;
 
 struct FormState {
     spectrum: String,
-    drude: bool,
     eps_inf: String,
-    omega_p: String,
-    gamma: String,
-    log_mesh: bool,
     extended: bool,
     iter: String,
     smooth: String,
@@ -33,11 +29,7 @@ impl Default for FormState {
     fn default() -> Self {
         Self {
             spectrum: String::new(),
-            drude: false,
             eps_inf: String::new(),
-            omega_p: String::new(),
-            gamma: String::new(),
-            log_mesh: false,
             extended: false,
             iter: "2000".into(),
             smooth: "0".into(),
@@ -73,10 +65,6 @@ fn form_state(report: &FitReport, lang: Lang) -> FormState {
             .collect::<Vec<_>>()
             .join("\n")
     };
-    let (drude, omega_p, gamma) = match &report.drude {
-        Some(d) => (true, num(d.omega_p), num(d.gamma)),
-        None => (false, String::new(), String::new()),
-    };
     // Si el Drude usó un ε∞ (escrito o el 1 de vacío), el formulario lo conserva.
     // Si se estimó o se ajustó, el campo sigue vacío para no fijarlo en el siguiente envío.
     let eps_inf = report
@@ -105,11 +93,7 @@ fn form_state(report: &FitReport, lang: Lang) -> FormState {
     };
     FormState {
         spectrum,
-        drude,
         eps_inf,
-        omega_p,
-        gamma,
-        log_mesh: report.options.log_mesh,
         extended: report.options.extended,
         iter: report.options.iter_max.to_string(),
         smooth: num(report.options.smoothness),

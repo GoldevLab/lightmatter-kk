@@ -52,8 +52,24 @@ pub async fn logout() -> Response<Body> {
     redirect("/admin", Some(cookie_header("", 0)))
 }
 
+/// Credenciales: `LIGHTMATTER_ADMIN_USER` y `LIGHTMATTER_ADMIN_PASSWORD` mandan si existen. Los
+/// valores por defecto del código siguen ahí solo para no romper despliegues viejos: están en el
+/// repositorio, así que cualquier instancia pública debe definir las variables.
+fn credential(var: &str, fallback: &'static str) -> String {
+    match std::env::var(var) {
+        Ok(v) if !v.trim().is_empty() => v,
+        _ => fallback.to_string(),
+    }
+}
+
+pub fn using_default_password() -> bool {
+    !matches!(std::env::var("LIGHTMATTER_ADMIN_PASSWORD"), Ok(v) if !v.trim().is_empty())
+}
+
 fn login_ok(user: &str, password: &str) -> bool {
-    ct_eq(user.trim(), USER) && ct_eq(password, PASSWORD)
+    let user_ok = ct_eq(user.trim(), &credential("LIGHTMATTER_ADMIN_USER", USER));
+    let pass_ok = ct_eq(password, &credential("LIGHTMATTER_ADMIN_PASSWORD", PASSWORD));
+    user_ok & pass_ok
 }
 
 fn too_many_fails() -> bool {
@@ -147,6 +163,11 @@ fn load_or_create_secret() -> [u8; 32] {
         let _ = std::fs::create_dir_all(dir);
     }
     let _ = std::fs::write(&path, hex_encode(&bytes));
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let _ = std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o600));
+    }
     bytes
 }
 

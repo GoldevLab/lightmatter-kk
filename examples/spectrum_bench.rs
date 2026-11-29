@@ -1,5 +1,5 @@
 use lightmatter::{
-    fit::{parse_spectrum, run_fit, Extrapolation, FitRequest, MeshMode, Physics, Solver},
+    fit::{merge_spectra, parse_spectrum, run_fit, Extrapolation, FitRequest, MeshMode, Physics, Solver},
     measure::{Measure, Unit},
 };
 use std::{
@@ -13,11 +13,11 @@ use std::{
 fn main() -> Result<(), Box<dyn Error>> {
     let mut args = env::args().skip(1);
     let Some(measure_arg) = args.next() else {
-        eprintln!("usage: cargo run --release --example spectrum_bench -- <r|eps1|eps2> <file.dat> [iterations] [mesh] [solver] [negativity] [dump.tsv] [edges] [eps_inf]");
+        eprintln!("usage: cargo run --release --example spectrum_bench -- <r|eps1|eps2> <file.dat[,file2.dat,...]> [iterations] [mesh] [solver] [negativity] [dump.tsv] [edges] [eps_inf] [smoothness]");
         std::process::exit(2);
     };
     let Some(path) = args.next() else {
-        eprintln!("usage: cargo run --release --example spectrum_bench -- <r|eps1|eps2> <file.dat> [iterations] [mesh] [solver] [negativity] [dump.tsv] [edges]");
+        eprintln!("usage: cargo run --release --example spectrum_bench -- <r|eps1|eps2> <file.dat[,file2.dat,...]> [iterations] [mesh] [solver] [negativity] [dump.tsv] [edges]");
         std::process::exit(2);
     };
     let measure = Measure::parse(&measure_arg);
@@ -28,7 +28,22 @@ fn main() -> Result<(), Box<dyn Error>> {
     let dump = args.next().filter(|path| path != "-");
     let edges = Extrapolation::parse(&args.next().unwrap_or_default());
     let eps_inf: Option<f64> = args.next().and_then(|value| value.parse().ok());
-    let text = fs::read_to_string(&path)?;
+    let smoothness: f64 = args.next().and_then(|value| value.parse().ok()).unwrap_or(0.0);
+    // Varios archivos separados por coma: se unen igual que en la app (cortes en el solape y
+    // escala de cada archivo al anterior con la mediana del cociente).
+    let text = if path.contains(',') {
+        let mut parts = Vec::new();
+        for name in path.split(',') {
+            parts.push((name.to_string(), fs::read_to_string(name)?));
+        }
+        let merged = merge_spectra(&parts).map_err(io::Error::other)?;
+        for note in &merged.notes {
+            println!("merge: {note}");
+        }
+        merged.text
+    } else {
+        fs::read_to_string(&path)?
+    };
     let (x, y, sigma, errors_given) = parse_spectrum(&text)
         .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error))?;
     let point_count = x.len();
@@ -39,7 +54,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         iter_max,
         log_mesh: true,
         drude: None,
-        smoothness: 0.0,
+        smoothness,
         negativity,
         extended: false,
         sigma,

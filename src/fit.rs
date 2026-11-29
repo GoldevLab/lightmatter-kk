@@ -356,18 +356,36 @@ impl FitReport {
     }
 }
 
+/// Separa una fila en campos. Las comas separan columnas (`100,0.5`), salvo que la fila ya esté
+/// separada por espacios, tabuladores o `;` y todos sus campos sean números, con coma decimal en
+/// alguno (`100,5  0,25`): entonces la coma es el punto decimal, como exporta Excel en español.
+pub fn split_fields(t: &str) -> Vec<String> {
+    let loose: Vec<&str> = t.split(|c: char| c.is_whitespace() || c == ';').filter(|s| !s.is_empty()).collect();
+    if loose.len() >= 2 && loose.iter().any(|f| f.contains(',')) {
+        let decimal: Vec<String> = loose.iter().map(|f| f.replace(',', ".")).collect();
+        let numeric = |f: &String| f.matches('.').count() <= 1 && f.parse::<f64>().is_ok();
+        let single_comma = loose.iter().all(|f| f.matches(',').count() <= 1 && !f.starts_with(',') && !f.ends_with(','));
+        if single_comma && decimal.iter().all(numeric) {
+            return decimal;
+        }
+    }
+    t.split(|c: char| c.is_whitespace() || c == ',' || c == ';').filter(|s| !s.is_empty()).map(str::to_string).collect()
+}
+
 pub fn parse_spectrum(text: &str) -> Result<(Vec<f64>, Vec<f64>, Vec<f64>, bool), String> {
     let mut xs = Vec::new();
     let mut ys = Vec::new();
     let mut ss = Vec::new();
     let mut with_error = 0usize;
     let mut without_error = 0usize;
+    // Un archivo guardado con BOM UTF-8 (Excel, Bloc de notas) no debe perder su primera fila.
+    let text = text.strip_prefix('\u{feff}').unwrap_or(text);
     for line in text.lines() {
         let t = line.trim();
         if t.is_empty() || "#*!%".contains(t.chars().next().unwrap_or(' ')) {
             continue;
         }
-        let parts: Vec<&str> = t.split(|c: char| c.is_whitespace() || c == ',' || c == ';').filter(|s| !s.is_empty()).collect();
+        let parts = split_fields(t);
         if parts.len() < 2 {
             continue;
         }
@@ -400,6 +418,27 @@ pub fn parse_spectrum(text: &str) -> Result<(Vec<f64>, Vec<f64>, Vec<f64>, bool)
         return Err("si escribes el error, ponlo en todas las filas. Es la tercera columna.".into());
     }
     Ok((xs, ys, ss, with_error > 0))
+}
+
+/// Filas que parecen datos (empiezan por número) pero `parse_spectrum` descarta: NaN, infinitos,
+/// celdas vacías o texto en la segunda columna. Las cabeceras y los comentarios no cuentan.
+pub fn skipped_data_rows(text: &str) -> usize {
+    let text = text.strip_prefix('\u{feff}').unwrap_or(text);
+    let mut skipped = 0;
+    for line in text.lines() {
+        let t = line.trim();
+        let Some(first) = t.chars().next() else { continue };
+        if !(first.is_ascii_digit() || matches!(first, '+' | '-' | '.')) {
+            continue;
+        }
+        let parts = split_fields(t);
+        let ok = parts.len() >= 2
+            && matches!((parts[0].parse::<f64>(), parts[1].parse::<f64>()), (Ok(a), Ok(b)) if a.is_finite() && b.is_finite());
+        if !ok {
+            skipped += 1;
+        }
+    }
+    skipped
 }
 
 /// Resultado de unir varias medidas en un solo espectro.
@@ -502,11 +541,8 @@ pub fn merge_spectra_with(parts: &[(String, String)], match_scale: bool) -> Resu
         .windows(2)
         .map(|pair| {
             let (a, b) = (&pair[0], &pair[1]);
-            if b.lo < a.hi {
-                0.5 * (b.lo + a.hi)
-            } else {
-                0.5 * (a.hi + b.lo)
-            }
+            // Con solape o con hueco el corte es el mismo: el punto medio entre a.hi y b.lo.
+            0.5 * (a.hi + b.lo)
         })
         .collect();
 
@@ -1337,6 +1373,14 @@ pub fn run_fit(input: &FitRequest) -> Result<FitReport, String> {
     let mut warnings = Vec::new();
     if matches!(measure, Measure::R | Measure::T) {
         let top = y_in.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+        // Un dato suelto sobre 1 no convierte todo el espectro a %: eso lo reescalaría ×100 en silencio.
+        let above_one = y_in.iter().filter(|v| **v > 1.0).count();
+        if top > 1.5 && top <= 100.5 && (above_one as f64) < 0.02 * y_in.len() as f64 {
+            return Err(format!(
+                "{above_one} de {} valores de {sym} pasan de 1 (el mayor es {top:.3}) y el resto va entre 0 y 1. Quita los puntos aberrantes, o escribe {sym} en % si de verdad viene en %.",
+                y_in.len()
+            ));
+        }
         if top > 1.5 && top <= 100.5 {
             for v in y_in.iter_mut() {
                 *v /= 100.0;
@@ -1653,7 +1697,7 @@ pub fn run_fit(input: &FitRequest) -> Result<FitReport, String> {
         if k2 > 0.05 * n2 {
             warnings.push(format!(
                 "ε∞ = {base:.3} supone que la muestra es transparente en el extremo alto, pero el ajuste necesitó absorción ahí (k² ≈ {:.0} % de (n−1)²). Esa ε∞ no es fiable: escribe la que conozcas.",
-                100.0 * k2 / n2.max(1e-300)
+                (100.0 * k2 / n2.max(1e-300)).min(9999.0)
             ));
         }
     }
@@ -2145,6 +2189,7 @@ pub fn fit_text_with_progress(
     progress_curve: Option<std::sync::Arc<std::sync::Mutex<Option<FitProgressCurve>>>>,
 ) -> Result<FitReport, String> {
     let (x, y, sigma, errors_given) = parse_spectrum(text)?;
+    let skipped = skipped_data_rows(text);
     let eps_inf = parse_maybe(&opts.eps_inf);
     let measure = Measure::parse(&opts.measure);
     let drude = if opts.drude_on && measure.uses_kk() {
@@ -2157,7 +2202,7 @@ pub fn fit_text_with_progress(
     } else {
         None
     };
-    run_fit(&FitRequest {
+    let report = run_fit(&FitRequest {
         x,
         y,
         iter_max: opts.iter_max.clamp(1, MAX_FIT_ITERATIONS),
@@ -2181,6 +2226,15 @@ pub fn fit_text_with_progress(
         mesh: MeshMode::parse(&opts.mesh),
         solver: Solver::parse(&opts.solver),
         edges: Extrapolation::parse(&opts.edges),
+    });
+    report.map(|mut report| {
+        if skipped > 0 {
+            report.warnings.insert(
+                0,
+                format!("Se descartaron {skipped} fila(s) con valores no numéricos o no finitos (NaN, vacío, texto). Revisa el archivo."),
+            );
+        }
+        report
     })
 }
 
@@ -2554,6 +2608,34 @@ mod merge_tests {
 
 #[cfg(test)]
 mod tests {
+
+    #[test]
+    fn decimal_comma_exports_are_read_as_decimals() {
+        // Excel en español: coma decimal, columnas separadas por espacio, tabulador o `;`.
+        for text in ["100,5 0,25\n200,5 0,30\n300,5 0,35\n", "100,5\t0,25\n200,5\t0,30\n300,5\t0,35\n", "100,5;0,25\n200,5;0,30\n300,5;0,35\n"] {
+            let (x, y, s, given) = parse_spectrum(text).unwrap();
+            assert_eq!(x, vec![100.5, 200.5, 300.5], "{text:?}");
+            assert_eq!(y, vec![0.25, 0.30, 0.35], "{text:?}");
+            assert!(!given && s.iter().all(|v| *v == 1.0));
+        }
+        // Con tercera columna (error) también.
+        let (x, y, s, given) = parse_spectrum("100,5;0,25;0,01\n200,5;0,30;0,01\n300,5;0,35;0,01\n").unwrap();
+        assert_eq!((x[0], y[0], s[0], given), (100.5, 0.25, 0.01, true));
+    }
+
+    #[test]
+    fn comma_separated_columns_still_work() {
+        let (x, y, _, _) = parse_spectrum("100,0.5\n200,0.6\n300,0.7\n").unwrap();
+        assert_eq!((x, y), (vec![100.0, 200.0, 300.0], vec![0.5, 0.6, 0.7]));
+        let (x, y, _, _) = parse_spectrum("100, 0.5\n200, 0.6\n300, 0.7\n").unwrap();
+        assert_eq!((x, y), (vec![100.0, 200.0, 300.0], vec![0.5, 0.6, 0.7]));
+    }
+
+    #[test]
+    fn a_utf8_bom_does_not_drop_the_first_row() {
+        let (x, _, _, _) = parse_spectrum("\u{feff}100 0.5\n200 0.6\n300 0.7\n").unwrap();
+        assert_eq!(x, vec![100.0, 200.0, 300.0]);
+    }
     use super::*;
     use crate::measure::quantity;
 
@@ -2871,6 +2953,31 @@ mod tests {
         assert!(big >= 2_000, "tope {big}");
     }
 
+    /// Un solo dato aberrante sobre 1 no debe reinterpretar todo el espectro como si viniera en %.
+    #[test]
+    fn single_outlier_above_one_is_not_read_as_percent() {
+        let mut text = String::new();
+        for i in 0..100 {
+            let w = 100.0 + 10.0 * i as f64;
+            let r = if i == 40 { 1.7 } else { 0.3 + 0.001 * i as f64 };
+            text.push_str(&format!("{w} {r}\n"));
+        }
+        let opts = TextFit { measure: "r".into(), unit: "cm".into(), iter_max: 5, ..TextFit::default() };
+        let err = fit_text(&text, &opts).unwrap_err();
+        assert!(err.contains("pasan de 1"), "{err}");
+        // En % de verdad (la mayoría de los valores sobre 1) se sigue dividiendo entre 100.
+        let pct: String = (0..100).map(|i| format!("{} {}\n", 100.0 + 10.0 * i as f64, 30.0 + 0.1 * i as f64)).collect();
+        let report = fit_text(&pct, &opts).expect("R en %");
+        assert!(report.warnings.iter().any(|w| w.contains("venía en %")));
+    }
+
+    #[test]
+    fn dropped_rows_are_reported() {
+        let text = "# w R\n100 0.5\n200 NaN\n300 0.6\nfreq R\n400 \n500 0.7\n";
+        assert_eq!(skipped_data_rows(text), 2);
+        assert_eq!(skipped_data_rows("100 0.5\n200 0.6\n"), 0);
+    }
+
     #[test]
     fn fit_limits_iterations_to_two_thousand() {
         let report = fit_text(
@@ -3015,7 +3122,6 @@ mod tests {
         assert!((0.0..=1.0).contains(&r));
     }
 
-    #[test]
     #[test]
     fn auto_edges_follow_the_reflectivity() {
         // Aislante: R alta al principio (fonón) y ventana transparente al final.

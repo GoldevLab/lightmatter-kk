@@ -1,0 +1,10 @@
+{
+  "nodos_comparados": 683,
+  "eps_inf_informe": 4.8087,
+  "eps_inf_implicita": 4.808651450278946,
+  "max_abs_residuo": 1.9310153476226333e-10,
+  "rms_residuo": 6.827808242808856e-11,
+  "max_abs_residuo_100_2000": 1.0084111323749312e-10,
+  "rango_eps1": 359.7464982441688,
+  "max_relativo_al_rango": 5.367711310735277e-13
+}

@@ -1,0 +1,988 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seminario II · Lightmatter</title>
+<meta name="description" content="Seminario II de la tesis: análisis variacional Kramers–Kronig restringido, minimización de Levenberg–Marquardt y la implementación en Rust. Golfredo Pérez Fernández, Universidad de los Andes.">
+<link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="assets/css/deck.css">
+<style>
+  .figbox { display: flex; flex-direction: column; gap: 22px; height: 100%; }
+  .figbox > .view { flex: 1; min-height: 0; position: relative; }
+  .route { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 80px; height: 100%; align-items: center; }
+  .route h3 { font-family: var(--display); font-weight: 400; font-size: 62px; line-height: 1.04; margin-bottom: 8px; }
+  .route .when { font-family: var(--mono); font-size: 22px; color: var(--mute); margin-bottom: 44px; }
+  .route ul { list-style: none; position: relative; display: flex; flex-direction: column; gap: 34px; padding-left: 44px; }
+  .route ul::before { content: ""; position: absolute; left: 8px; top: 16px; bottom: 16px; width: 2px; background: var(--line-2); }
+  .route li { position: relative; font-size: 35px; line-height: 1.25; color: var(--ink-2); }
+  .route li::before { content: ""; position: absolute; left: -44px; top: .42em; width: 20px; height: 20px; border-radius: 50%; background: var(--bg); border: 3px solid var(--lm); }
+  .route .c2 li::before { border-color: var(--e2); } .route .c3 li::before { border-color: var(--e1); }
+  .route .ink { color: var(--ink); }
+  .qa { display: grid; grid-template-columns: 1fr 1fr; gap: 44px 80px; }
+  .qa h5 { font-weight: 600; font-size: 34px; color: var(--ink); margin-bottom: 6px; line-height: 1.25; }
+  .qa p { font-size: 29px; color: var(--ink-2); line-height: 1.35; }
+  .refs { font-size: 25px; color: var(--ink-2); display: flex; flex-direction: column; gap: 16px; max-width: 1300px; }
+  .refs b { color: var(--ink); font-weight: 600; }
+  .shot { border: 1.5px solid var(--line-2); border-radius: 14px; overflow: hidden; }
+  .shot img { display: block; width: 100%; height: auto; }
+  .big-q { font-family: var(--display); font-size: 62px; line-height: 1.06; max-width: 1400px; text-wrap: balance; }
+  svg.diagram text { font-size: 23px; }
+  /* código */
+  pre.code { font-family: var(--mono); font-size: 25px; line-height: 1.5; color: var(--ink-2); background: #0b1117; border: 1.5px solid var(--line-2); border-radius: 14px; padding: 26px 32px; overflow: hidden; white-space: pre; }
+  pre.code .kw { color: var(--e1); } pre.code .fn { color: var(--lm); } pre.code .cm { color: var(--mute); font-style: italic; } pre.code .nu { color: var(--e2); } pre.code .hl { background: color-mix(in srgb, var(--lm) 16%, transparent); border-radius: 4px; }
+  pre.code.sm { font-size: 22px; padding: 20px 26px; }
+  .file { font-family: var(--mono); font-size: 21px; color: var(--mute); margin-bottom: 8px; }
+  .file b { color: var(--lm); font-weight: 500; }
+  /* tarjetas de módulos */
+  .mods { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px 26px; }
+  .mod { border: 1.5px solid var(--line-2); border-radius: 14px; padding: 18px 24px 20px; }
+  .mod.phy { border-color: var(--lm); background: color-mix(in srgb, var(--lm) 6%, transparent); }
+  .mod.orq { border-color: var(--e2); background: color-mix(in srgb, var(--e2) 5%, transparent); }
+  .mod.ui { border-color: var(--e1); background: color-mix(in srgb, var(--e1) 5%, transparent); }
+  .mod h4 { font-family: var(--mono); font-weight: 500; font-size: 27px; color: var(--ink); margin-bottom: 6px; }
+  .mod p { font-size: 25px; line-height: 1.3; color: var(--ink-2); }
+  .legend { display: flex; gap: 38px; font-family: var(--mono); font-size: 21px; color: var(--mute); }
+  .legend i { display: inline-block; width: 16px; height: 16px; border-radius: 4px; margin-right: 10px; vertical-align: -1px; }
+  /* tabla comparativa */
+  table.cmp { border-collapse: collapse; font-size: 29px; width: 100%; }
+  table.cmp th { text-align: left; font-family: var(--mono); font-weight: 500; font-size: 22px; color: var(--mute); padding: 0 28px 14px 0; border-bottom: 1.5px solid var(--line-2); }
+  table.cmp td { padding: 16px 28px 16px 0; border-bottom: 1px solid var(--line); color: var(--ink-2); vertical-align: top; }
+  table.cmp td:first-child { color: var(--ink); font-weight: 600; white-space: nowrap; }
+  table.cmp td.lm, table.cmp th.lm { color: var(--lm); }
+  /* pasos del run_fit */
+  ol.pipe { list-style: none; counter-reset: p; display: grid; grid-template-columns: 1fr 1fr; gap: 20px 56px; }
+  ol.pipe > li { counter-increment: p; position: relative; padding: 14px 0 14px 70px; border-bottom: 1px solid var(--line); color: var(--ink-2); font-size: 27px; line-height: 1.28; }
+  ol.pipe > li::before { content: counter(p); position: absolute; left: 0; top: 14px; width: 46px; height: 46px; border-radius: 50%; border: 2px solid var(--lm); color: var(--lm); display: grid; place-items: center; font-family: var(--mono); font-size: 23px; }
+  ol.pipe > li b { display: block; color: var(--ink); font-weight: 600; font-size: 29px; }
+  .flow { display: flex; flex-direction: column; gap: 14px; }
+  .flow .node { border: 1.5px solid var(--line-2); border-radius: 12px; padding: 14px 24px; font-size: 27px; color: var(--ink-2); width: fit-content; max-width: 100%; }
+  .flow .node.lm { border-color: var(--lm); color: var(--ink); background: color-mix(in srgb, var(--lm) 7%, transparent); }
+  .flow .arrow { font-family: var(--mono); color: var(--mute); font-size: 26px; padding-left: 28px; line-height: 1; }
+</style>
+</head>
+<body data-seminar="Seminario II" data-chan="lightmatter-seminario-2">
+
+<div id="stage">
+
+<!-- ═════════ 1 · Portada ═════════ -->
+<section class="slide cover" data-title="Portada">
+  <div data-fig="hero" class="fig" style="position:absolute;inset:0"></div>
+  <div class="veil"></div>
+  <div class="wrap">
+    <div>
+      <h1>Del espectro al par <em>$(\varepsilon_1,\varepsilon_2)$</em></h1>
+      <p class="sub">Seminario II. El análisis variacional Kramers–Kronig restringido, la minimización de Levenberg–Marquardt y cómo está hecho en Rust.</p>
+    </div>
+    <div>
+      <p class="cap" style="margin-bottom:26px;max-width:46em;color:var(--ink-2);font-size:23px">Análisis variacional Kramers–Kronig restringido de espectros ópticos: modelado de la función dieléctrica, validación y comparación con RefFIT</p>
+      <div class="who">
+        <img src="assets/img/ula-white.png" alt="Escudo de la Universidad de los Andes">
+        <div class="names">
+          <b>Golfredo Pérez Fernández</b>
+          <span>Tutor: Juan Martín</span>
+          <span>Universidad de los Andes · Facultad de Ciencias · Mérida, Venezuela</span>
+          <span class="mute">Noviembre de 2026</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Buenas. Soy Golfredo Pérez Fernández y mi tutor es Juan Martín. Este es el segundo de tres seminarios de mi trabajo de grado.</p>
+    <p>En el primero deduje, desde Maxwell, por qué una medida de reflectividad no basta y por qué la causalidad liga la parte real y la parte imaginaria de la función dieléctrica. Hoy cuento cómo se resuelve eso en la práctica: qué se minimiza, cómo se minimiza y cómo está escrito el programa. Todo lo que muestre como gráfica interactiva está calculado en vivo en esta página o sale de la corrida real del motor.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 2 · Lo que dejó el Seminario I ═════════ -->
+<section class="slide" data-title="Lo que dejó el Seminario I">
+  <h2 class="title">Tres cosas que dejó <em>el Seminario I</em></h2>
+  <div class="body">
+    <div class="cols c-6-6">
+      <div class="stack loose">
+        <p class="lede step"><strong>1.</strong> Un solo $R(\omega)$ no fija el par $(n,k)$: falta la <span class="c2">fase</span> de la reflexión.</p>
+        <p class="lede step"><strong>2.</strong> La <span class="clm">causalidad</span> liga $\varepsilon_1$ y $\varepsilon_2$ por Kramers–Kronig: no son dos curvas libres.</p>
+        <p class="lede step"><strong>3.</strong> Lo que la medida no cubre ($\varepsilon_\infty$, colas fuera de la ventana) hay que declararlo.</p>
+        <div class="result step eq"><span>¿Cómo construir un $\hat\varepsilon$ causal que reproduzca $R$ <em>sin imponer osciladores</em>?</span></div>
+      </div>
+      <div style="display:flex;flex-direction:column;height:100%;gap:10px">
+        <div data-fig="r1" data-kind="raw" class="fig" style="flex:1;min-height:0;height:auto"></div>
+        <p class="cap" style="text-align:right">R1.DAT · 4793 puntos · tutorial público de RefFIT</p>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Resumo en tres frases lo que quedó del primero. Uno: con una sola reflectividad no se determinan n y k, porque a la reflexión también le corresponde una fase que el instrumento no mide. Dos: la causalidad obliga a que epsilon uno y epsilon dos estén ligadas por las relaciones de Kramers–Kronig. Tres: lo que la medida no cubre, como el valor de epsilon en infinito o lo que pasa fuera de la ventana espectral, es una hipótesis y hay que declararla.</p>
+    <p>La pregunta de hoy es operativa: dado este espectro real, con cuatro mil setecientos noventa y tres puntos, ¿cómo construyo una función dieléctrica causal que lo reproduzca, sin decidir de antemano cuántos osciladores tiene el material?</p>
+  </aside>
+</section>
+
+<!-- ═════════ 3 · Hoja de ruta ═════════ -->
+<section class="slide" data-title="Hoja de ruta">
+  <h2 class="title">Hoja de ruta de hoy</h2>
+  <div class="body">
+    <div class="route">
+      <div class="step">
+        <h3>El modelo</h3>
+        <div class="when">qué se ajusta</div>
+        <ul>
+          <li class="ink">Base triangular para $\varepsilon_2$</li>
+          <li>$\varepsilon_1$ en forma cerrada</li>
+          <li>Malla de anclas, colas y $\varepsilon_\infty$</li>
+          <li>De $\hat\varepsilon$ a la magnitud medida $Q$</li>
+        </ul>
+      </div>
+      <div class="step c2">
+        <h3>La minimización</h3>
+        <div class="when">cómo se ajusta</div>
+        <ul>
+          <li>El funcional $\Phi$</li>
+          <li class="ink">Levenberg–Marquardt, en vivo</li>
+          <li>Cuándo parar</li>
+          <li>Incertidumbre y correlación</li>
+        </ul>
+      </div>
+      <div class="step c3">
+        <h3>El código</h3>
+        <div class="when">cómo está hecho</div>
+        <ul>
+          <li>Arquitectura y módulos Rust</li>
+          <li class="ink">Los ocho pasos de <span class="mono">run_fit</span></li>
+          <li>Del papel al código</li>
+          <li>Jobs, pruebas y límites</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Tres bloques. Primero el modelo: qué es exactamente lo que se ajusta. Segundo, la minimización, y aquí hay una demostración en vivo del algoritmo. Tercero, el código en Rust: la arquitectura, los módulos y los ocho pasos de la función run_fit.</p>
+    <p>Al final hay una lámina de límites y otra de puente al tercer seminario, donde se valida todo esto.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 4 · Dos filosofías ═════════ -->
+<section class="slide" data-title="Osciladores o forma libre">
+  <h2 class="title">Dos maneras de describir <em>$\hat\varepsilon$(ω)</em></h2>
+  <div class="body" style="display:flex;flex-direction:column;justify-content:center;gap:34px">
+    <table class="cmp step">
+      <thead><tr><th></th><th>Modelo de osciladores</th><th class="lm">Forma libre con KK (esta tesis)</th></tr></thead>
+      <tbody>
+        <tr><td>Parametrización</td><td>pocos polos: $\omega_0,\omega_p,\gamma$ por oscilador</td><td>una altura $A_k$ por ancla, cientos o miles</td></tr>
+        <tr><td>Lectura física</td><td>directa: TO, LO, fuerza de oscilador</td><td>indirecta: se leen picos y ceros del resultado</td></tr>
+        <tr><td>Riesgo</td><td>sesgo si faltan polos o la forma no es Lorentz</td><td>más grados de libertad: hay que regularizar y declarar colas</td></tr>
+        <tr><td>Causalidad</td><td>por construcción</td><td>por construcción: $\varepsilon_1$ sale de $\varepsilon_2$</td></tr>
+      </tbody>
+    </table>
+    <p class="lede step" style="max-width:1500px">RefFIT ofrece las dos. Lightmatter implementa <strong>solo la segunda</strong>, el análisis variacional restringido de Kuzmenko (2005), y no usa ningún modelo de osciladores como entrada.</p>
+  </div>
+  <aside class="notes">
+    <p>Hay dos formas de describir la función dieléctrica a partir de un espectro. La clásica es un modelo de osciladores: pocos polos con frecuencia, fuerza y ancho. Es muy interpretable, pero sesga el resultado si el espectro no cabe en esa forma o si faltan polos. La otra es la forma libre que usa el método variacional de Kuzmenko: una altura por ancla, miles de parámetros, y la causalidad entra por construcción porque epsilon uno se calcula a partir de epsilon dos.</p>
+    <p>RefFIT ofrece las dos. Mi programa implementa solo la segunda, y es importante decirlo claro: no hay ningún oscilador de entrada, ni siquiera como semilla.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 5 · La base triangular ═════════ -->
+<section class="slide" data-title="La base triangular">
+  <h2 class="title">$\varepsilon_2$ como suma de <em>triángulos</em></h2>
+  <div class="body">
+    <div class="cols c-6-6">
+      <div class="stack loose">
+        <div class="eq step">$$\etwo(\omega)=\sum_{k=1}^{M} A_k\,\Lambda_k(\omega)$$</div>
+        <div class="eq step">$$\Lambda_k(\omega)=\begin{cases}\dfrac{\omega-\omega_{k-1}}{\omega_k-\omega_{k-1}} & \omega_{k-1}\le\omega\le\omega_k\\[8pt] \dfrac{\omega_{k+1}-\omega}{\omega_{k+1}-\omega_k} & \omega_k<\omega\le\omega_{k+1}\\[8pt] 0 & \text{fuera}\end{cases}$$</div>
+        <ul class="list step">
+          <li>$\Lambda_k$ vale 1 en la ancla $\omega_k$ y cae a 0 en las vecinas.</li>
+          <li>Las anclas $\omega_k$ son fijas; <strong>las incógnitas son las alturas $A_k$</strong>.</li>
+        </ul>
+      </div>
+      <div style="height:100%;display:flex;flex-direction:column;justify-content:center;gap:14px">
+        <div class="shot step"><img src="assets/img/learn-triangles.jpg" alt="Base triangular en la guía de Lightmatter"></div>
+        <p class="cap step" style="text-align:right">Cada ancla aporta un «sombrero»; su pareja dispersiva entra en $\varepsilon_1$.</p>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>La idea del método cabe en una línea. Epsilon dos es una suma de funciones triangulares, una por ancla. La función triangular vale uno en su ancla, baja linealmente a cero en las anclas vecinas y es cero fuera. Las anclas son fijas; los parámetros libres son solo las alturas A k.</p>
+    <p>Fíjense que esto es un modelo muy flexible: con suficientes anclas, cualquier forma continua se aproxima. No supone Lorentz ni Fano ni nada. Esa flexibilidad es la fortaleza, y también la razón por la que más adelante hay que hablar de regularización y de qué se declara.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 6 · Interactivo: ε₂ → ε₁ ═════════ -->
+<section class="slide" data-title="Mueve las alturas, ε₁ responde">
+  <h2 class="title">Mueve $\varepsilon_2$. <em>$\varepsilon_1$ no pide permiso.</em></h2>
+  <div class="body">
+    <div data-fig="tri" class="fig"></div>
+  </div>
+  <aside class="notes">
+    <p>Esta figura es interactiva y calcula todo en vivo con la fórmula cerrada que voy a deducir ahora. Arriba están los triángulos, con sus alturas que ustedes pueden arrastrar. Abajo, epsilon uno, que es epsilon infinito más la suma de las contribuciones dispersivas de cada triángulo: las líneas tenues azules.</p>
+    <p>Un triángulo aislado produce una contribución con forma de dispersión: sube antes de la ancla, cruza y baja después. Al sumar todas, epsilon uno cambia sin que nadie le dé un parámetro propio. Esa es la causalidad entrando por construcción: no se puede mover epsilon dos sin mover epsilon uno.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 7 · Núcleo I ═════════ -->
+<section class="slide" data-title="El núcleo K_k (I): separar las pendientes">
+  <h2 class="title">¿Qué pareja dispersiva tiene un triángulo? <em>(I)</em></h2>
+  <div class="body">
+    <div class="stack loose">
+      <p class="lede step">Se sustituye $\Lambda_k$ en la integral de Kramers–Kronig para $\varepsilon_1$ y se separan sus dos pendientes, con $\Delta_-=\omega_k-\omega_{k-1}$ y $\Delta_+=\omega_{k+1}-\omega_k$:</p>
+      <div class="eq step">$$K_k(\omega)=\frac{2}{\pi}\,\mathcal P\!\left[\frac{1}{\Delta_-}\int_{\omega_{k-1}}^{\omega_k}\frac{x\,(x-\omega_{k-1})}{x^{2}-\omega^{2}}\,dx+\frac{1}{\Delta_+}\int_{\omega_k}^{\omega_{k+1}}\frac{x\,(\omega_{k+1}-x)}{x^{2}-\omega^{2}}\,dx\right]$$</div>
+      <p class="lede step">Cada tramo es el cociente de un polinomio lineal por $x^2-\omega^2$: tiene <strong>primitiva elemental</strong>, hecha de logaritmos. No hace falta integrar numéricamente dentro del ajuste.</p>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Veamos de dónde sale la pareja dispersiva. Partimos de la relación de Kramers–Kronig para epsilon uno, que es una integral de epsilon dos sobre x al cuadrado menos omega al cuadrado. Si epsilon dos es un triángulo, la integral se parte en dos tramos, uno por cada pendiente.</p>
+    <p>Lo bueno es que el integrando de cada tramo es un polinomio de grado uno entre x cuadrado menos omega cuadrado. Eso tiene primitiva elemental, hecha de logaritmos. Por eso en el ajuste no hay integración numérica: se evalúa una fórmula.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 8 · Núcleo II ═════════ -->
+<section class="slide" data-title="El núcleo K_k (II): la fórmula cerrada">
+  <h2 class="title">¿Qué pareja dispersiva tiene un triángulo? <em>(II)</em></h2>
+  <div class="body">
+    <div class="stack loose">
+      <p class="lede step">Con una sola función auxiliar, y con $0\ln 0=0$:</p>
+      <div class="eq step">$$G(x,y)=(x+y)\ln|x+y|-(x-y)\ln|x-y|$$</div>
+      <div class="result step eq big">$$K_k(\omega)=\frac{1}{\pi}\left[\frac{G(\omega,\omega_{k-1})}{\Delta_-}-\frac{\Delta_-+\Delta_+}{\Delta_-\Delta_+}\,G(\omega,\omega_k)+\frac{G(\omega,\omega_{k+1})}{\Delta_+}\right]$$</div>
+      <ul class="list step">
+        <li>Cualquier escala de referencia dentro de los logaritmos <strong>se cancela</strong> en esta combinación.</li>
+        <li>Para cada $\omega$, $K_k$ cuesta tres evaluaciones de $G$.</li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Llegamos a la fórmula. Se define una función auxiliar G de x y y: x más y por logaritmo del valor absoluto de x más y, menos x menos y por logaritmo del valor absoluto de x menos y, con la convención de que cero por logaritmo de cero vale cero.</p>
+    <p>Y el núcleo de cada triángulo es una combinación de tres evaluaciones de G: una en el ancla anterior, una en la propia ancla con el coeficiente suma de espaciamientos sobre producto, y una en la ancla siguiente. La escala de referencia de los logaritmos se cancela. Esto es lo que se evalúa en cada iteración del ajuste.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 9 · Comprobación ═════════ -->
+<section class="slide" data-title="Fórmula cerrada frente a integral numérica">
+  <h2 class="title">¿Y es correcta? <em>La integral numérica opina igual</em></h2>
+  <div class="body">
+    <div class="cols c-4-8">
+      <div class="stack loose">
+        <p class="lede step">Se calcula la parte principal con una regla del punto medio, restando el polo, y se compara con $K_k$.</p>
+        <p class="small step">Esta comprobación corre en tu navegador, ahora. Es la misma que el crate Rust hace en su prueba <span class="mono">kk_kernel_matches_principal_value</span>.</p>
+      </div>
+      <div style="height:100%"><div data-fig="kernel" class="fig"></div></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Una fórmula con logaritmos y valores absolutos merece desconfianza hasta que se contraste. Aquí está contrastada: la línea es la fórmula cerrada y los puntos son la integral de Kramers–Kronig calculada numéricamente, con la parte principal tratada restando el polo. La diferencia máxima es del orden de diez a la menos siete.</p>
+    <p>Esto se calcula ahora mismo en el navegador. En el código Rust hay una prueba equivalente, que compara el núcleo con la parte principal numérica; está entre las sesenta y cuatro pruebas del crate.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 10 · Linealidad ═════════ -->
+<section class="slide" data-title="ε₁ y ε₂ son lineales en las alturas">
+  <h2 class="title">Una propiedad que lo <em>simplifica todo</em></h2>
+  <div class="body">
+    <div class="cols c-6-6">
+      <div class="stack loose">
+        <p class="lede step">Con $\varepsilon_\infty$ fijo, el par dieléctrico es <strong>lineal</strong> en las alturas:</p>
+        <div class="eq step">$$\etwo=\sum_k A_k\,\Lambda_k,\qquad \eone=\varepsilon_\infty+\sum_k A_k\,K_k$$</div>
+        <p class="lede step">La no linealidad solo entra al proyectar a lo que se mide, $Q(\eone,\etwo)$. La regla de la cadena da el Jacobiano:</p>
+        <div class="result step eq">$$\frac{\partial Q_i}{\partial A_k}=\frac{\partial Q}{\partial\varepsilon_1}\,K_k(\omega_i)+\frac{\partial Q}{\partial\varepsilon_2}\,\Lambda_k(\omega_i)$$</div>
+      </div>
+      <div class="stack loose">
+        <ul class="list amber step">
+          <li>$\Lambda_k(\omega_i)$ y $K_k(\omega_i)$ no dependen de las alturas: se calculan <strong>una vez</strong> por malla.</li>
+          <li>En cada iteración solo se multiplican por las alturas y por las derivadas de $Q$.</li>
+          <li>Con $R$, $T$ o $\alpha$ el acoplamiento es global: $K_k$ toca todos los datos, y la matriz del sistema es <strong>densa</strong>.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Una propiedad que simplifica mucho el algoritmo. Con epsilon infinito fijo, epsilon uno y epsilon dos son lineales en las alturas. La no linealidad aparece solo al proyectar a la magnitud medida: la reflectividad, por ejemplo, es una función no lineal de epsilon uno y epsilon dos a través de Fresnel.</p>
+    <p>Por la regla de la cadena, la derivada de la magnitud respecto a cada altura es la derivada respecto a epsilon uno por el núcleo, más la derivada respecto a epsilon dos por el triángulo. Los núcleos y los triángulos evaluados en cada dato no dependen de las alturas; se calculan una sola vez por malla y se guardan. Esa es la estructura que usa el motor denso.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 11 · De la medida a Q ═════════ -->
+<section class="slide" data-title="De la medida a la magnitud Q">
+  <h2 class="title">De $\hat\varepsilon$ a lo que <em>se midió</em></h2>
+  <div class="body">
+    <div class="cols c-7-5">
+      <table class="data step">
+        <thead><tr><th>Medida</th><th>$Q(\varepsilon_1,\varepsilon_2)$</th><th>Nota</th></tr></thead>
+        <tbody>
+          <tr><td>$\varepsilon_2$, $\varepsilon_1$</td><td>directa</td><td>$\varepsilon_1$ suele ajustar $\varepsilon_\infty$</td></tr>
+          <tr><td>$n$, $k$</td><td>$\hat N=\sqrt{\hat\varepsilon}$</td><td>$k$ no fija $\varepsilon_\infty$</td></tr>
+          <tr><td>$R$</td><td>$\dfrac{(n-1)^2+k^2}{(n+1)^2+k^2}$</td><td>semi-infinito, $R\in[0,1]$</td></tr>
+          <tr><td>$\alpha$</td><td>$4\pi\tilde\nu\,k$</td><td>exige unidad de $\omega$</td></tr>
+          <tr><td>$T$</td><td>$\dfrac{(1-R)^2x}{1-R^2x^2}$</td><td>$x=e^{-\alpha d}$; exige espesor</td></tr>
+        </tbody>
+      </table>
+      <div class="stack loose">
+        <p class="lede step">La proyección vive en <strong>un solo lugar</strong> del código: <span class="mono">measure::quantity</span>.</p>
+        <p class="small step">Las derivadas $\partial Q/\partial\varepsilon_j$ se estiman por diferencias centrales con $h_j=10^{-6}(1+|\varepsilon_j|)$.</p>
+        <p class="small step">Ninguna de las demás constantes ópticas es un segundo ajuste: salen de $\hat\varepsilon$ por álgebra.</p>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Esta tabla es el puente entre el modelo y el instrumento. Según lo que se midió, la magnitud Q que se compara con los datos es una u otra: epsilon uno o dos directamente, n o k a través de la raíz de epsilon, la reflectividad de Fresnel a incidencia normal, la absorción como cuatro pi, número de onda por k, o la transmitancia de una lámina, que además exige el espesor.</p>
+    <p>La proyección está en un solo lugar del código, la función quantity del módulo measure. Las derivadas respecto a epsilon uno y dos se estiman por diferencias centrales. Y ninguna de las otras constantes ópticas es un segundo ajuste: n, k, la pérdida, la conductividad, todo sale de epsilon por álgebra.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 12 · Camino de R ═════════ -->
+<section class="slide" data-title="El camino completo para R">
+  <h2 class="title">Una evaluación del modelo, <em>de punta a punta</em></h2>
+  <div class="body" style="display:flex;flex-direction:column;justify-content:center">
+    <svg class="diagram chart" viewBox="0 0 1680 420" style="overflow:visible;width:100%;height:auto;flex:none;font-size:22px">
+      <defs>
+        <marker id="qa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#8493a1"/></marker>
+        <marker id="ql" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#3ee0c5"/></marker>
+      </defs>
+      <g class="step" data-step="1"><rect x="0" y="40" width="300" height="170" rx="14" fill="rgba(255,180,79,.08)" stroke="#ffb44f" stroke-width="2"/><text x="26" y="92" style="font-size:27px;fill:#ffb44f">Alturas A<tspan dy="6" font-size="16">k</tspan></text><text x="26" y="134">incógnitas</text><text x="26" y="172">(ε∞ fijo con R)</text></g>
+      <g class="step" data-step="2"><rect x="372" y="40" width="300" height="170" rx="14" fill="rgba(98,192,255,.08)" stroke="#62c0ff" stroke-width="2"/><text x="398" y="92" style="font-size:27px;fill:#62c0ff">ε₂ y ε₁</text><text x="398" y="134">ε₂ = Σ A<tspan dy="6" font-size="15">k</tspan><tspan dy="-6"> Λ</tspan><tspan dy="6" font-size="15">k</tspan></text><text x="398" y="172">ε₁ = ε∞ + Σ A<tspan dy="6" font-size="15">k</tspan><tspan dy="-6"> K</tspan><tspan dy="6" font-size="15">k</tspan></text></g>
+      <g class="step" data-step="3"><rect x="744" y="40" width="300" height="170" rx="14" fill="none" stroke="#354557" stroke-width="2"/><text x="770" y="92" style="font-size:27px;fill:#eaf0f4">n y k</text><text x="770" y="134">N̂ = √ε̂</text><text x="770" y="172">(optics)</text></g>
+      <g class="step" data-step="4"><rect x="1116" y="40" width="300" height="170" rx="14" fill="none" stroke="#354557" stroke-width="2"/><text x="1142" y="92" style="font-size:27px;fill:#eaf0f4">R de Fresnel</text><text x="1142" y="134">((n−1)²+k²)</text><text x="1142" y="172">/((n+1)²+k²)</text></g>
+      <g class="step" data-step="5"><rect x="1488" y="40" width="192" height="170" rx="14" fill="rgba(62,224,197,.08)" stroke="#3ee0c5" stroke-width="2"/><text x="1512" y="92" style="font-size:27px;fill:#3ee0c5">Φ</text><text x="1512" y="134">contra</text><text x="1512" y="172">los datos</text></g>
+      <g class="step" data-step="2"><line x1="306" y1="125" x2="366" y2="125" stroke="#8493a1" stroke-width="3" marker-end="url(#qa)"/></g>
+      <g class="step" data-step="3"><line x1="678" y1="125" x2="738" y2="125" stroke="#8493a1" stroke-width="3" marker-end="url(#qa)"/></g>
+      <g class="step" data-step="4"><line x1="1050" y1="125" x2="1110" y2="125" stroke="#8493a1" stroke-width="3" marker-end="url(#qa)"/></g>
+      <g class="step" data-step="5"><line x1="1422" y1="125" x2="1482" y2="125" stroke="#8493a1" stroke-width="3" marker-end="url(#qa)"/></g>
+      <path class="step" data-step="6" d="M 1584 218 V 310 H 150 V 218" fill="none" stroke="#3ee0c5" stroke-width="3.5" stroke-dasharray="3 9" stroke-linecap="round" marker-end="url(#ql)"/>
+      <text class="step" data-step="6" x="867" y="360" text-anchor="middle" style="font-size:27px;fill:#3ee0c5">Levenberg–Marquardt cambia las A<tspan dy="6" font-size="17">k</tspan><tspan dy="-6"> y se repite el camino</tspan></text>
+    </svg>
+    <p class="lede step" data-step="7" style="margin-top:20px;max-width:1500px">Cada vuelta del lazo es causal: $\varepsilon_1$ <strong>no se ajusta</strong>, se recalcula a partir de las alturas.</p>
+  </div>
+  <aside class="notes">
+    <p>Este es el camino de una evaluación del modelo cuando la medida es reflectividad. Entran las alturas. Con ellas se construyen epsilon dos, sumando triángulos, y epsilon uno, sumando núcleos más epsilon infinito y las colas. De epsilon sale N, que tiene n y k, y de N sale la reflectividad de Fresnel. Esa reflectividad se compara con los datos en la función Φ.</p>
+    <p>Levenberg–Marquardt cambia las alturas y todo el camino se repite. Cada vuelta es causal. Epsilon uno no es un parámetro: se recalcula siempre a partir de las alturas.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 13 · Φ ═════════ -->
+<section class="slide" data-title="El funcional Φ">
+  <h2 class="title">Qué se minimiza: <em>el funcional $\Phi$</em></h2>
+  <div class="body">
+    <div class="stack loose">
+      <div class="eq step">$$\chi^2_{\rm datos}=\sum_{i=1}^{N}\left(\frac{y_i-Q(\omega_i;\{A_k\},\varepsilon_\infty)}{\sigma_i}\right)^{2}$$</div>
+      <div class="result step eq">$$\Phi=\chi^2_{\rm datos}+P_s,\qquad P_s=\lambda_s\sum_k\,(A_{k-1}-2A_k+A_{k+1})^2$$</div>
+      <ul class="list step">
+        <li><strong>Suavidad</strong> $P_s$: segunda diferencia de las alturas; en esta corrida vale $\lambda_s=0$. No se divide por el espaciamiento, así que su efecto depende de la malla.</li>
+        <li><strong>Pasividad</strong>: $\varepsilon_2\ge 0$ se impone como <em>cota</em> del paso en las anclas, no como término de $\Phi$. El número (100 por defecto) solo enciende la cota.</li>
+        <li>Sin columna de error, $\sigma_i=1$. Las penalizaciones <strong>no entran</strong> en el $\chi^2$ que se reporta.</li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>La función que se minimiza es Φ. Su parte principal es chi cuadrado de los datos: la suma de los residuos al cuadrado, normalizados por el error. Si el archivo no trae error, sigma vale uno.</p>
+    <p>A eso se suma, si se pide, una penalización de suavidad: la segunda diferencia de las alturas. Una precisión importante: no divide por el espaciamiento, así que su efecto depende de cuántas anclas haya. La pasividad, que epsilon dos sea no negativa, en las medidas acopladas por Kramers–Kronig se impone como una cota en el paso del algoritmo, no como un término de Φ. Y las penalizaciones nunca se suman al chi cuadrado que se reporta como fidelidad a los datos.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 14 · Malla ═════════ -->
+<section class="slide" data-title="La malla de anclas">
+  <h2 class="title">Dónde poner las <em>anclas</em></h2>
+  <div class="body">
+    <div class="cols c-5-7">
+      <div class="stack loose">
+        <p class="lede step">Con $R$ las anclas van en los <strong>puntos medios</strong> entre datos, como en la malla de Kuzmenko.</p>
+        <ul class="list step">
+          <li><strong>completa:</strong> una ancla entre cada par.</li>
+          <li><strong>N/2:</strong> una cada dos intervalos: ajusta hasta el ruido sin copiarlo.</li>
+          <li><strong>adaptativa:</strong> parte gruesa y añade donde el residuo supera el ruido.</li>
+          <li><strong>automática:</strong> N/2 si el muestreo es más fino que el ruido; completa si saltar un punto pierde estructura; adaptativa si ni N/2 cabe.</li>
+        </ul>
+        <p class="small step">Todas las medidas entran en $\chi^2$: no hace falta que cada ancla coincida con un dato.</p>
+      </div>
+      <div style="height:100%"><div data-fig="mesh" class="fig"></div></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Dónde poner las anclas. Con reflectividad se colocan en los puntos medios entre datos, siguiendo la malla de Kuzmenko. Hay cuatro modos. La malla completa pone una ancla entre cada par de datos. La N sobre dos pone una cada dos intervalos: es el óptimo que cita Kuzmenko, porque ajusta hasta el ruido sin copiarlo. La adaptativa parte de una malla gruesa y añade anclas solo donde el residuo supera el ruido. Y la automática elige entre ellas: N sobre dos cuando el espectro está muestreado más fino que el ruido, completa si saltarse un punto pierde estructura, adaptativa si ni siquiera N sobre dos cabe en el presupuesto.</p>
+    <p>La figura es ilustrativa, sobre un espectro sintético. Noten que todos los datos entran en el chi cuadrado aunque no haya un ancla en cada uno.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 15 · Colas ═════════ -->
+<section class="slide" data-title="Colas fuera de la ventana">
+  <h2 class="title">Lo que los datos <em>no fijan</em>: las colas</h2>
+  <div class="body">
+    <div class="cols c-4-8">
+      <div class="stack loose">
+        <p class="lede step">$\varepsilon_2$ fuera de $[\omega_{\min},\omega_{\max}]$ no sale de los datos, y mueve $\varepsilon_1$ <em>dentro</em> de la ventana.</p>
+        <ul class="list step">
+          <li>Si el extremo bajo sigue reflejando como un conductor ($\bar R>0.95$) o el alto no es transparente ($n^2>25$): <strong>colas suaves</strong>.</li>
+          <li>Si no: $\varepsilon_2$ baja en línea recta a cero en los nodos de borde.</li>
+        </ul>
+        <p class="small step">Se puede forzar cualquiera, y <strong>hay que declararla</strong> al reportar.</p>
+      </div>
+      <div style="height:100%"><div data-fig="tails" class="fig"></div></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Lo que los datos no fijan. Epsilon dos fuera de la ventana medida no se conoce, y como epsilon uno es una integral sobre todo el eje, esa suposición mueve epsilon uno incluso dentro de la ventana.</p>
+    <p>El modo por defecto mira la reflectividad. Si el extremo bajo sigue reflejando como un conductor, con R media mayor que cero coma noventa y cinco, o si el extremo alto no es transparente, se usan colas suaves: conductividad constante hacia abajo, y una caída con la frecuencia a la menos tres hacia arriba, ambas con núcleos cerrados. Si no, epsilon dos baja en línea recta a cero en los nodos de borde. La gráfica ilustra las dos opciones sobre el epsilon dos real de R1.DAT, en escala logarítmica. Pueden alternarlas con los botones. Lo importante: cualquiera de las dos es una hipótesis y se declara.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 16 · ε∞ ═════════ -->
+<section class="slide" data-title="ε∞ con solo R">
+  <h2 class="title">$\varepsilon_\infty$ con solo $R$: <em>medirlo, no inventarlo</em></h2>
+  <div class="body">
+    <div class="cols c-6-6">
+      <div class="stack loose">
+        <div class="eq step">$$n=\frac{1+\sqrt{\bar R}}{1-\sqrt{\bar R}},\qquad \varepsilon_\infty=n^{2}$$</div>
+        <ul class="list step">
+          <li>Supone $k\approx 0$ en el extremo alto: solo vale si es una <strong>ventana transparente</strong>.</li>
+          <li>Si $\bar R<0.95$ y $n^2\le 25$, $\varepsilon_\infty$ queda <strong>fijo</strong> y no se ajusta.</li>
+          <li>Si no, se deja $\varepsilon_\infty=1$ y <strong>el informe lo dice</strong>.</li>
+        </ul>
+        <p class="small step">Si conoces $n$ en una zona transparente, escribe $\varepsilon_\infty=n^2$ y se respeta.</p>
+      </div>
+      <div style="height:100%"><div data-fig="r1" data-kind="tail" class="fig"></div></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Epsilon infinito merece su propia lámina porque con solo reflectividad no se puede ajustar sin intercambiarse con epsilon dos. Entonces se mide, con una hipótesis explícita. Si el extremo de alta frecuencia es transparente, k es casi cero y la reflectividad da directamente el índice n, y epsilon infinito es n cuadrado. En R1.DAT, la media de los últimos veinticuatro puntos de R da n igual a dos coma diecinueve y epsilon infinito de cuatro coma ochenta y uno.</p>
+    <p>Esto solo vale si el extremo es realmente transparente. Si R media es mayor que cero coma noventa y cinco, o si n cuadrado saldría de veinticinco, el programa no se inventa nada: deja epsilon infinito en uno y el informe lo advierte. Y si el usuario conoce n en una zona transparente, lo escribe y se respeta.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 17 · Capítulo LM ═════════ -->
+<section class="slide chapter" data-title="Levenberg–Marquardt">
+  <h2 class="title">Levenberg–<em>Marquardt</em></h2>
+  <p class="lede step">Cómo bajar $\Phi$ cuando hay cientos de alturas y $Q$ no es lineal.</p>
+  <aside class="notes">
+    <p>Pasamos a la minimización. Tenemos un modelo con cientos o miles de alturas y una proyección no lineal. Necesitamos un algoritmo robusto. Levenberg–Marquardt es el estándar para mínimos cuadrados no lineales, y es el que usa Kuzmenko.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 18 · Ecuaciones normales ═════════ -->
+<section class="slide" data-title="Linealizar el residuo">
+  <h2 class="title">Linealizar el residuo: <em>ecuaciones normales</em></h2>
+  <div class="body">
+    <div class="stack loose">
+      <p class="lede step">Cerca de los parámetros actuales, con $\mathbf p=\{A_k\}$ y $r_i=(y_i-Q_i)/\sigma_i$:</p>
+      <div class="eq step">$$Q_i(\mathbf p+\delta\mathbf p)\simeq Q_i(\mathbf p)+\sum_l\frac{\partial Q_i}{\partial p_l}\,\delta p_l$$</div>
+      <p class="lede step">Al minimizar la suma de cuadrados respecto de $\delta\mathbf p$ aparecen el gradiente $\beta$ y la curvatura de Gauss–Newton $\alpha$:</p>
+      <div class="eq step">$$\beta_k=\sum_i\frac{y_i-Q_i}{\sigma_i^{2}}\frac{\partial Q_i}{\partial p_k},\qquad \alpha_{kl}=\sum_i\frac{1}{\sigma_i^{2}}\frac{\partial Q_i}{\partial p_k}\frac{\partial Q_i}{\partial p_l}$$</div>
+      <p class="small step">Las penalizaciones aportan sus propias derivadas: $\beta=\beta^{\rm datos}+\beta^{\rm reg}$ y $\alpha\simeq\alpha^{\rm datos}+\alpha^{\rm reg}$.</p>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>La idea de Gauss–Newton: cerca de los parámetros actuales, la predicción cambia aproximadamente lineal. Si sustituyo esa aproximación en la suma de cuadrados y minimizo respecto al paso, obtengo las ecuaciones normales. Los dos objetos son el gradiente, beta, y la curvatura de Gauss–Newton, alfa, que es una matriz de tamaño número de parámetros por número de parámetros.</p>
+    <p>Si hay penalizaciones, aportan sus propios términos a las dos.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 19 · λ ═════════ -->
+<section class="slide" data-title="El amortiguamiento λ">
+  <h2 class="title">El truco de Marquardt: <em>amortiguar la diagonal</em></h2>
+  <div class="body">
+    <div class="cols c-6-6">
+      <div class="stack loose">
+        <div class="result step eq big">$$\sum_l\alpha_{kl}\,(1+\lambda\,\delta_{kl})\,\delta p_l=\beta_k$$</div>
+        <ul class="list step">
+          <li>$\lambda$ pequeño: paso de <span class="clm">Gauss–Newton</span>, rápido cerca del mínimo.</li>
+          <li>$\lambda$ grande: paso cauto, parecido al <span class="c2">descenso por gradiente</span>.</li>
+        </ul>
+      </div>
+      <div class="stack loose">
+        <ol class="steps step">
+          <li>Resolver el sistema con el $\lambda$ actual.</li>
+          <li>Evaluar $\Phi$ con los parámetros de prueba (recortando $A_k\ge0$).</li>
+          <li><strong>Si baja:</strong> aceptar el paso y dividir $\lambda$ entre 10.</li>
+          <li><strong>Si sube:</strong> rechazarlo y multiplicar $\lambda$ por 10.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>El truco de Marquardt es amortiguar la diagonal de alfa multiplicándola por uno más lambda. Con lambda pequeño el paso es de Gauss–Newton, muy rápido cerca del mínimo. Con lambda grande el paso es cauteloso y se parece al descenso por gradiente.</p>
+    <p>El ciclo es simple. Se resuelve con el lambda actual, se evalúa Φ con los parámetros de prueba, y si baja se acepta el paso y se divide lambda entre diez; si sube, se rechaza y se multiplica lambda por diez. En el código, esos factores son diez y cero coma uno. Ahora lo vemos funcionando.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 20 · Demo LM ═════════ -->
+<section class="slide" data-title="Levenberg–Marquardt en vivo">
+  <h2 class="title">Levenberg–Marquardt <em>en vivo</em></h2>
+  <div class="body">
+    <div data-fig="lmdemo" class="fig"></div>
+  </div>
+  <aside class="notes">
+    <p>Esta demostración corre en el navegador un Levenberg–Marquardt pequeño que sigue el mismo esquema que el del motor. El espectro es sintético: el mismo de la Prueba F, un dieléctrico con epsilon infinito de dos coma cinco y dos osciladores de Lorentz, a trescientos y seiscientos números de onda. Los puntos blancos son la reflectividad. El algoritmo no sabe que hay dos osciladores: solo ve la reflectividad y ajusta las alturas de los triángulos.</p>
+    <p>Pulsen paso o reproducir. Arriba a la izquierda, el modelo verde se acerca a los puntos. Arriba a la derecha, los triángulos naranja crecen hacia el epsilon dos verdadero, la línea de rayas. Abajo a la izquierda, epsilon uno aparece sin que nadie lo ajuste. Abajo a la derecha, chi cuadrado sobre N en escala logarítmica: uno significa que el residuo es del tamaño del ruido. Fíjense que algunos pasos se rechazan: lambda sube, y después vuelve a bajar. Cambien el número de anclas y el ruido para ver qué cambia.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 21 · Lectura del demo ═════════ -->
+<section class="slide" data-title="Qué enseña el demo">
+  <h2 class="title">Lo que enseña el demo: <em>el número de anclas importa</em></h2>
+  <div class="body">
+    <div class="cols c-6-6">
+      <div class="stack loose">
+        <table class="data step">
+          <thead><tr><th>Anclas</th><th>$\chi^2/N$ a 40 it.</th><th>Lectura</th></tr></thead>
+          <tbody>
+            <tr><td>40</td><td class="num">≈ 30</td><td>falta resolución: el pico no cabe</td></tr>
+            <tr><td>60</td><td class="num">≈ 1.6</td><td>dentro del ruido</td></tr>
+            <tr><td>119</td><td class="num">≈ 0.14</td><td>por debajo del ruido: <em>copia el ruido</em></td></tr>
+          </tbody>
+        </table>
+        <p class="small step">Demo con ruido de 0.002 y semilla fija; los valores son de esta corrida, no una ley.</p>
+      </div>
+      <div class="stack loose">
+        <p class="lede step">Por eso existe el modo <strong>N/2</strong> y el modo automático: más anclas que datos útiles no mejoran $\varepsilon_2$, solo ajustan fluctuaciones.</p>
+        <p class="lede step">Y por eso la parada no es «mínimo $\chi^2$», sino <strong>«residuo del tamaño del ruido»</strong>.</p>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Qué enseña el demo. Con cuarenta anclas, el chi cuadrado por punto se queda en unos treinta: no hay resolución suficiente para el pico. Con sesenta anclas llega a uno coma seis, es decir, dentro del ruido. Con ciento diecinueve baja a cero coma catorce, por debajo del ruido, lo que significa que está copiando fluctuaciones.</p>
+    <p>Esto justifica dos decisiones del motor: la malla N sobre dos y el modo automático, porque más anclas que datos útiles no mejoran epsilon dos; y el criterio de parada, que no es el mínimo de chi cuadrado sino que el residuo esté al nivel del ruido. Insisto: estos números son de esta corrida del demo, con semilla fija, no una ley general.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 22 · Parada ═════════ -->
+<section class="slide" data-title="Cuándo parar">
+  <h2 class="title">Cuándo parar: <em>el principio de discrepancia</em></h2>
+  <div class="body">
+    <div class="cols c-6-6">
+      <div class="stack loose">
+        <p class="lede step">En la malla final, el ajuste se detiene cuando:</p>
+        <ul class="list step">
+          <li>la <strong>mediana</strong> de $|y-Q|/\sigma$ ya está en el ruido, <strong>y</strong></li>
+          <li>el residuo <strong>máximo</strong> no pasa de unas 5 veces ese ruido.</li>
+        </ul>
+        <p class="small step">Seguir solo copiaría fluctuaciones en $\varepsilon_2$. Sin columna de error, el $\sigma$ de la parada es el ruido local estimado, no el $\sigma_i=1$ del $\chi^2$.</p>
+      </div>
+      <div class="stack loose">
+        <p class="lede step">Otras salidas, <strong>marcadas como tales</strong>:</p>
+        <ul class="list amber step">
+          <li>$\Phi$ plano entre iteraciones.</li>
+          <li>$\lambda$ crece sin bajar $\Phi$: <em>estancado</em>.</li>
+          <li>Tope de 2000 pasos: llegar al máximo <strong>no</strong> equivale a converger.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>La parada no es «hasta que chi cuadrado sea mínimo». En la malla final, se detiene cuando la mediana del residuo normalizado ya está en el ruido y el residuo máximo no se ha disparado, unas cinco veces el ruido. Es el principio de discrepancia: seguir iterando solo copiaría fluctuaciones. Si el archivo no trae columna de error, ese sigma es el ruido local estimado de la medida, que no es el sigma igual a uno con el que se acumula el chi cuadrado.</p>
+    <p>Hay otras salidas, y el informe las distingue: Φ plano, lambda que crece sin bajar Φ, que se marca como estancado, y el tope de dos mil pasos. Llegar al máximo de iteraciones no equivale a haber convergido.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 23 · Incertidumbre ═════════ -->
+<section class="slide" data-title="Incertidumbre y correlación">
+  <h2 class="title">Incertidumbre: <em>un dato fija una suma</em></h2>
+  <div class="body">
+    <div class="cols c-5-7">
+      <div class="stack loose">
+        <p class="lede step">Con errores declarados y buen condicionamiento:</p>
+        <div class="eq step">$$\delta p_k=\sqrt{\delta\chi^2\,(\alpha_{\rm datos}^{-1})^{kk}}$$</div>
+        <ul class="list step">
+          <li>Con $\delta\chi^2=1$ para una desviación estándar.</li>
+          <li>Excluye suavidad y pasividad: es <strong>condicional</strong> al modelo, la malla y los errores.</li>
+          <li><strong>No</strong> incluye la incertidumbre por las colas ni sistemática.</li>
+        </ul>
+      </div>
+      <div style="height:100%"><div data-fig="valley" class="fig"></div></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Cuando se suministran errores experimentales y el problema está bien condicionado, la inversa de la curvatura de los datos da barras de una desviación estándar de los parámetros. Pero hay que leerlas bien: excluyen la suavidad y la pasividad, así que son condicionales al modelo, a la malla y a los errores declarados, y no incluyen la incertidumbre de extrapolar fuera de la ventana ni la sistemática.</p>
+    <p>La figura muestra por qué importa la correlación, con un ejemplo mínimo: un solo dato, y igual a uno, que mide la suma de dos parámetros. El chi cuadrado tiene un valle: todos los pares con p uno más p dos igual a uno ajustan exactamente. El dato fija la suma, no cada parámetro. Con el botón de abajo se añade un segundo dato independiente, que cruza el valle y separa los valores. Esa es la razón de fondo por la que a veces hace falta una restricción física adicional.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 24 · Capítulo Rust ═════════ -->
+<section class="slide chapter" data-title="Cómo está hecho">
+  <h2 class="title">Cómo está <em>hecho</em></h2>
+  <p class="lede step">Rust, un solo núcleo numérico y la física en un solo lugar.</p>
+  <aside class="notes">
+    <p>Segunda mitad: cómo está construido el programa. La tesis central de diseño es que la física vive en un solo lugar, escrita en Rust, y todo lo demás solo orquesta o dibuja.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 25 · Arquitectura ═════════ -->
+<section class="slide" data-title="Arquitectura">
+  <h2 class="title">Un núcleo, <em>dos entradas</em></h2>
+  <div class="body">
+    <div class="cols c-6-6">
+      <div class="stack loose">
+        <div class="flow step">
+          <div class="node lm"><strong>Crate Rust</strong> <span class="mono">lightmatter</span>: parseo, malla, Kramers–Kronig, Levenberg–Marquardt, constantes derivadas</div>
+          <div class="arrow">↑ ↑</div>
+          <div class="node"><strong>Servidor web</strong>: Resuma + Axum · páginas, cola de jobs, informes</div>
+          <div class="node"><strong>Cliente PWA / WASM</strong>: el mismo <span class="mono">fit</span> en el navegador, sin red</div>
+        </div>
+      </div>
+      <div class="stack loose">
+        <ul class="list step">
+          <li>La interfaz (formularios, vista en vivo, gráficas SVG) está en Rust y en JavaScript mínimo.</li>
+          <li><strong>JavaScript solo visualiza</strong>: sondea el estado y dibuja curvas.</li>
+          <li>Parseo, malla, KK, LM y constantes derivadas <strong>no se reimplementan en JS</strong>: se llama a Rust.</li>
+        </ul>
+        <p class="small step">Consecuencia: cambiar la física exige tocar Rust, no la interfaz.</p>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>La arquitectura. Hay un crate de Rust llamado lightmatter con todo el núcleo numérico: parseo, malla, Kramers–Kronig, Levenberg–Marquardt y las constantes derivadas. Se expone de dos maneras. Como servidor web, con el framework Resuma sobre Axum, que sirve las páginas, mantiene la cola de trabajos y guarda los informes. Y como módulo WASM en una aplicación web progresiva, para que el mismo ajuste corra en el navegador cuando no hay red.</p>
+    <p>La interfaz tiene JavaScript mínimo: sondea el estado de los trabajos y dibuja las curvas. La física no se reimplementa en JavaScript. Si hay que cambiar la física, se cambia Rust.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 26 · Módulos ═════════ -->
+<section class="slide" data-title="Mapa de módulos">
+  <h2 class="title">Mapa de módulos: <em>quién hace qué</em></h2>
+  <div class="body" style="display:flex;flex-direction:column;justify-content:center;gap:24px">
+    <div class="mods step">
+      <div class="mod phy"><h4>measure.rs</h4><p>Tipos de medida y unidad; <span class="mono">quantity</span> y sus derivadas; óptica $n,k,R$; <span class="mono">seed_eps2</span>; $\varepsilon_\infty$ desde $R$.</p></div>
+      <div class="mod phy"><h4>dense.rs</h4><p>Motor denso: mallas completa / N/2 / adaptativa, colas, LM multinivel, Gauss–Jordan o Cholesky.</p></div>
+      <div class="mod phy"><h4>fit.rs</h4><p><span class="mono">parse_spectrum</span>, <span class="mono">run_fit</span>, <span class="mono">FitReport</span>, camino de banda para $\varepsilon_2$, exportación y pruebas.</p></div>
+      <div class="mod orq"><h4>http.rs</h4><p>Worker del servidor: semáforo de ajustes, cancelación atómica, progreso y curva en vivo.</p></div>
+      <div class="mod orq"><h4>store.rs</h4><p>Persistencia de jobs e informes en disco.</p></div>
+      <div class="mod ui"><h4>chart.rs · informe.rs</h4><p>Gráficas del resultado e informe HTML listo para PDF.</p></div>
+      <div class="mod ui"><h4>pages/ · lab · learn</h4><p>Interfaz del laboratorio y de la guía: no recalculan $\hat\varepsilon$.</p></div>
+      <div class="mod orq"><h4>lib.rs + wasm_api</h4><p>API compartida entre el servidor y el módulo WASM.</p></div>
+    </div>
+    <div class="legend step"><span><i style="background:var(--lm)"></i>física del análisis</span><span><i style="background:var(--e2)"></i>orquestación</span><span><i style="background:var(--e1)"></i>presentación</span></div>
+  </div>
+  <aside class="notes">
+    <p>Este es el mapa de módulos, con tres colores. En verde, la física del análisis. measure.rs define las medidas y la función quantity que proyecta de epsilon a lo medido, con sus derivadas, además de la óptica de n, k y R, la semilla de epsilon dos y la estimación de epsilon infinito. dense.rs es el motor denso: las mallas, las colas, Levenberg–Marquardt por niveles y los dos solvers lineales. fit.rs orquesta: lee el espectro, ejecuta run_fit y construye el informe.</p>
+    <p>En naranja, la orquestación: el worker del servidor y el almacenamiento. En azul, la presentación: gráficas, informe y páginas. La regla es que lo azul y lo naranja no recalculan epsilon.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 27 · De texto a FitRequest ═════════ -->
+<section class="slide" data-title="Del texto al FitRequest">
+  <h2 class="title">Del texto pegado a <em>la petición de ajuste</em></h2>
+  <div class="body">
+    <div class="cols c-5-7">
+      <div class="stack">
+        <div class="file step">entrada del usuario</div>
+        <pre class="code step sm"><span class="cm"># ν̃ (cm-1)   R</span>
+20,008   0,57092
+20,249   0,57030
+20,490   0,56915
+<span class="cm">* comentarios con # o *</span></pre>
+        <p class="small step">Dos o tres columnas ($\omega$, $y$, $\sigma$ opcional). Líneas vacías o comentadas se ignoran.</p>
+      </div>
+      <div class="stack loose">
+        <ol class="steps step">
+          <li><span class="mono">parse_spectrum</span> lee $(\omega,y,\sigma)$ y quita una marca BOM inicial si la hay.</li>
+          <li><span class="mono">split_fields</span> decide si la coma es <strong>decimal</strong> o separador de columnas.</li>
+          <li><span class="mono">fit_text_with_progress</span> arma <span class="mono">TextFit</span>: medida, unidad, $\varepsilon_\infty$, suavidad, malla, colas, espesor.</li>
+          <li>Llama a <span class="mono">run_fit</span> con los vectores, la <span class="mono">Physics</span> y los ganchos de progreso y cancelación.</li>
+        </ol>
+        <p class="small step">Los dos primeros puntos se corrigieron al contrastar con datos reales de Kuzmenko: la coma decimal y el BOM hacían leer mal el archivo. Hoy tienen pruebas.</p>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Cómo entra un espectro. El usuario pega texto de dos o tres columnas: frecuencia, valor medido y, opcional, el error. La función parse_spectrum lo lee, ignora líneas vacías o comentadas, y quita una marca BOM al inicio si viene del Windows. La función split_fields decide si una coma es decimal o separador de columnas.</p>
+    <p>Quiero ser transparente con algo: los dos últimos detalles, la coma decimal y el BOM, eran errores reales. Los encontré al preparar la comparación con datos de Kuzmenko: un archivo exportado con coma decimal se leía mal. Quedaron corregidos y con pruebas. Después, fit_text_with_progress arma la petición con la medida, unidad, epsilon infinito, suavidad, malla, colas y espesor, y llama a run_fit con los ganchos de progreso y cancelación.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 28 · run_fit ═════════ -->
+<section class="slide" data-title="Los ocho pasos de run_fit">
+  <h2 class="title">Los ocho pasos de <em class="mono" style="font-size:.82em">run_fit</em></h2>
+  <div class="body" style="display:flex;align-items:center">
+    <ol class="pipe step">
+      <li><b>Normalizar</b>nm → eV; $R$ o $T$ en % ÷ 100; ordenar y colapsar duplicados.</li>
+      <li><b>$\varepsilon_\infty$</b>el del usuario; con $R$, $n^2$ del extremo alto si es transparente; si no, 1 y se avisa.</li>
+      <li><b>Malla</b>puntos medios entre datos; modo automático N/2 / completa / adaptativa.</li>
+      <li><b>Siembra</b>$A_k$ desde <span class="mono">seed_eps2</span> (para $R$, fase KK de $\ln\sqrt R$).</li>
+      <li><b>Modelo</b>$\varepsilon_2=\sum A_k\Lambda_k$, $\varepsilon_1=\varepsilon_\infty+\sum A_kK_k$ más colas. Sin fondo Drude.</li>
+      <li><b>Levenberg–Marquardt</b>minimiza $\Phi$ en <span class="mono">dense::solve</span>; paso con Gauss–Jordan o Cholesky.</li>
+      <li><b>Parada</b>residuo en el ruido y máximo contenido; o $\Phi$ plano; o $\lambda$ grande; tope de 2000.</li>
+      <li><b>Informe</b><span class="mono">FitReport</span>: $\varepsilon_1,\varepsilon_2,n,k,R,\alpha,\sigma_{1,2}$, pérdida, $\chi^2$, avisos, malla y solver.</li>
+    </ol>
+  </div>
+  <aside class="notes">
+    <p>Los ocho pasos de run_fit. Uno, normalizar: convertir nanómetros a electronvoltios, dividir entre cien las reflectividades que vengan en porcentaje, ordenar y colapsar duplicados. Dos, epsilon infinito: el del usuario; con reflectividad, n cuadrado del extremo alto si es transparente; si no, uno y se avisa. Tres, la malla. Cuatro, la siembra de las alturas: para reflectividad, con la fase de Kramers–Kronig del logaritmo de raíz de R, la ruta clásica.</p>
+    <p>Cinco, el modelo: la suma de triángulos y la suma de núcleos con colas, sin fondo de Drude. Seis, Levenberg–Marquardt sobre Φ en el motor denso. Siete, la parada. Y ocho, el informe, donde están epsilon uno y dos, n, k, R, alfa, las conductividades, la pérdida, chi cuadrado y los avisos.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 29 · Del papel al código I ═════════ -->
+<section class="slide" data-title="Del papel al código: el núcleo">
+  <h2 class="title">Del papel al código <em>(I): el núcleo</em></h2>
+  <div class="body">
+    <div class="cols c-5-7">
+      <div class="stack loose">
+        <div class="eq step">$$\begin{aligned}G(x,y)&=(x+y)\ln|x+y|\\&\quad-(x-y)\ln|x-y|\end{aligned}$$</div>
+        <div class="eq step" style="font-size:.8em">$$\begin{aligned}K_k&=\frac{1}{\pi}\Big[\frac{G(\omega,\omega_{k-1})}{\Delta_-}\\&\quad-\Big(\tfrac{1}{\Delta_-}+\tfrac{1}{\Delta_+}\Big)G(\omega,\omega_k)\\&\quad+\frac{G(\omega,\omega_{k+1})}{\Delta_+}\Big]\end{aligned}$$</div>
+        <p class="small step">$\frac{\Delta_-+\Delta_+}{\Delta_-\Delta_+}=\frac1{\Delta_-}+\frac1{\Delta_+}$: el código acumula directamente los tres coeficientes.</p>
+      </div>
+      <div class="stack">
+        <div class="file step"><b>src/dense.rs</b></div>
+        <pre class="code sm step"><span class="kw">fn</span> <span class="fn">kuzmenko_g</span>(x: <span class="kw">f64</span>, y: <span class="kw">f64</span>) -&gt; <span class="kw">f64</span> {
+    <span class="kw">let</span> sp = x + y;
+    <span class="kw">let</span> sm = x - y;
+    <span class="kw">let</span> a = <span class="kw">if</span> sp == <span class="nu">0.0</span> { <span class="nu">0.0</span> } <span class="kw">else</span> { sp * sp.abs().ln() };
+    <span class="kw">let</span> b = <span class="kw">if</span> sm == <span class="nu">0.0</span> { <span class="nu">0.0</span> } <span class="kw">else</span> { sm * sm.abs().ln() };
+    a - b
+}
+
+<span class="cm">// en kk_values, por cada ancla j con altura a[j]:</span>
+<span class="kw">let</span> up   = <span class="nu">1.0</span> / (PI * (wj - wm));
+<span class="kw">let</span> down = <span class="nu">1.0</span> / (PI * (wp - wj));
+coef[j - <span class="nu">1</span>] += a[j] * up;
+coef[j]     -= a[j] * (up + down);
+coef[j + <span class="nu">1</span>] += a[j] * down;
+<span class="cm">// después: ε₁ = Σ coef[m] · G(ω, ancla m)</span></pre>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Del papel al código. A la izquierda, la función G y el núcleo. A la derecha, el código real de dense.punto rs. La función kuzmenko_g es literalmente G, con el cuidado de cero por logaritmo de cero igual a cero.</p>
+    <p>Y en kk_values, que suma el aporte de todos los triángulos, está la observación que simplifica: el coeficiente central, suma de espaciamientos sobre producto, es uno sobre delta menos más uno sobre delta más. Entonces, por cada ancla con altura a, se acumulan tres coeficientes en tres anclas, y al final epsilon uno es una sola suma de coeficientes por G en cada ancla. Es la misma ecuación, sin integrales.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 30 · Del papel al código II ═════════ -->
+<section class="slide" data-title="Del papel al código: la medida">
+  <h2 class="title">Del papel al código <em>(II): la medida</em></h2>
+  <div class="body">
+    <div class="cols c-6-6">
+      <div class="stack">
+        <div class="file step"><b>src/measure.rs</b> · <span class="mono">quantity</span></div>
+        <pre class="code sm step"><span class="kw">match</span> m {
+    Measure::Eps2 | Measure::Lum =&gt; e2,
+    Measure::Eps1 =&gt; e1,
+    _ =&gt; {
+        <span class="kw">let</span> (n, k, r) = optics(e1, e2);
+        <span class="kw">match</span> m {
+            Measure::R =&gt; r,
+            Measure::Alpha =&gt; <span class="nu">4.0</span> * PI * nu * k,
+            Measure::T =&gt; {
+                <span class="kw">let</span> x = (-<span class="nu">4.0</span> * PI * nu * k * d_cm).exp();
+                (<span class="nu">1.0</span> - r).powi(<span class="nu">2</span>) * x / (<span class="nu">1.0</span> - r*r*x*x)
+            }
+            <span class="cm">/* n, k … */</span>
+        }
+    }
+}</pre>
+      </div>
+      <div class="stack">
+        <div class="file step"><b>src/measure.rs</b> · <span class="mono">eps_inf_if_transparent</span></div>
+        <pre class="code sm step"><span class="kw">pub fn</span> <span class="fn">eps_inf_if_transparent</span>(r: <span class="kw">f64</span>) -&gt; Option&lt;<span class="kw">f64</span>&gt; {
+    <span class="kw">if</span> !(<span class="nu">0.0</span>..<span class="nu">0.95</span>).contains(&amp;r) { <span class="kw">return</span> None; }
+    <span class="kw">let</span> n = (<span class="nu">1.0</span> + r.sqrt()) / (<span class="nu">1.0</span> - r.sqrt());
+    <span class="kw">let</span> eps = n * n;
+    <span class="kw">if</span> eps &gt; <span class="nu">25.0</span> { None }
+    <span class="kw">else</span> { Some(eps.clamp(<span class="nu">1.0</span>, <span class="nu">25.0</span>)) }
+}</pre>
+        <p class="small step">Si devuelve <span class="mono">None</span>, <span class="mono">run_fit</span> deja $\varepsilon_\infty=1$ y el informe lo avisa: el código no inventa un valor.</p>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Dos fragmentos más. A la izquierda, la función quantity: un match sobre la medida. Para epsilon dos o uno devuelve la componente. Para las demás, calcula n, k y R con la óptica y devuelve la que corresponde: la reflectividad es r; la absorción es cuatro pi por número de onda por k; la transmitancia de una lámina usa el factor x de Beer y la serie geométrica de reflexiones múltiples incoherentes.</p>
+    <p>A la derecha, la estimación de epsilon infinito desde R. Si R está fuera de cero a cero coma noventa y cinco, devuelve nada. Si n cuadrado pasa de veinticinco, también nada. Solo si el extremo es una ventana transparente devuelve un valor. Y cuando devuelve nada, run_fit deja epsilon infinito en uno y el informe lo avisa. El código no se inventa un valor.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 31 · Continuación ═════════ -->
+<section class="slide" data-title="Motor denso: de malla gruesa a fina">
+  <h2 class="title">Motor denso: de malla <em>gruesa a fina</em></h2>
+  <div class="body">
+    <div class="cols c-4-8">
+      <div class="stack loose">
+        <ul class="list step">
+          <li>Se ajusta primero con paso $2^\ell$ y pocas iteraciones; en niveles gruesos $\varepsilon_\infty$ puede congelarse.</li>
+          <li>Al pasar a la malla fina, <span class="mono">prolong</span> conserva $\varepsilon_2$ por interpolación lineal.</li>
+          <li><strong>Rescate de la semilla</strong>: si la semilla explica mejor los datos que la función prolongada, se restaura.</li>
+        </ul>
+        <p class="small step">Una malla gruesa aplasta un rasgo estrecho (la figura es el pico real de $R1.DAT$); sin el rescate, el LM fino arrancaría en un mínimo malo.</p>
+      </div>
+      <div style="height:100%"><div data-fig="levels" class="fig"></div></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>El motor denso no ajusta de golpe con todas las anclas. Primero resuelve con una malla gruesa, de paso dos a la ele, con pocas iteraciones. Al pasar a una malla más fina que contiene a la anterior, la función epsilon dos se conserva por interpolación lineal por tramos; es la función prolong del código. En los niveles gruesos, epsilon infinito puede congelarse en su valor de partida.</p>
+    <p>El detalle delicado es el rescate de la semilla: una malla demasiado gruesa aplasta un rasgo estrecho, como un mínimo de la función de pérdida en una banda de reststrahlen. Si la semilla de Kramers–Kronig reproduce mejor los datos que la función prolongada, se restaura antes de seguir. La figura usa el epsilon dos real de R1.DAT alrededor del pico: pasen por los cinco niveles y vean cómo crece la altura del pico a medida que la malla lo resuelve.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 32 · Jobs ═════════ -->
+<section class="slide" data-title="Jobs en el servidor">
+  <h2 class="title">Un ajuste largo no bloquea <em>al servidor</em></h2>
+  <div class="body">
+    <div class="cols c-6-6">
+      <ol class="steps step">
+        <li>El cliente crea un <span class="mono">job_id</span> y envía el espectro.</li>
+        <li><span class="mono">store</span> guarda el texto y las opciones.</li>
+        <li>El worker toma un cupo del <strong>semáforo</strong> (por defecto uno por núcleo, hasta 4) y marca <span class="mono">running</span>.</li>
+        <li><span class="mono">fit_text_with_progress</span> corre en un hilo de bloqueo: es cálculo de CPU.</li>
+        <li>Al terminar se guarda el <span class="mono">FitReport</span> y el job pasa a <span class="mono">completed</span> con su <span class="mono">report_id</span>.</li>
+      </ol>
+      <div class="stack loose">
+        <ul class="list amber step">
+          <li><strong>Progreso en vivo</strong>: una malla reducida de datos/modelo y las alturas en las anclas; el cliente dibuja $R$ y $\varepsilon_2$.</li>
+          <li><strong>Cancelación</strong>: un <span class="mono">AtomicBool</span> que Levenberg–Marquardt consulta al inicio de cada iteración.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Para espectros densos, con miles de puntos y cientos de anclas, el ajuste corre en un worker. El cliente crea un identificador y envía el espectro, el almacén lo guarda, el worker toma un cupo de un semáforo: por defecto un ajuste por núcleo, hasta cuatro a la vez. El cálculo, que es de CPU, corre en un hilo de bloqueo para no frenar al servidor. Al terminar se guarda el informe y el job pasa a completado.</p>
+    <p>Dos detalles de ingeniería. Progreso en vivo: la rutina escribe una malla reducida de datos y modelo y las alturas, y el cliente dibuja la reflectividad y epsilon dos mientras ajusta. Y cancelación: una bandera atómica que Levenberg–Marquardt consulta al inicio de cada iteración, de modo que cancelar es inmediato.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 33 · R1.DAT ═════════ -->
+<section class="slide" data-title="Lightmatter sobre R1.DAT">
+  <h2 class="title">El motor sobre <em>datos reales</em>: R1.DAT</h2>
+  <div class="body">
+    <div class="cols c-4-8">
+      <div class="stack loose">
+        <table class="data step">
+          <tbody>
+            <tr><td>puntos / anclas</td><td class="num">4793 / 4791</td></tr>
+            <tr><td>niveles de malla</td><td class="num">5</td></tr>
+            <tr><td>iteraciones</td><td class="num">15</td></tr>
+            <tr><td>solver</td><td class="num">Cholesky</td></tr>
+            <tr><td>χ²</td><td class="num">7.317×10⁻⁹</td></tr>
+            <tr><td>RMS de R</td><td class="num">1.236×10⁻⁶</td></tr>
+            <tr><td>ε∞</td><td class="num">4.809</td></tr>
+            <tr><td>tiempo</td><td class="num">≈ 5 s</td></tr>
+          </tbody>
+        </table>
+        <p class="small step">Malla completa y colas explícitas; es el comando de la última diapositiva del Seminario III.</p>
+      </div>
+      <div style="height:100%"><div data-fig="r1" data-kind="fit" class="fig"></div></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Todo lo anterior, sobre un espectro real: R1.DAT del tutorial de RefFIT. Malla completa con colas explícitas: cuatro mil setecientos noventa y una anclas, cinco niveles de malla, quince iteraciones con Cholesky, y unos cinco segundos en una máquina normal en modo release. El chi cuadrado es siete por diez a la menos nueve, y el error cuadrático medio de la reflectividad es uno coma dos por diez a la menos seis.</p>
+    <p>Un residuo así de pequeño es condición necesaria, no suficiente: con tantas anclas casi cualquier curva se ajusta. Qué función dieléctrica salió, y si es consistente, es lo que se discute en el Seminario III.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 34 · Pruebas ═════════ -->
+<section class="slide" data-title="Pruebas automatizadas">
+  <h2 class="title">El código se prueba <em>solo</em></h2>
+  <div class="body">
+    <div class="cols c-6-6">
+      <div class="stack loose">
+        <p class="lede step"><span class="big-num" style="font-size:78px;font-family:var(--display);color:var(--lm)">64</span> pruebas del crate, todas en verde (<span class="mono">cargo test</span>).</p>
+        <ul class="list step">
+          <li>Núcleo $K_k$ frente a la parte principal numérica.</li>
+          <li>Cholesky frente a Gauss–Jordan, prolongación, colas, presupuesto de anclas.</li>
+          <li>$\varepsilon_\infty$ desde $R$ y cierre algebraico.</li>
+          <li>Lectura de archivos: coma decimal, BOM, unión de detectores.</li>
+        </ul>
+      </div>
+      <div class="stack loose">
+        <p class="lede step"><strong>Recuperación sintética</strong>: dos Lorentz + $\varepsilon_\infty=2.5$, se proyecta y se recupera.</p>
+        <table class="data step">
+          <thead><tr><th>Medida</th><th>Criterio</th></tr></thead>
+          <tbody>
+            <tr><td>$R$ ($\varepsilon_\infty$ fijo o auto)</td><td class="num">χ² &lt; 10⁻³</td></tr>
+            <tr><td>$\alpha$, $k$</td><td class="num">|Δε₂| medio &lt; 0.03</td></tr>
+            <tr><td>$T$ ($d=2\,\mu$m)</td><td class="num">|Δε₂| medio &lt; 0.05</td></tr>
+            <tr><td>$n$ (ε∞ ajustado)</td><td class="num">|Δε₂| medio &lt; 0.15</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>El código no solo se corre: se prueba. El crate tiene sesenta y cuatro pruebas que pasan. Entre ellas, la comparación del núcleo con la parte principal numérica; Cholesky frente a Gauss–Jordan; la prolongación de mallas; las colas; el presupuesto de anclas; la estimación de epsilon infinito; el cierre algebraico, y la lectura de archivos con coma decimal, con BOM y la unión de varios detectores.</p>
+    <p>Y la batería de recuperación sintética: un dieléctrico conocido con dos osciladores de Lorentz y epsilon infinito de dos coma cinco. Se proyecta a cada una de las medidas y se comprueba que el motor recupera epsilon dos bajo los umbrales de la tabla. Esa es la Prueba F, que el seminario tres presenta completa. Estas pruebas no sustituyen un experimento, pero anclan lo que digo a evidencia reproducible.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 35 · Límites ═════════ -->
+<section class="slide" data-title="Qué no hace el código">
+  <h2 class="title">Qué <em>no</em> hace el código</h2>
+  <div class="body">
+    <div class="stack loose">
+      <ul class="list step" style="gap:26px;font-size:35px">
+        <li>No resuelve <strong>multicapas coherentes</strong> ni elipsometría anisotrópica.</li>
+        <li>La <strong>luminiscencia</strong> no pasa por Kramers–Kronig: es una rama aparte de <span class="mono">run_fit</span> y no finge un par $(\varepsilon_1,\varepsilon_2)$.</li>
+        <li>El tope de anclas (presupuesto $\propto N_{\rm exp}M^2$, hasta 50 000 puntos, 2000 pasos) es <strong>numérico</strong>, no una ley física.</li>
+        <li>No hay fondo Drude explícito: la respuesta de portadores libres cae en los triángulos y, si hace falta, en la cola de $\sigma_1$.</li>
+        <li>Cualquier cambio de física se hace en Rust: <strong>JavaScript solo visualiza</strong>.</li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Los límites, dichos con claridad. El código no resuelve multicapas coherentes ni elipsometría anisotrópica. La luminiscencia no pasa por Kramers–Kronig: tiene su propia rama y no finge un par epsilon uno, epsilon dos. El tope de anclas y de puntos es un presupuesto numérico, no una ley física. No hay fondo de Drude explícito: la respuesta de portadores libres cae en los triángulos y, si hace falta, en la cola de conductividad. Y la física se cambia en Rust; JavaScript solo dibuja.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 36 · Puente ═════════ -->
+<section class="slide" data-title="Hacia el Seminario III">
+  <h2 class="title">Seminario III: <em>validar</em> y comparar</h2>
+  <div class="body">
+    <div class="cols c-6-6">
+      <div class="stack loose">
+        <p class="lede step">Hoy quedó el cómo. Después de este seminario debería poder responder:</p>
+        <ul class="list step">
+          <li>Por qué $\varepsilon_1$ <strong>no se ajusta</strong> por separado.</li>
+          <li>Qué metadatos exige un reporte: unidad, medida, $\varepsilon_\infty$, espesor, colas.</li>
+          <li>Qué módulo hace el KK, cuál proyecta $Q$ y cuál solo dibuja.</li>
+        </ul>
+      </div>
+      <div class="stack loose">
+        <p class="lede step">El Seminario III es la defensa:</p>
+        <ul class="list amber step">
+          <li>Pruebas A–G: cierre algebraico, KK independiente, sensibilidad, regularización, recuperación.</li>
+          <li>El caso R1.DAT y la <strong>comparación con los modelos de Kuzmenko y de Speqqle</strong>.</li>
+          <li>Qué se demostró, qué no, y qué falta.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Cierro. Hoy quedó el cómo. Al terminar, deberían poder explicar por qué epsilon uno no se ajusta por separado, qué metadatos exige un reporte, y qué módulo del código hace Kramers–Kronig, cuál proyecta la magnitud medida y cuál solo dibuja.</p>
+    <p>El tercer seminario es la defensa final: las pruebas de la A a la G, el caso R1.DAT, la comparación con los modelos de Kuzmenko y de Speqqle, y, sobre todo, qué se demostró, qué no y qué falta. Gracias. Con gusto escucho preguntas.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 37 · Preguntas esperadas ═════════ -->
+<section class="slide" data-title="Apéndice: preguntas esperadas">
+  <h2 class="title">Apéndice: preguntas que pueden surgir</h2>
+  <div class="body" style="display:flex;align-items:center">
+    <div class="qa">
+      <div><h5>¿No son demasiados parámetros?</h5><p>Sí hay más que datos útiles si la malla es completa. Por eso existe N/2, la parada por ruido y la penalización de suavidad opcional.</p></div>
+      <div><h5>¿Por qué Levenberg–Marquardt y no otro?</h5><p>Es el estándar para mínimos cuadrados no lineales, es el de Kuzmenko, y aquí el problema es casi lineal en las alturas.</p></div>
+      <div><h5>¿Qué pasa si hay varias soluciones?</h5><p>Con solo $R$, la fase y las colas son hipótesis. La semilla KK y las pruebas de sensibilidad acotan, no demuestran unicidad.</p></div>
+      <div><h5>¿Por qué Rust?</h5><p>Un solo código para servidor y navegador (WASM), sin duplicar la física, y buen rendimiento en el sistema denso.</p></div>
+      <div><h5>¿Se puede usar otra magnitud?</h5><p>Sí: $\varepsilon_{1,2}$, $n$, $k$, $R$, $\alpha$, $T$. Con $T$ hay que dar el espesor.</p></div>
+      <div><h5>¿Qué pasa con la luminiscencia?</h5><p>Se analiza aparte (picos, integral, centroide, van Roosbroeck–Shockley): no tiene par dieléctrico.</p></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Esta lámina es de apoyo para las preguntas; no hace falta mostrarla salvo que alguien lo pida.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 38 · Referencias ═════════ -->
+<section class="slide" data-title="Referencias">
+  <h2 class="title">Referencias</h2>
+  <div class="body">
+    <div class="refs">
+      <p><b>A. B. Kuzmenko</b>, <em>Kramers–Kronig constrained variational analysis of optical spectra</em>, Rev. Sci. Instrum. 76, 083108 (2005).</p>
+      <p><b>A. B. Kuzmenko</b>, <em>Guide to RefFIT: software to fit optical spectra</em>, Universidad de Ginebra (2005).</p>
+      <p><b>W. H. Press et al.</b>, <em>Numerical Recipes</em>, Cambridge University Press (Levenberg–Marquardt, covarianza de parámetros).</p>
+      <p><b>M. Dressel y G. Grüner</b>, <em>Electrodynamics of Solids</em>, Cambridge University Press (2002).</p>
+      <p><b>J. D. Jackson</b>, <em>Classical Electrodynamics</em>, 3.ª ed., Wiley (1999).</p>
+      <p class="mute" style="margin-top:20px">Código y tesis: github.com/GoldevLab/lightmatter-kk · Golfredo Pérez Fernández · Tutor: Juan Martín · Universidad de los Andes, Facultad de Ciencias, Mérida, Venezuela.</p>
+    </div>
+  </div>
+  <aside class="notes"><p>Referencias principales. Todo el desarrollo sigue los capítulos cuatro a siete de la tesis.</p></aside>
+</section>
+
+</div><!-- /#stage -->
+
+<script src="assets/vendor/katex/katex.min.js"></script>
+<script src="assets/vendor/katex/auto-render.min.js"></script>
+<script src="data/r1.js"></script>
+<script src="assets/js/deck.js"></script>
+<script src="assets/js/figs-core.js"></script>
+<script src="assets/js/figs-kk.js"></script>
+<script src="assets/js/s2-math.js"></script>
+<script src="assets/js/figs-s2.js"></script>
+</body>
+</html>

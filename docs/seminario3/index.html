@@ -1,0 +1,754 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seminario III · Lightmatter</title>
+<meta name="description" content="Seminario III de la tesis: validación, comparación con Kuzmenko y defensa final. Golfredo Pérez Fernández, Universidad de los Andes.">
+<link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="assets/css/deck.css">
+<style>
+  .figbox { display: flex; flex-direction: column; gap: 22px; height: 100%; }
+  .figbox > .view { flex: 1; min-height: 0; position: relative; }
+  .route { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 80px; height: 100%; align-items: center; }
+  .route h3 { font-family: var(--display); font-weight: 400; font-size: 62px; line-height: 1.04; margin-bottom: 8px; }
+  .route .when { font-family: var(--mono); font-size: 22px; color: var(--mute); margin-bottom: 44px; }
+  .route ul { list-style: none; position: relative; display: flex; flex-direction: column; gap: 34px; padding-left: 44px; }
+  .route ul::before { content: ""; position: absolute; left: 8px; top: 16px; bottom: 16px; width: 2px; background: var(--line-2); }
+  .route li { position: relative; font-size: 35px; line-height: 1.25; color: var(--ink-2); }
+  .route li::before { content: ""; position: absolute; left: -44px; top: .42em; width: 20px; height: 20px; border-radius: 50%; background: var(--bg); border: 3px solid var(--lm); }
+  .route .c2 li::before { border-color: var(--e2); } .route .c3 li::before { border-color: var(--e1); }
+  .route .ink { color: var(--ink); }
+  .qa { display: grid; grid-template-columns: 1fr 1fr; gap: 44px 80px; }
+  .qa h5 { font-weight: 600; font-size: 34px; color: var(--ink); margin-bottom: 6px; line-height: 1.25; }
+  .qa p { font-size: 29px; color: var(--ink-2); line-height: 1.35; }
+  .refs { font-size: 25px; color: var(--ink-2); display: flex; flex-direction: column; gap: 16px; max-width: 1300px; }
+  .refs b { color: var(--ink); font-weight: 600; }
+  .shot { border: 1.5px solid var(--line-2); border-radius: 14px; overflow: hidden; }
+  .shot img { display: block; width: 100%; height: auto; }
+  .big-q { font-family: var(--display); font-size: 62px; line-height: 1.06; max-width: 1400px; text-wrap: balance; }
+  svg.diagram text { font-size: 23px; }
+  /* código */
+  pre.code { font-family: var(--mono); font-size: 25px; line-height: 1.5; color: var(--ink-2); background: #0b1117; border: 1.5px solid var(--line-2); border-radius: 14px; padding: 26px 32px; overflow: hidden; white-space: pre; }
+  pre.code .kw { color: var(--e1); } pre.code .fn { color: var(--lm); } pre.code .cm { color: var(--mute); font-style: italic; } pre.code .nu { color: var(--e2); } pre.code .hl { background: color-mix(in srgb, var(--lm) 16%, transparent); border-radius: 4px; }
+  pre.code.sm { font-size: 22px; padding: 20px 26px; }
+  .file { font-family: var(--mono); font-size: 21px; color: var(--mute); margin-bottom: 8px; }
+  .file b { color: var(--lm); font-weight: 500; }
+  /* tarjetas de módulos */
+  .mods { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px 26px; }
+  .mod { border: 1.5px solid var(--line-2); border-radius: 14px; padding: 18px 24px 20px; }
+  .mod.phy { border-color: var(--lm); background: color-mix(in srgb, var(--lm) 6%, transparent); }
+  .mod.orq { border-color: var(--e2); background: color-mix(in srgb, var(--e2) 5%, transparent); }
+  .mod.ui { border-color: var(--e1); background: color-mix(in srgb, var(--e1) 5%, transparent); }
+  .mod h4 { font-family: var(--mono); font-weight: 500; font-size: 27px; color: var(--ink); margin-bottom: 6px; }
+  .mod p { font-size: 25px; line-height: 1.3; color: var(--ink-2); }
+  .legend { display: flex; gap: 38px; font-family: var(--mono); font-size: 21px; color: var(--mute); }
+  .legend i { display: inline-block; width: 16px; height: 16px; border-radius: 4px; margin-right: 10px; vertical-align: -1px; }
+  /* tabla comparativa */
+  table.cmp { border-collapse: collapse; font-size: 29px; width: 100%; }
+  table.cmp th { text-align: left; font-family: var(--mono); font-weight: 500; font-size: 22px; color: var(--mute); padding: 0 28px 14px 0; border-bottom: 1.5px solid var(--line-2); }
+  table.cmp td { padding: 16px 28px 16px 0; border-bottom: 1px solid var(--line); color: var(--ink-2); vertical-align: top; }
+  table.cmp td:first-child { color: var(--ink); font-weight: 600; white-space: nowrap; }
+  table.cmp td.lm, table.cmp th.lm { color: var(--lm); }
+  /* pasos del run_fit */
+  ol.pipe { list-style: none; counter-reset: p; display: grid; grid-template-columns: 1fr 1fr; gap: 20px 56px; }
+  ol.pipe > li { counter-increment: p; position: relative; padding: 14px 0 14px 70px; border-bottom: 1px solid var(--line); color: var(--ink-2); font-size: 27px; line-height: 1.28; }
+  ol.pipe > li::before { content: counter(p); position: absolute; left: 0; top: 14px; width: 46px; height: 46px; border-radius: 50%; border: 2px solid var(--lm); color: var(--lm); display: grid; place-items: center; font-family: var(--mono); font-size: 23px; }
+  ol.pipe > li b { display: block; color: var(--ink); font-weight: 600; font-size: 29px; }
+  .flow { display: flex; flex-direction: column; gap: 14px; }
+  .flow .node { border: 1.5px solid var(--line-2); border-radius: 12px; padding: 14px 24px; font-size: 27px; color: var(--ink-2); width: fit-content; max-width: 100%; }
+  .flow .node.lm { border-color: var(--lm); color: var(--ink); background: color-mix(in srgb, var(--lm) 7%, transparent); }
+  .flow .arrow { font-family: var(--mono); color: var(--mute); font-size: 26px; padding-left: 28px; line-height: 1; }
+  .mods.big .mod { padding: 28px 34px; } .mods.big .mod h4 { font-size: 36px; margin-bottom: 12px; } .mods.big .mod p { font-size: 31px; line-height: 1.35; }
+  .cols ul.list li { font-size: 30px; }
+</style>
+</head>
+<body data-seminar="Seminario III" data-chan="lightmatter-seminario-3">
+
+<div id="stage">
+
+<!-- ═════════ 1 · Portada ═════════ -->
+<section class="slide cover" data-title="Portada">
+  <div data-fig="hero" class="fig" style="position:absolute;inset:0"></div>
+  <div class="veil"></div>
+  <div class="wrap">
+    <div>
+      <h1>¿Cuánto puede <em>creerse</em> el resultado?</h1>
+      <p class="sub">Seminario III. Validación, comparación con Kuzmenko y defensa final del trabajo de grado.</p>
+    </div>
+    <div>
+      <p class="cap" style="margin-bottom:26px;max-width:46em;color:var(--ink-2);font-size:23px">Análisis variacional Kramers–Kronig restringido de espectros ópticos: modelado de la función dieléctrica, validación y comparación con RefFIT</p>
+      <div class="who">
+        <img src="assets/img/ula-white.png" alt="Escudo de la Universidad de los Andes">
+        <div class="names">
+          <b>Golfredo Pérez Fernández</b>
+          <span>Tutor: Juan Martín</span>
+          <span>Universidad de los Andes · Facultad de Ciencias · Mérida, Venezuela</span>
+          <span class="mute">Noviembre de 2026</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Buenas. Soy Golfredo Pérez Fernández, mi tutor es Juan Martín, y este es el tercer y último seminario de mi trabajo de grado: la defensa.</p>
+    <p>En el primero planteé el problema y por qué la causalidad lo hace tratable. En el segundo mostré el método y cómo está hecho en Rust. Hoy toca lo que más importa a un jurado: cuánto se puede creer el resultado. Voy a enseñar qué se probó, contra qué se comparó, qué coincide, qué no coincide y por qué, y dónde terminan mis afirmaciones.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 2 · La pregunta ═════════ -->
+<section class="slide" data-title="La pregunta">
+  <h2 class="title">El problema, <em>en una frase</em></h2>
+  <div class="body">
+    <div class="cols c-6-6 mid">
+      <div class="stack loose">
+        <p class="lede step">Se mide <strong>una</strong> magnitud, por ejemplo la reflectividad $R(\omega)$. Se quiere la función dieléctrica compleja $\hat\varepsilon(\omega)=\varepsilon_1+i\varepsilon_2$.</p>
+        <p class="lede step">El problema es inverso y está mal planteado: falta la fase, y fuera de la ventana medida hay que <span class="c2">declarar</span> qué pasa.</p>
+        <div class="result step eq"><span>Esta tesis construye un $\hat\varepsilon$ <em>causal</em>, sin fijar osciladores, y la defensa pregunta: ¿es confiable?</span></div>
+      </div>
+      <div style="height:100%"><div data-fig="r1" data-kind="raw" class="fig"></div></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>El problema, en una frase. Se mide una sola magnitud, como la reflectividad, y se quiere la función dieléctrica compleja, con su parte real y su parte imaginaria. Con la reflectividad sola falta la fase. Y fuera de la ventana que se midió hay que decir algo, aunque sea declarar que no se sabe.</p>
+    <p>La tesis construye una función dieléctrica causal, sin decidir cuántos osciladores tiene el material. La pregunta de hoy es la pregunta de cualquier medida: ¿se puede confiar en lo que sale? A la derecha está el espectro con el que voy a trabajar casi todo el seminario: R1.DAT, el archivo público del tutorial de RefFIT.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 3 · Hoja de ruta ═════════ -->
+<section class="slide" data-title="Hoja de ruta">
+  <h2 class="title">Hoja de ruta de la defensa</h2>
+  <div class="body">
+    <div class="route">
+      <div class="step">
+        <h3>Pruebas</h3>
+        <div class="when">cap. 9–10 · A–F</div>
+        <ul>
+          <li>Qué significa validar</li>
+          <li>Seis pruebas internas</li>
+          <li>Sensibilidad a $\varepsilon_\infty$, suavidad y ruido</li>
+        </ul>
+      </div>
+      <div class="c2 step">
+        <h3 class="c2">R1.DAT</h3>
+        <div class="when">cap. 12</div>
+        <ul>
+          <li>Un espectro real y público</li>
+          <li>Controles y números</li>
+          <li>Lectura física</li>
+        </ul>
+      </div>
+      <div class="c3 step">
+        <h3 class="c1">Kuzmenko</h3>
+        <div class="when">cap. 13 · prueba G</div>
+        <ul>
+          <li>Qué se compara y qué no</li>
+          <li>Qué coincide y qué no</li>
+          <li>Por qué difieren las alturas</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>La defensa tiene tres bloques. Primero, las pruebas: qué significa validar y qué comprueba cada una de las pruebas de la A a la F, incluida la sensibilidad al índice de fondo, a la suavidad y al ruido. Segundo, el caso real R1.DAT, con sus controles y números. Y tercero, la comparación con los modelos de Kuzmenko, que es la prueba G. Ahí es donde voy a ser más cuidadoso, porque es donde hay una diferencia que no esconderé: la altura de los picos.</p>
+    <p>Al final cierro con lo que demuestra el trabajo, lo que no demuestra, y qué falta.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 4 · El método en una lámina ═════════ -->
+<section class="slide" data-title="El método en una lámina">
+  <h2 class="title">El método <em>en una lámina</em></h2>
+  <div class="body" style="display:flex;flex-direction:column;justify-content:center">
+    <svg class="diagram chart" viewBox="0 0 1680 380" style="overflow:visible;width:100%;height:auto;flex:none;font-size:22px">
+      <defs><marker id="m3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#8493a1"/></marker></defs>
+      <g class="step" data-step="1"><rect x="0" y="30" width="370" height="190" rx="14" fill="none" stroke="#eaf0f4" stroke-width="2"/><text x="26" y="84" style="font-size:27px;fill:#eaf0f4">Medida</text><text x="26" y="126">R(ν̃), o α, k, T, n</text><text x="26" y="164">+ ε∞ y colas declaradas</text></g>
+      <g class="step" data-step="2"><rect x="436" y="30" width="370" height="190" rx="14" fill="rgba(255,180,79,.08)" stroke="#ffb44f" stroke-width="2"/><text x="462" y="84" style="font-size:27px;fill:#ffb44f">Base triangular</text><text x="462" y="126">ε₂ = Σ Aₖ Λₖ</text><text x="462" y="164">ε₁ = ε∞ + Σ Aₖ Kₖ</text></g>
+      <g class="step" data-step="3"><rect x="872" y="30" width="370" height="190" rx="14" fill="rgba(98,192,255,.08)" stroke="#62c0ff" stroke-width="2"/><text x="898" y="84" style="font-size:27px;fill:#62c0ff">Levenberg–Marquardt</text><text x="898" y="126">minimiza Φ = χ² + Pₛ</text><text x="898" y="164">para y: parada por ruido</text></g>
+      <g class="step" data-step="4"><rect x="1308" y="30" width="372" height="190" rx="14" fill="rgba(62,224,197,.08)" stroke="#3ee0c5" stroke-width="2"/><text x="1334" y="84" style="font-size:27px;fill:#3ee0c5">ε̂(ω) causal</text><text x="1334" y="126">n, k, R, α, σ, pérdida</text><text x="1334" y="164">+ informe de controles</text></g>
+      <line class="step" data-step="2" x1="376" y1="125" x2="430" y2="125" stroke="#8493a1" stroke-width="3" marker-end="url(#m3)"/>
+      <line class="step" data-step="3" x1="812" y1="125" x2="866" y2="125" stroke="#8493a1" stroke-width="3" marker-end="url(#m3)"/>
+      <line class="step" data-step="4" x1="1248" y1="125" x2="1302" y2="125" stroke="#8493a1" stroke-width="3" marker-end="url(#m3)"/>
+      <text class="step" data-step="5" x="840" y="320" text-anchor="middle" style="font-size:30px;fill:#b6c2cd">¿Qué tan fiable es este ε̂(ω)?  →  pruebas A–G</text>
+    </svg>
+  </div>
+  <aside class="notes">
+    <p>Recordatorio de los dos seminarios anteriores en una sola lámina. Entra una medida, con el índice de fondo y las colas declarados. Se modela la parte imaginaria como suma de triángulos, y la parte real sale por Kramers–Kronig en forma cerrada. Levenberg–Marquardt ajusta las alturas hasta que el residuo es del tamaño del ruido. Y sale la función dieléctrica con todas sus magnitudes derivadas y un informe de los controles usados.</p>
+    <p>Todo esto es el método. La pregunta de hoy es la de abajo: qué tan fiable es lo que sale. Para eso hay siete pruebas, de la A a la G.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 5 · Capítulo: validar ═════════ -->
+<section class="slide chapter" data-title="Validar">
+  <h2 class="title">Qué significa <em>validar</em></h2>
+  <p class="lede step">Un buen ajuste no es lo mismo que un resultado correcto.</p>
+  <aside class="notes">
+    <p>Empiezo por la palabra validar.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 6 · Cuatro preguntas ═════════ -->
+<section class="slide" data-title="Cuatro preguntas">
+  <h2 class="title">Un $\chi^2$ pequeño <em>no basta</em></h2>
+  <div class="body" style="display:flex;flex-direction:column;justify-content:center">
+    <table class="cmp">
+      <thead><tr><th>Pregunta</th><th>Qué se descubre si falla</th><th class="lm">Prueba</th></tr></thead>
+      <tbody>
+        <tr class="step"><td>¿Es coherente por dentro?</td><td>un error de implementación, no una ambigüedad física</td><td class="lm">A · cierre algebraico</td></tr>
+        <tr class="step"><td>¿Reproduce lo medido?</td><td>unidades mal leídas, magnitud equivocada, curva plana</td><td class="lm">B · proyección</td></tr>
+        <tr class="step"><td>¿Es realmente causal?</td><td>dos parametrizaciones mezcladas por descuido</td><td class="lm">C · KK numérica</td></tr>
+        <tr class="step"><td>¿Cuánto depende de lo que se supuso?</td><td>un resultado que es hipótesis ($\varepsilon_\infty$, suavidad, colas)</td><td class="lm">D · E</td></tr>
+        <tr class="step"><td>¿Recupera una verdad conocida?</td><td>un método que ajusta pero no invierte</td><td class="lm">F · recuperación</td></tr>
+        <tr class="step"><td>¿Coincide con una referencia independiente?</td><td>un sesgo propio que nadie más ve</td><td class="lm">G · Kuzmenko</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <aside class="notes">
+    <p>Con tantas anclas casi cualquier curva se ajusta, así que un chi cuadrado pequeño es una condición necesaria, no suficiente. Validar significa hacer seis preguntas distintas. Si es coherente por dentro. Si reproduce lo medido. Si es de verdad causal. Cuánto depende de lo que yo supuse. Si recupera una verdad conocida. Y si coincide con una referencia independiente.</p>
+    <p>Cada una tiene su prueba, y cada una detecta un tipo de error distinto. Las veo una por una, rápido, y me detengo en las que cambian lo que uno puede afirmar.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 7 · Pruebas A, B, C ═════════ -->
+<section class="slide" data-title="Pruebas A, B y C">
+  <h2 class="title">Pruebas <em>A, B y C</em>: lo que se puede comprobar sin referencia</h2>
+  <div class="body">
+    <div class="cols c-6-6 mid">
+      <div class="stack loose">
+        <div class="step"><span class="tag lm">A</span><p class="lede" style="margin-top:12px">Con $n$ y $k$ recalculados desde el informe: $|\varepsilon_1-(n^2-k^2)|$ y $|\varepsilon_2-2nk|$ del orden de <strong>$10^{-13}$</strong>. Cierre en doble precisión.</p></div>
+        <div class="step"><span class="tag lm">B</span><p class="lede" style="margin-top:12px">En R1.DAT, $\chi^2=7.3\times10^{-9}$: la curva modelo cae sobre los datos, con un RMS de <strong>$1.2\times10^{-6}$</strong> en $R$.</p></div>
+        <div class="step"><span class="tag lm">C</span><p class="lede" style="margin-top:12px">Con la $\varepsilon_2$ reportada de R1.DAT se calcula $\varepsilon_1$ con una cuadratura numérica independiente de $G$: diferencia máxima <strong>$2\times10^{-10}$</strong> sobre un rango de 360, y $\varepsilon_\infty=4.80865$ frente a 4.8087.</p></div>
+      </div>
+      <div class="stack">
+        <div style="height:640px"><div data-fig="r1" data-kind="fit" class="fig"></div></div>
+        <p class="cap">B: datos (gris) y modelo (verde) de R1.DAT; el residuo está debajo</p>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Las tres primeras pruebas no necesitan ninguna referencia externa. La A comprueba que lo que el programa reporta cierra algebraicamente: epsilon uno igual a n cuadrado menos k cuadrado, epsilon dos igual a dos n k. El error es del orden de diez a la menos trece: doble precisión. Si fallara, sería un error de código, no de física.</p>
+    <p>La B compara el modelo con lo medido. En R1.DAT el chi cuadrado es siete por diez a la menos nueve y el residuo típico de la reflectividad es de un millonésimo. La C calcula epsilon uno otra vez desde la epsilon dos reportada, con una integral numérica de valor principal que no usa mi fórmula cerrada. La diferencia máxima es dos por diez a la menos diez sobre un rango de trescientos sesenta, y el epsilon infinito implícito coincide con el del informe. Esto prueba que el código hace lo que dice. No prueba aún que lo que dice sea la respuesta correcta; para eso están las siguientes.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 8 · Prueba D ═════════ -->
+<section class="slide" data-title="Prueba D: sensibilidad a ε∞">
+  <h2 class="title">Prueba D: <em>ε∞ no es un detalle</em></h2>
+  <div class="body">
+    <div class="cols c-4-8">
+      <div class="stack loose">
+        <p class="lede step">Se rehace el ajuste de R1.DAT con $\varepsilon_\infty$ impuesto.</p>
+        <p class="small step">Entre 4.0 y 5.0 el pico cambia poco, de 369 a 397, y $R$ sigue ajustada. A partir de 5.5 el pico crece, pero el RMS de $R$ salta de $10^{-6}$ a $10^{-2}$.</p>
+        <p class="small step">Regla operativa: con solo $R$, $\varepsilon_\infty=n^2$ se toma de un extremo <strong>transparente</strong>, no se ajusta, y si no lo hay se declara.</p>
+      </div>
+      <div style="height:100%"><div data-fig="sweep" class="fig"></div></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Prueba D: sensibilidad al índice de fondo, epsilon infinito. Se rehace el ajuste de R1.DAT imponiendo distintos valores. Cada punto es una corrida completa con la reflectividad ajustada. Entre cuatro y cinco, la altura del pico cambia de trescientos sesenta y nueve a trescientos noventa y siete, y la reflectividad sigue ajustada con un error de millonésimas.</p>
+    <p>Pero a partir de cinco y medio algo se rompe: el pico sube a quinientos veinticinco y quinientos sesenta y nueve, y el error de la reflectividad salta de diez a la menos seis a diez a la menos dos. Es decir, para subir el pico tengo que dejar de ajustar los datos. Guardo esta figura porque vuelve en un minuto, cuando hablemos de las alturas frente a Kuzmenko.</p>
+    <p>La regla práctica que sale de aquí: con solo reflectividad, epsilon infinito se toma del extremo transparente y no se ajusta, y si no hay extremo transparente se declara que es una hipótesis.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 9 · Prueba E ═════════ -->
+<section class="slide" data-title="Prueba E: suavidad">
+  <h2 class="title">Prueba E: la suavidad <em>cuesta altura</em></h2>
+  <div class="body">
+    <div class="cols c-4-8">
+      <div class="stack loose">
+        <p class="lede step">Se barre la penalización $\lambda_s$ desde 0 hasta 1 sobre R1.DAT.</p>
+        <p class="small step">La rugosidad de $\varepsilon_2$ baja, pero el pico se aplana: de 391.5 a 122.1, y el RMS de $R$ sube de $10^{-6}$ a $10^{-2}$.</p>
+        <p class="small step">En un espectro muy por encima del ruido no hace falta suavizar: $\lambda_s=0$ es admisible. La suavidad es un control para datos ruidosos, no un adorno.</p>
+      </div>
+      <div style="height:100%"><div data-fig="pruebaE" class="fig"></div></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Prueba E: regularización. Se barre la penalización de suavidad desde cero hasta uno. Con valores bajos no pasa nada; con valores altos, la rugosidad de epsilon dos baja, como se espera, pero el pico se aplana de trescientos noventa y uno coma cinco hasta ciento veintidós, y el error de la reflectividad sube cuatro órdenes de magnitud.</p>
+    <p>La lectura es que en un espectro limpio, como R1.DAT, no hace falta suavizar. La suavidad es un control para espectros ruidosos o submuestreados. Y esta figura enseña algo que se repetirá: la altura de un pico es la cantidad más sensible a cualquier decisión de regularización.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 10 · Prueba F ═════════ -->
+<section class="slide" data-title="Prueba F: recuperación sintética">
+  <h2 class="title">Prueba F: <em>¿recupera una verdad conocida?</em></h2>
+  <div class="body">
+    <div class="cols c-6-6">
+      <div class="stack loose">
+        <p class="lede step">Se sintetiza un espectro desde un $\hat\varepsilon$ conocido ($\varepsilon_\infty=2.5$ y dos Lorentz), se proyecta la magnitud y se recupera.</p>
+        <p class="small step">Solo prueba capacidad de recuperación bajo un generador conocido; no demuestra unicidad en un espectro experimental.</p>
+      </div>
+      <table class="cmp step">
+        <thead><tr><th>Medida</th><th>$\varepsilon_\infty$</th><th class="lm">Criterio que se cumple</th></tr></thead>
+        <tbody>
+          <tr><td>$R$</td><td>fijo 2.5</td><td>$\chi^2<10^{-3}$</td></tr>
+          <tr><td>$R$</td><td>auto desde $R$</td><td>$\chi^2<10^{-3}$</td></tr>
+          <tr><td>$\alpha$, $k$</td><td>fijo 2.5</td><td>$|\Delta\varepsilon_2|$ medio $<0.03$</td></tr>
+          <tr><td>$T$ ($d=2\,\mu$m)</td><td>fijo 2.5</td><td>$|\Delta\varepsilon_2|$ medio $<0.05$</td></tr>
+          <tr><td>$n$</td><td>auto</td><td>$|\Delta\varepsilon_2|$ medio $<0.15$</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Prueba F. Se parte de una función dieléctrica que yo conozco, un fondo de dos coma cinco y dos osciladores, se calcula la magnitud que se mediría, y se pide al método que la recupere. Se hace con cinco magnitudes distintas: reflectividad, absorción, extinción, transmitancia y índice de refracción. En todas se cumple el criterio que se fijó de antemano: son las pruebas automáticas del crate.</p>
+    <p>Hay que ser precisos sobre lo que esto demuestra. Demuestra que, cuando el generador es conocido, el método recupera la respuesta. No demuestra que un espectro experimental tenga solución única. Esa diferencia es la que la prueba G intenta acercar a la realidad, con modelos que no son míos.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 11 · Capítulo R1 ═════════ -->
+<section class="slide chapter" data-title="R1.DAT">
+  <h2 class="title">Un espectro <em>real</em>: R1.DAT</h2>
+  <p class="lede step">Público, del tutorial de RefFIT, y repetible ante el jurado.</p>
+  <aside class="notes">
+    <p>Paso al caso real. R1.DAT es un archivo público del tutorial de RefFIT. Lo elegí por eso: cualquiera puede repetir la corrida.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 12 · R1 controles y resultado ═════════ -->
+<section class="slide" data-title="R1.DAT: controles y resultado">
+  <h2 class="title">R1.DAT: <em>controles declarados, números reproducibles</em></h2>
+  <div class="body">
+    <div class="cols c-5-7">
+      <div class="stack loose">
+        <table class="data step">
+          <tbody>
+            <tr><td>puntos / anclas</td><td class="num">4793 / 4791</td></tr>
+            <tr><td>malla · colas</td><td class="num">completa · suaves</td></tr>
+            <tr><td>suavidad</td><td class="num">0</td></tr>
+            <tr><td>niveles · iteraciones</td><td class="num">5 · 15</td></tr>
+            <tr><td>χ²</td><td class="num">7.317×10⁻⁹</td></tr>
+            <tr><td>RMS de R</td><td class="num">1.236×10⁻⁶</td></tr>
+            <tr><td>ε∞ (de $R$, transparente)</td><td class="num">4.809</td></tr>
+            <tr><td>pico de ε₂</td><td class="num">391.5 en 236.5 cm⁻¹</td></tr>
+            <tr><td>ε₂ negativa</td><td class="num">0 anclas</td></tr>
+          </tbody>
+        </table>
+        <p class="small step">Tiempo ≈ 5 s con Cholesky. Todo repetible con una línea de comandos.</p>
+      </div>
+      <div style="height:100%"><div data-fig="r1" data-kind="eps" class="fig"></div></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>La corrida de R1.DAT con todos sus controles declarados: malla completa, colas suaves pedidas de forma explícita, sin suavidad, y epsilon infinito estimado desde el extremo transparente de la reflectividad, cuatro coma ochocientos nueve. Cuatro mil setecientos noventa y una anclas, cinco niveles de malla, quince iteraciones, unos cinco segundos.</p>
+    <p>A la derecha, la función dieléctrica resultante. El pico dominante de epsilon dos está cerca de doscientos treinta y siete números de onda, que es la banda de reststrahlen. Ninguna ancla quedó negativa. Estos números están en la tesis y se repiten con el comando de la última diapositiva.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 13 · Capítulo Kuzmenko ═════════ -->
+<section class="slide chapter" data-title="Frente a Kuzmenko">
+  <h2 class="title">Frente a <em>Kuzmenko</em></h2>
+  <p class="lede step">Prueba G: ¿coincide con una referencia que no es mía?</p>
+  <aside class="notes">
+    <p>Llegamos a la prueba G, la más exigente: compararse con algo que yo no escribí.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 14 · Qué se compara y qué no ═════════ -->
+<section class="slide" data-title="Qué se compara y qué no">
+  <h2 class="title">Qué se compara, <em>y qué no</em></h2>
+  <div class="body" style="display:flex;flex-direction:column;justify-content:center">
+    <table class="cmp">
+      <thead><tr><th>Referencia</th><th>Qué es</th><th class="lm">Con qué dato se compara</th></tr></thead>
+      <tbody>
+        <tr class="step"><td>Model3.rfm</td><td>Drude + 2 Lorentz guardado por Kuzmenko, $\varepsilon_\infty=4.993$</td><td class="lm">R1.DAT, el mismo archivo</td></tr>
+        <tr class="step"><td>Sesión Speqqle</td><td>Drude–Lorentz de 3 fonones, $\varepsilon_\infty=5.315$</td><td class="lm">SrTiO₃, 3 detectores unidos</td></tr>
+        <tr class="step"><td>Salida triangular de RefFIT</td><td><strong>no se tiene</strong>: falta correr su macro <span class="mono">KK.rfs</span></td><td class="lm">pendiente (trabajo futuro)</td></tr>
+      </tbody>
+    </table>
+    <div class="result step amber" style="margin-top:44px"><span>Se compara la malla triangular de este trabajo con el <strong>modelo de osciladores</strong> de cada referente. Es una comparación de consistencia, no de igualdad punto a punto.</span></div>
+  </div>
+  <aside class="notes">
+    <p>Antes de mostrar resultados, quiero decir con precisión qué se compara y qué no, porque es fácil exagerar. Tengo dos referencias de Kuzmenko y su programa. La primera es Model3, un modelo guardado de un Drude más dos Lorentz con el que se describió R1.DAT. La segunda es una sesión de Speqqle con tres fonones, para una muestra de titanato de estroncio medida con tres detectores.</p>
+    <p>Lo que no tengo es la salida triangular de RefFIT, es decir, correr su macro de Kramers–Kronig sobre R1.DAT. Eso queda como trabajo pendiente y lo digo en las conclusiones.</p>
+    <p>Por tanto, lo que comparo es mi malla triangular contra un modelo de osciladores. Es una comparación de consistencia. No es la misma representación, y por eso no espero igualdad punto a punto; espero que coincidan las frecuencias y las estructuras.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 15 · R1 frente a Model3 ═════════ -->
+<section class="slide" data-title="R1.DAT frente a Model3">
+  <h2 class="title">R1.DAT: <em>Lightmatter frente a Model3</em></h2>
+  <div class="body">
+    <div class="fig" data-fig="cmp" data-case="r1" data-q="e2"></div>
+  </div>
+  <aside class="notes">
+    <p>Aquí están las dos curvas sobre el mismo espectro. En verde, mi resultado con triángulos. En ámbar punteado, el modelo de osciladores de Kuzmenko. Se puede cambiar entre epsilon dos, epsilon uno y la función de pérdida.</p>
+    <p>Las estructuras están en el mismo lugar: la banda principal y el hombro alto. Dos cosas llaman la atención. Una, que coinciden las frecuencias. Otra, que el pico principal de epsilon dos tiene alturas distintas: trescientos noventa y uno frente a quinientos cincuenta y nueve. De esa diferencia hablo enseguida, con experimentos.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 16 · R1 números ═════════ -->
+<section class="slide" data-title="R1.DAT: frecuencias">
+  <h2 class="title">Las <em>frecuencias</em> coinciden</h2>
+  <div class="body">
+    <div class="cols c-7-5">
+      <div class="stack loose">
+        <table class="cmp step">
+          <thead><tr><th>Cantidad (cm⁻¹)</th><th class="lm">Lightmatter</th><th>Model3</th><th>Δ</th></tr></thead>
+          <tbody>
+            <tr><td>ceros de $\varepsilon_1$</td><td class="lm">236.8</td><td>238.7</td><td>1.9</td></tr>
+            <tr><td></td><td class="lm">458.4</td><td>459.0</td><td>0.6</td></tr>
+            <tr><td></td><td class="lm">490.8</td><td>491.6</td><td>0.8</td></tr>
+            <tr><td></td><td class="lm">585.6</td><td>586.4</td><td>0.8</td></tr>
+            <tr><td>picos de pérdida</td><td class="lm">589.6</td><td>588.7</td><td>1.0</td></tr>
+            <tr><td></td><td class="lm">456.8</td><td>457.3</td><td>0.5</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="stack loose">
+        <p class="lede step"><strong>0.5–2 cm⁻¹</strong> de diferencia en cantidades que no dependen de la altura.</p>
+        <p class="small step">Por encima de 700 cm⁻¹, $\varepsilon_1$ coincide en 1.0 % (norma $L_2$ relativa). En la banda 150–700 la diferencia relativa es 0.37, y la causa es la altura del pico principal.</p>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Las cantidades que no dependen de la altura de los picos coinciden muy bien. Los cuatro cruces por cero de epsilon uno difieren entre cero coma seis y uno coma nueve números de onda. Los dos picos de la función de pérdida difieren en menos de uno. Por encima de setecientos, epsilon uno coincide dentro de un uno por ciento.</p>
+    <p>Eso es una evidencia fuerte de consistencia de las frecuencias: las dos representaciones distintas, con triángulos y con osciladores, ponen las resonancias en el mismo sitio. En la banda de ciento cincuenta a setecientos, la diferencia relativa es de treinta y siete por ciento, y es toda la altura del pico principal. Voy a ello.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 17 · STO ═════════ -->
+<section class="slide" data-title="SrTiO3 frente a Speqqle">
+  <h2 class="title">SrTiO₃: <em>tres detectores unidos, frente a Speqqle</em></h2>
+  <div class="body">
+    <div class="fig" data-fig="cmp" data-case="sto" data-q="e2log"></div>
+  </div>
+  <aside class="notes">
+    <p>El segundo caso es una muestra de titanato de estroncio, medida con tres detectores que cubren distintas bandas. Primero hay que unir los tres espectros: los cortes están en ochenta y dos coma siete y seiscientos cuarenta y dos números de onda, y los factores de escala son cero coma cinco por ciento y tres coma tres por ciento. Es un procedimiento que se documenta en el repositorio.</p>
+    <p>En escala logarítmica se ven los tres fonones en el mismo lugar. De nuevo, las frecuencias coinciden y las alturas de los picos más estrechos no.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 18 · STO números ═════════ -->
+<section class="slide" data-title="SrTiO3: números">
+  <h2 class="title">SrTiO₃: <em>los fonones, en números</em></h2>
+  <div class="body">
+    <div class="cols c-7-5">
+      <div class="stack loose">
+        <table class="cmp step">
+          <thead><tr><th>Fonón TO (cm⁻¹)</th><th>Speqqle</th><th class="lm">Lightmatter</th><th>Δω</th></tr></thead>
+          <tbody>
+            <tr><td>1.º</td><td>92.76</td><td class="lm">92.81</td><td>0.06</td></tr>
+            <tr><td>2.º</td><td>175.86</td><td class="lm">175.74</td><td>−0.12</td></tr>
+            <tr><td>3.º</td><td>544.89</td><td class="lm">546.02</td><td>1.13</td></tr>
+          </tbody>
+        </table>
+        <table class="cmp step">
+          <thead><tr><th>Picos de pérdida (LO)</th><th>Speqqle</th><th class="lm">Lightmatter</th><th>Δω</th></tr></thead>
+          <tbody>
+            <tr><td>LO bajo</td><td>479.5</td><td class="lm">474.7</td><td>4.8</td></tr>
+            <tr><td>LO alto</td><td>787.7</td><td class="lm">799.3</td><td>11.6</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="stack loose">
+        <p class="lede step">Los <strong>TO</strong> (picos de $\varepsilon_2$) coinciden dentro de 1.1 cm⁻¹. Los <strong>LO</strong> difieren 5 a 12 cm⁻¹.</p>
+        <p class="small step">Los LO son picos estrechos de la pérdida y dependen de la forma exacta de $\varepsilon_1$ cerca de sus ceros; allí la unión de detectores y $\varepsilon_\infty$ (5.65 frente a 5.31) pesan más.</p>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>En números. Las frecuencias TO, que son los máximos de epsilon dos, coinciden con la referencia dentro de un número de onda: cero coma cero seis, menos cero coma doce, y uno coma trece. Las frecuencias LO, que son los picos de la función de pérdida, difieren entre cinco y doce números de onda.</p>
+    <p>Es una diferencia mayor, y la explicación honesta es que los LO dependen de dónde exactamente epsilon uno cruza cero, que depende de la unión de los tres detectores y del índice de fondo, que en mi ajuste sale cinco coma sesenta y cinco y en la sesión de Speqqle cinco coma treinta y uno. No lo escondo: en LO la coincidencia es peor que en TO.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 19 · Pregunta de las alturas ═════════ -->
+<section class="slide" data-title="La pregunta de las alturas">
+  <div class="body" style="display:flex;align-items:center">
+    <p class="big-q step" style="font-size:88px;max-width:1560px">¿Por qué mi pico de $\varepsilon_2$ mide <span class="clm">391</span> y el de Kuzmenko <span class="c2">559</span>? <em>¿Está mal mi análisis?</em></p>
+  </div>
+  <aside class="notes">
+    <p>Esta es la pregunta incómoda, y la voy a tratar como una pregunta científica. Mi pico principal de epsilon dos mide trescientos noventa y uno. El del modelo de Kuzmenko, quinientos cincuenta y nueve. Una diferencia de casi treinta por ciento. ¿Está mal mi análisis? Veamos qué dicen los datos.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 20 · peakR ═════════ -->
+<section class="slide" data-title="El modelo de Kuzmenko no ajusta R">
+  <h2 class="title">Primera pista: <em>quién ajusta mejor lo medido</em></h2>
+  <div class="body">
+    <div class="cols c-4-8">
+      <div class="stack loose">
+        <p class="lede step">Lightmatter: RMS de $R$ = <strong class="clm">1.2×10⁻⁶</strong>.</p>
+        <p class="lede step">Model3: RMS de $R$ = <strong class="c2">8.1×10⁻³</strong>.</p>
+        <p class="small step">Entre 225 y 255 cm⁻¹, Model3 pasa por encima de los datos (promedio 0.875 frente a 0.860): RMS 0.029 y máximo 0.046 en 248 cm⁻¹. El ruido de los datos es del orden de $2\times10^{-5}$.</p>
+      </div>
+      <div style="height:100%"><div data-fig="peakR" class="fig"></div></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Primera pista. Hago algo muy simple: pongo la reflectividad medida y calculo qué reflectividad daría el modelo de Kuzmenko. El mío cae sobre los datos con un error de un millonésimo. Model3 tiene un error de ocho milésimas en todo el espectro, y entre doscientos veinticinco y doscientos cincuenta y cinco se separa por encima de los datos con una diferencia cuadrática media de tres centésimas y un máximo de casi cinco. El ruido de los datos es del orden de dos por diez a la menos cinco.</p>
+    <p>Esto no dice que Model3 sea malo: es un modelo de pocos parámetros que describe el espectro entero, y es natural que no ajuste a la perfección un pico de reststrahlen tan agudo. Pero sí dice que la altura de epsilon dos de Model3 no está determinada por esos datos con la precisión que yo obtengo. Con el botón de epsilon dos se ve cómo esa diferencia se traduce en altura.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 21 · Hipótesis probadas ═════════ -->
+<section class="slide" data-title="Hipótesis probadas">
+  <h2 class="title">Probar, no suponer: <em>cinco hipótesis</em></h2>
+  <div class="body" style="display:flex;flex-direction:column;justify-content:center">
+    <table class="cmp">
+      <thead><tr><th>Hipótesis</th><th>Resultado</th><th class="lm">Pico de ε₂</th></tr></thead>
+      <tbody>
+        <tr class="step"><td>un error mío de $\varepsilon_\infty$</td><td>con 4.993 (el de Kuzmenko) apenas sube</td><td class="lm">396.6</td></tr>
+        <tr class="step"><td>forzar $\varepsilon_\infty$ alto</td><td>sube, pero $R$ deja de ajustarse (RMS $10^{-2}$)</td><td class="lm">525–569</td></tr>
+        <tr class="step"><td>la malla</td><td>malla N/2 en vez de completa</td><td class="lm">392.7</td></tr>
+        <tr class="step"><td>regularizar</td><td>baja el pico, nunca lo sube</td><td class="lm">391 → 122</td></tr>
+        <tr class="step"><td>un sesgo del método</td><td>recuperar Model3 desde su propia $R$ da 554.5</td><td class="lm">554.5 de 559.1</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <aside class="notes">
+    <p>Pruebo cinco hipótesis. Primera: que me equivoqué con epsilon infinito. Si le impongo el de Kuzmenko, cuatro coma novecientos noventa y tres, el pico sube solo a trescientos noventa y siete. Segunda: forzar un epsilon infinito alto sí sube el pico, a quinientos veinticinco o quinientos sesenta y nueve, pero entonces la reflectividad deja de ajustarse. Tercera: la malla; con una malla de la mitad, el pico es trescientos noventa y dos coma siete. Cuarta: la regularización solo baja el pico. Y quinta: un sesgo del método.</p>
+    <p>La quinta es la decisiva. Tomo el propio Model3, calculo la reflectividad que predice, se la doy a mi método sin decirle nada más, y veo qué recupera. Esto es lo que sigue.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 22 · Recuperación de Model3 ═════════ -->
+<section class="slide" data-title="Recuperación de Model3">
+  <h2 class="title">Desde su propia $R$, <em>recupero el modelo de Kuzmenko</em></h2>
+  <div class="body">
+    <div class="cols c-4-8">
+      <div class="stack loose">
+        <p class="lede step">La reflectividad que predice Model3, sin ruido, se entrega al método sin más información.</p>
+        <p class="small step">Diferencia relativa ($L_2$): <strong>1.3 %</strong> en $\varepsilon_1$ y en $\varepsilon_2$. Pico: <strong>554.5</strong> frente a 559.1. Mínimo de $\varepsilon_1$: −266.8 frente a −268.6.</p>
+        <p class="small step">El método no tiene un sesgo que explique 391: con la $R$ correcta recupera la altura.</p>
+      </div>
+      <div style="height:100%"><div data-fig="cmp" data-case="rt1" data-q="e2" class="fig"></div></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>La prueba decisiva. Calculo la reflectividad exacta que daría el modelo de Kuzmenko, sin ruido, se la doy a mi método sin ninguna otra información, y comparo lo que recupera con el modelo. La diferencia relativa es uno coma tres por ciento en epsilon uno y en epsilon dos. El pico principal sale de quinientos cincuenta y cuatro coma cinco, frente a quinientos cincuenta y nueve coma uno. El mínimo de epsilon uno sale menos doscientos sesenta y seis coma ocho, frente a menos doscientos sesenta y ocho coma seis.</p>
+    <p>Conclusión: mi método no tiene un sesgo que aplane los picos. Con la reflectividad que corresponde al modelo de Kuzmenko, recupero su altura. Por tanto la diferencia de altura en R1.DAT viene de que los datos reales y el modelo de Kuzmenko no coinciden en ese rango, no de un error del método.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 23 · Ruido ═════════ -->
+<section class="slide" data-title="Altura frente a ruido">
+  <h2 class="title">La altura es <em>lo más sensible al ruido</em></h2>
+  <div class="body">
+    <div class="cols c-4-8">
+      <div class="stack loose">
+        <p class="lede step">Se repite la recuperación añadiendo ruido gaussiano a la $R$ de Model3 (6 réplicas por nivel).</p>
+        <p class="small step">Con $\sigma=10^{-3}$ el pico es $557\pm6$. Con $3\times10^{-3}$, $569\pm16$. Con $8\times10^{-3}$, el orden de la discrepancia de Model3 con los datos, $674\pm34$.</p>
+        <p class="small step">Una diferencia de altura de 30 % es compatible con un ruido o un desajuste de $10^{-2}$ en $R$.</p>
+      </div>
+      <div style="height:100%"><div data-fig="noise" class="fig"></div></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Ahora el ruido. Repito la recuperación del modelo de Kuzmenko, pero añado ruido gaussiano a la reflectividad, con seis réplicas por cada nivel. Con diez a la menos tres, el pico es quinientos cincuenta y siete más o menos seis. Con tres por diez a la menos tres, quinientos sesenta y nueve más o menos dieciséis. Y con ocho por diez a la menos tres, que es el orden de la discrepancia de Model3 con los datos, seiscientos setenta y cuatro más o menos treinta y cuatro.</p>
+    <p>Es decir, la altura de un pico de reststrahlen es la cantidad más frágil: un cambio de apenas un por ciento en la reflectividad cerca de un máximo cercano a uno produce cambios de decenas por ciento en epsilon dos. La diferencia de altura de treinta por ciento entre Lightmatter y Model3 es perfectamente compatible con un desajuste de ese orden en la reflectividad.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 24 · Recuperación Speqqle ═════════ -->
+<section class="slide" data-title="Recuperación del modelo de Speqqle">
+  <h2 class="title">Lo mismo con <em>SrTiO₃</em></h2>
+  <div class="body">
+    <div class="cols c-4-8">
+      <div class="stack loose">
+        <p class="lede step">Se calcula $R$ desde el modelo de Speqqle, en las frecuencias de los datos unidos, y se recupera.</p>
+        <p class="small step">Diferencia relativa: <strong>0.7 %</strong> en $\varepsilon_1$ y <strong>0.9 %</strong> en $\varepsilon_2$. El fonón principal: 2973 recuperado frente a 2968.</p>
+        <p class="small step">Las alturas de los datos reales (2159, 172 y 68 frente a 2968, 226 y 38) difieren porque los datos no son el modelo, no porque el método las pierda.</p>
+        <p class="small step">Límite visible en escala log: donde $\varepsilon_2\ll1$, lejos de los fonones, la recuperación pierde precisión relativa.</p>
+      </div>
+      <div style="height:100%"><div data-fig="cmp" data-case="rt2" data-q="e2log" class="fig"></div></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>El mismo ejercicio con el titanato de estroncio. Calculo la reflectividad desde el modelo de Speqqle en las frecuencias de los datos unidos y la recupero. La diferencia es cero coma siete por ciento en epsilon uno, y cero coma nueve por ciento en epsilon dos. El fonón principal sale en dos mil novecientos setenta y tres, frente a dos mil novecientos sesenta y ocho.</p>
+    <p>Por tanto, las alturas de los datos reales, dos mil ciento cincuenta y nueve, ciento setenta y dos y sesenta y ocho, frente a los del modelo, difieren porque los datos reales no son exactamente el modelo, y no porque el método pierda alturas. Se ve también en escala logarítmica que, donde epsilon dos es mucho menor que uno, lejos de los fonones, la recuperación pierde precisión relativa; es un límite que declaro. Debo decir también que esta prueba no arbitra cuál de las dos representaciones es más fiel a la física de la muestra: solo arbitra que mi método no es el culpable.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 25 · Resumen de la comparación ═════════ -->
+<section class="slide" data-title="Lo que coincide y lo que no">
+  <h2 class="title">La prueba G, <em>en tres columnas</em></h2>
+  <div class="body">
+    <div class="cols" style="grid-template-columns:repeat(3,minmax(0,1fr));column-gap:56px;align-items:start;font-size:30px">
+      <div class="stack step">
+        <h3 class="clm" style="font-family:var(--display);font-weight:400;font-size:52px">Coincide</h3>
+        <ul class="list">
+          <li>Ceros de $\varepsilon_1$ y picos de pérdida de R1.DAT: 0.5–2 cm⁻¹</li>
+          <li>$\varepsilon_1$ sobre 700 cm⁻¹: 1 %</li>
+          <li>TO de SrTiO₃: 1.1 cm⁻¹</li>
+          <li>Recuperación de ambos modelos: 1.3 % y 0.7 %</li>
+        </ul>
+      </div>
+      <div class="stack step">
+        <h3 class="c2" style="font-family:var(--display);font-weight:400;font-size:52px">Difiere</h3>
+        <ul class="list">
+          <li>Altura del pico principal de R1.DAT: 391 frente a 559</li>
+          <li>Alturas de los fonones de SrTiO₃: −27 %, −24 % y +79 %</li>
+          <li>LO de SrTiO₃: 5 a 12 cm⁻¹</li>
+          <li>$\varepsilon_\infty$: 4.81 frente a 4.99 y 5.65 frente a 5.31</li>
+        </ul>
+      </div>
+      <div class="stack step">
+        <h3 class="c1" style="font-family:var(--display);font-weight:400;font-size:52px">Por qué</h3>
+        <ul class="list">
+          <li>Model3 ajusta $R$ con RMS $8\times10^{-3}$, yo con $10^{-6}$</li>
+          <li>La altura es lo más sensible al ruido y a $\varepsilon_\infty$</li>
+          <li>El método recupera ambos modelos desde su propia $R$</li>
+          <li>Falta la salida triangular de RefFIT para zanjar</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Resumo la prueba G en tres columnas. Lo que coincide: las frecuencias, los cruces por cero, los picos de pérdida, el índice real por encima de setecientos, los modos transversales del titanato de estroncio, y la recuperación de ambos modelos con errores de uno coma tres y cero coma siete por ciento.</p>
+    <p>Lo que difiere: la altura del pico principal de R1.DAT, las alturas de los fonones del titanato, los modos longitudinales entre cinco y doce números de onda, y el índice de fondo.</p>
+    <p>Y por qué: el modelo de Kuzmenko no ajusta la reflectividad tan bien como mi representación, la altura es lo más sensible al ruido y al índice de fondo, y el método recupera los dos modelos desde su propia reflectividad. Falta lo que más zanjaría la duda, que es la salida triangular de RefFIT sobre el mismo archivo, y lo dejo como trabajo pendiente.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 26 · Lo que demuestra ═════════ -->
+<section class="slide" data-title="Lo que demuestra el trabajo">
+  <h2 class="title">Lo que <em>demuestra</em> el trabajo</h2>
+  <div class="body" style="display:flex;flex-direction:column;justify-content:center">
+    <ol class="steps" style="font-size:34px">
+      <li class="step">Un análisis variacional Kramers–Kronig con base triangular se implementa completo, con $K_k$ en forma cerrada y Levenberg–Marquardt, en Rust.</li>
+      <li class="step">El resultado es causal por construcción, cierra algebraicamente ($10^{-13}$) y reproduce un espectro real al nivel del ruido.</li>
+      <li class="step">Recupera una verdad conocida: 1.3 % y 0.7 % para los modelos de Kuzmenko y de Speqqle, y dentro de las tolerancias de la prueba F.</li>
+      <li class="step">Coincide con las referencias de Kuzmenko en <strong>frecuencias</strong>, y las diferencias de altura se explican y se acotan con experimentos.</li>
+      <li class="step">Todo es reproducible con los mismos datos y una línea de comandos.</li>
+    </ol>
+  </div>
+  <aside class="notes">
+    <p>Qué demuestra el trabajo. Uno: que un análisis variacional de Kramers–Kronig con base triangular se puede implementar completo, con el núcleo en forma cerrada y Levenberg–Marquardt, en Rust. Dos: que el resultado es causal por construcción, cierra algebraicamente y reproduce un espectro real al nivel del ruido. Tres: que recupera una verdad conocida, con errores de uno coma tres y cero coma siete por ciento. Cuatro: que coincide con las referencias de Kuzmenko en las frecuencias, y que las diferencias de altura se explican con experimentos. Cinco: que todo es reproducible.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 27 · Lo que no afirma ═════════ -->
+<section class="slide" data-title="Lo que no afirma">
+  <h2 class="title">Lo que <em>no</em> afirma</h2>
+  <div class="body" style="display:flex;flex-direction:column;justify-content:center">
+    <ul class="list" style="font-size:34px">
+      <li class="step"><strong>Unicidad.</strong> Con una sola $R$, el inverso depende de $\varepsilon_\infty$, de las colas y de la malla; se declaran, no se eliminan.</li>
+      <li class="step"><strong>Alturas absolutas de picos agudos.</strong> Son la cantidad más sensible; el trabajo afirma las frecuencias.</li>
+      <li class="step"><strong>Igualdad con RefFIT.</strong> La salida triangular de RefFIT no se comparó; solo modelos de osciladores.</li>
+      <li class="step"><strong>Incertidumbre sistemática.</strong> $\delta p_k$ es condicional al modelo, la malla y los errores.</li>
+      <li class="step"><strong>Otros problemas.</strong> Multicapas coherentes, elipsometría anisotrópica y luminiscencia están fuera de alcance.</li>
+    </ul>
+  </div>
+  <aside class="notes">
+    <p>Esto es igual de importante. Lo que no afirma esta tesis. No afirma unicidad: con una sola reflectividad el inverso depende de epsilon infinito, de las colas y de la malla, y esas hipótesis se declaran, no se eliminan. No afirma alturas absolutas de picos agudos: afirma frecuencias. No afirma igualdad con RefFIT, porque no comparé su salida triangular. No afirma incertidumbre sistemática: la incertidumbre que calculo es condicional al modelo. Y no resuelve multicapas coherentes, elipsometría anisotrópica ni luminiscencia.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 28 · Aportes ═════════ -->
+<section class="slide" data-title="Aportes">
+  <h2 class="title">Qué queda <em>en la mano</em></h2>
+  <div class="body" style="display:flex;flex-direction:column;justify-content:center">
+    <div class="mods big" style="grid-template-columns:repeat(2,1fr);gap:30px">
+      <div class="mod phy step"><h4>Un núcleo en Rust</h4><p>Base triangular, $K_k$ cerrado, Levenberg–Marquardt, mallas, colas y $\varepsilon_\infty$ desde $R$. 64 pruebas automáticas en verde.</p></div>
+      <div class="mod orq step"><h4>Una aplicación</h4><p>Servidor Resuma + Axum y cliente PWA/WASM: el mismo motor en el navegador, con ajustes largos que no bloquean.</p></div>
+      <div class="mod ui step"><h4>Una memoria de 115 páginas</h4><p>Tres partes, una por seminario, con las ecuaciones, las pruebas A–G y los resultados reproducibles.</p></div>
+      <div class="mod phy step"><h4>Un procedimiento de comparación</h4><p>Un script repite la comparación con Kuzmenko y Speqqle, incluida la unión de detectores y la recuperación.</p></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Qué queda en la mano. Un núcleo en Rust con todo el análisis y sesenta y cuatro pruebas automáticas. Una aplicación con servidor y cliente web, que usa el mismo motor en el navegador. Una memoria de ciento quince páginas, una parte por seminario. Y un procedimiento de comparación, un script que repite la comparación con Kuzmenko y Speqqle, con la unión de detectores y la recuperación.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 29 · Trabajo futuro ═════════ -->
+<section class="slide" data-title="Trabajo futuro">
+  <h2 class="title">Lo que <em>sigue</em></h2>
+  <div class="body" style="display:flex;flex-direction:column;justify-content:center">
+    <ol class="steps" style="font-size:34px">
+      <li class="step">Correr la macro <span class="mono">KK.rfs</span> de RefFIT sobre R1.DAT y comparar su salida triangular con la de este trabajo (criterio 1 de la prueba G, que sigue abierto).</li>
+      <li class="step">Automatizar la prueba F y un exportador de columnas hacia RefFIT dentro del flujo de análisis.</li>
+      <li class="step">Barras de error con propagación de $\varepsilon_\infty$ y colas, no solo del modelo.</li>
+      <li class="step">Combinar medidas ($R$ y $T$, o $R$ y elipsometría) para acotar $\varepsilon_\infty$ sin hipótesis.</li>
+    </ol>
+  </div>
+  <aside class="notes">
+    <p>Lo que sigue. Primero, cerrar el criterio abierto de la prueba G: correr la macro de Kramers–Kronig de RefFIT sobre R1.DAT y comparar con la salida triangular. Segundo, automatizar la prueba F y un exportador hacia RefFIT. Tercero, barras de error que propaguen epsilon infinito y las colas. Y cuarto, combinar medidas, reflectividad con transmitancia o con elipsometría, para acotar el índice de fondo sin tener que suponerlo.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 30 · Reproducir ═════════ -->
+<section class="slide" data-title="Reproducir">
+  <h2 class="title">Reproducir <em>todo</em></h2>
+  <div class="body" style="display:flex;flex-direction:column;justify-content:center">
+    <div class="stack loose">
+      <div>
+        <div class="file step">la corrida de R1.DAT</div>
+        <pre class="code step"><span class="cm"># tabla del capítulo 12</span>
+cargo run --release --example spectrum_bench -- \
+  r test-data/reffit-tutorial/Tutorial/Part1/R1.DAT \
+  2000 full auto 100 dump.tsv tails</pre>
+      </div>
+      <div>
+        <div class="file step">la comparación con Kuzmenko y Speqqle</div>
+        <pre class="code step"><span class="cm"># escribe comparison.json y las figuras del capítulo 13</span>
+cargo build --release --example spectrum_bench
+python3 scripts/compare_kuzmenko.py</pre>
+      </div>
+      <div>
+        <div class="file step">las pruebas automáticas</div>
+        <pre class="code step">cargo test</pre>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Todo lo que he mostrado se puede repetir. La corrida de R1.DAT es una línea con el ejemplo spectrum_bench. La comparación completa con Kuzmenko y Speqqle es un script de Python que reconstruye las figuras y los números del capítulo trece. Y las pruebas automáticas son cargo test, con sesenta y cuatro pruebas.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 31 · Cierre ═════════ -->
+<section class="slide chapter" data-title="Cierre">
+  <h2 class="title">El producto es <em>$\hat\varepsilon(\omega)$ reproducible</em>, no un programa</h2>
+  <p class="lede step">Causal dentro del modelo, contrastada con la referencia, y honesta sobre lo que la medida permite conocer.</p>
+  <aside class="notes">
+    <p>Cierro con la idea central. El producto científico de esta tesis no es el nombre de un programa. Es una función dieléctrica causal dentro del modelo, que se puede reproducir con los mismos datos y los mismos controles, contrastada con la herramienta de referencia de Kuzmenko, y honesta sobre lo que la medida permite conocer y lo que no.</p>
+    <p>Agradezco al tutor Juan Martín, a la Universidad de los Andes, y al jurado. Quedo atento a sus preguntas.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 32 · Preguntas ═════════ -->
+<section class="slide" data-title="Apéndice: preguntas">
+  <h2 class="title">Apéndice: preguntas que pueden surgir</h2>
+  <div class="body" style="display:flex;flex-direction:column;justify-content:center">
+    <div class="qa">
+      <div><h5>¿Por qué el pico no vale 559?</h5><p>Model3 no ajusta $R$ (RMS $8\times10^{-3}$); subir el pico exige $\varepsilon_\infty\gtrsim5.5$ y deja de ajustar los datos. El método recupera 554.5 desde la $R$ de Model3.</p></div>
+      <div><h5>¿Por qué no usar un modelo de osciladores?</h5><p>Los fija de antemano y no es lo que se quería estudiar: se pide la forma libre, causal, con osciladores solo como referencia de comparación.</p></div>
+      <div><h5>¿Qué falta para zanjar con RefFIT?</h5><p>Correr su macro <span class="mono">KK.rfs</span> sobre R1.DAT: la misma representación triangular.</p></div>
+      <div><h5>¿Se puede confiar en $\varepsilon_\infty$?</h5><p>Solo si el extremo alto es transparente; si no, se fija a 1 y el informe lo avisa. Se puede imponer un valor conocido.</p></div>
+      <div><h5>¿Por qué LO difiere más que TO?</h5><p>El LO depende de dónde $\varepsilon_1$ cruza cero y de $\varepsilon_\infty$ y la unión de detectores; el TO es un máximo de $\varepsilon_2$, más robusto.</p></div>
+      <div><h5>¿Qué pasa con otra magnitud?</h5><p>Sí funciona con $\alpha$, $k$, $T$ ($d$ conocido) y $n$; la prueba F lo cubre.</p></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Preguntas que pueden surgir. Por qué el pico no vale quinientos cincuenta y nueve. Por qué no usar un modelo de osciladores. Qué falta para zanjar con RefFIT. Si se puede confiar en epsilon infinito. Por qué el modo longitudinal difiere más que el transversal. Y qué pasa con otras magnitudes. Las respuestas cortas están en la lámina.</p>
+  </aside>
+</section>
+
+<!-- ═════════ 33 · Referencias ═════════ -->
+<section class="slide" data-title="Referencias">
+  <h2 class="title">Referencias</h2>
+  <div class="body">
+    <div class="refs">
+      <p><b>A. B. Kuzmenko</b>, <em>Kramers–Kronig constrained variational analysis of optical spectra</em>, Rev. Sci. Instrum. 76, 083108 (2005).</p>
+      <p><b>A. B. Kuzmenko</b>, <em>Guide to RefFIT: software to fit optical spectra</em>, Universidad de Ginebra (2005).</p>
+      <p><b>M. Dressel y G. Grüner</b>, <em>Electrodynamics of Solids</em>, Cambridge University Press (2002).</p>
+      <p><b>J. D. Jackson</b>, <em>Classical Electrodynamics</em>, 3.ª ed., Wiley (1999).</p>
+      <p><b>W. H. Press et al.</b>, <em>Numerical Recipes</em>, Cambridge University Press.</p>
+      <p class="mute" style="margin-top:20px">Código y tesis: github.com/GoldevLab/lightmatter-kk · Golfredo Pérez Fernández · Tutor: Juan Martín · Universidad de los Andes, Facultad de Ciencias, Mérida, Venezuela.</p>
+    </div>
+  </div>
+  <aside class="notes"><p>Referencias principales. Los datos de R1.DAT, el modelo Model3 y la sesión de Speqqle están en el repositorio, con la procedencia documentada.</p></aside>
+</section>
+
+</div><!-- /#stage -->
+
+<script src="assets/vendor/katex/katex.min.js"></script>
+<script src="assets/vendor/katex/auto-render.min.js"></script>
+<script src="data/r1.js"></script>
+<script src="data/kuz.js"></script>
+<script src="assets/js/deck.js"></script>
+<script src="assets/js/figs-core.js"></script>
+<script src="assets/js/figs-kk.js"></script>
+<script src="assets/js/figs-s3.js"></script>
+</body>
+</html>

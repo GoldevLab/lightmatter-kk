@@ -205,6 +205,9 @@ async fn main() -> std::io::Result<()> {
     if std::env::var_os("RESUMA_DATA_DIR").is_none() {
         std::env::set_var("RESUMA_DATA_DIR", runtime_root.join("data").display().to_string());
     }
+    if admin_auth::using_default_password() {
+        eprintln!("aviso: el panel /admin usa la contraseña por defecto del código. Define LIGHTMATTER_ADMIN_PASSWORD (y LIGHTMATTER_ADMIN_USER).");
+    }
     let origin = seo::origin();
     let security_txt = format!(
         "Canonical: {origin}/.well-known/security.txt\nPreferred-Languages: es, en, zh, pt\nExpires: 2027-12-31T23:59:59Z\n"

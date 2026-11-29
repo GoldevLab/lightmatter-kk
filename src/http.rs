@@ -37,6 +37,15 @@ static ACTIVE_FITS: AtomicUsize = AtomicUsize::new(0);
 
 /// Un ajuste en curso. Al entrar recibe su parte de los núcleos: todos si está solo, la mitad
 /// si hay otro, y así. Así varios ajustes a la vez no lanzan cada uno todos los hilos.
+/// Detiene el hilo de progreso al salir, también si el futuro se cancela o falla antes de tiempo.
+struct StopOnDrop(Arc<AtomicBool>);
+
+impl Drop for StopOnDrop {
+    fn drop(&mut self) {
+        self.0.store(true, Ordering::Relaxed);
+    }
+}
+
 struct ActiveFit;
 
 impl ActiveFit {
@@ -104,6 +113,7 @@ pub fn fit_worker(
         let progress = Arc::new(AtomicUsize::new(0));
         let curve_slot: Arc<Mutex<Option<FitProgressCurve>>> = Arc::new(Mutex::new(None));
         let stop_watch = Arc::new(AtomicBool::new(false));
+        let _stop_guard = StopOnDrop(Arc::clone(&stop_watch));
         let iter_max = job.options.iter_max.clamp(1, 2000);
         let _ = store::set_job_progress(&id, 0, iter_max, Some("preparando malla"));
         {
@@ -224,10 +234,18 @@ pub async fn run_lab(mut form: Multipart) -> Response<Body> {
     let mut job_id = None;
     let mut bytes_seen = 0usize;
 
-    while let Ok(Some(field)) = form.next_field().await {
+    loop {
+        let field = match form.next_field().await {
+            Ok(Some(field)) => field,
+            Ok(None) => break,
+            Err(_) => return redirect("/lab?e=No%20se%20pudo%20leer%20el%20formulario%20(subida%20cortada%20o%20demasiado%20grande)"),
+        };
         let name = field.name().unwrap_or("").to_string();
         let fname = field.file_name().map(|s| s.to_string());
-        let bytes = field.bytes().await.unwrap_or_default();
+        let bytes = match field.bytes().await {
+            Ok(bytes) => bytes,
+            Err(_) => return redirect("/lab?e=No%20se%20pudo%20leer%20el%20archivo%20(subida%20cortada%20o%20demasiado%20grande)"),
+        };
         bytes_seen = bytes_seen.saturating_add(bytes.len());
         if bytes_seen > MAX_UPLOAD {
             return redirect("/lab?e=El%20archivo%20supera%204%20MB");

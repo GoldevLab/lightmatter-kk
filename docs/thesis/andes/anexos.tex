@@ -35,7 +35,7 @@ RefFIT & Programa de Kuzmenko para ajuste de espectros \'opticos \\
 \item[D.] Sensibilidad a $\varepsilon_\infty$.
 \item[E.] Barrido de regularizaci\'on (suavidad).
 \item[F.] Recuperaci\'on sint\'etica (tabla~\ref{tab:pruebaF}).
-\item[G.] Comparaci\'on cruzada con RefFIT (tabla~\ref{tab:reffit-plantilla}).
+\item[G.] Comparaci\'on cruzada con RefFIT (tabla~\ref{tab:reffit-plantilla}; resultados en el cap\'itulo~\ref{ch:kuz}).
 \end{enumerate}
 
 \chapter{Plantilla de reporte reproducible}
@@ -67,7 +67,7 @@ Cap\'itulos~\ref{ch:verdad}--\ref{ch:conclusiones} (incluye el caso \texttt{R1.D
 \chapter{Mapa r\'apido del c\'odigo Rust (Seminario~II)}
 \label{ap:rust}
 
-\begin{longtable}{@{}lp{9.6cm}@{}}
+\begin{longtable}{@{}lp{8.3cm}@{}}
 \toprule
 Archivo / s\'imbolo & Rol \\
 \midrule
@@ -77,7 +77,7 @@ Archivo / s\'imbolo & Rol \\
 \midrule
 \endhead
 \texttt{measure::quantity} & Proyecta $(\varepsilon_1,\varepsilon_2)\to Q$ (la magnitud medida) \\
-\texttt{measure::guess\_eps\_inf} & Auto $\varepsilon_\infty$ desde cola de $R$ o desde $n$ \\
+\texttt{measure::eps\_inf\_if\_transparent} & $\varepsilon_\infty=n^{2}$ desde $R$ alto solo si el extremo es transparente \\
 \texttt{measure::seed\_eps2} & Siembra de $\varepsilon_2$ (fase KK de $R$, etc.) \\
 \texttt{dense::solve} & Motor denso: malla, colas, LM multilevel, solvers \\
 \texttt{dense::Mesh} / colas & Tri\'angulos + n\'ucleos $K_k$ y colas suaves \\
@@ -97,9 +97,11 @@ Desde la ra\'iz del crate \texttt{lightmatter-kk}:
 \begin{verbatim}
 cargo run --release --example spectrum_bench -- \
   r test-data/reffit-tutorial/Tutorial/Part1/R1.DAT \
-  2000 auto auto 100 dump.tsv tails
+  2000 full auto 100 dump.tsv tails
 \end{verbatim}
 
-Argumentos (en orden): medida (\texttt{r}), ruta del espectro, tope de pasos, modo de malla (\texttt{auto}), solver (\texttt{auto}), negatividad ($\lambda_-=100$), archivo TSV de salida y tipo de cola (\texttt{tails}).
+Argumentos (en orden): medida (\texttt{r}), ruta del espectro, tope de pasos, modo de malla (\texttt{full}; \texttt{auto} en este archivo elegir\'ia N/2), solver (\texttt{auto}), control de $\varepsilon_2\ge 0$ ($100$), archivo TSV de salida y tipo de cola (\texttt{tails}; \texttt{auto} bajar\'ia $\varepsilon_2$ a cero en los bordes).
 La salida imprime $\chi^{2}$, RMS, $\varepsilon_\infty$, el m\'aximo de $\varepsilon_2$ y el residuo m\'aximo de $R$; el TSV guarda las columnas del informe para graficar fuera del laboratorio web.
 Esos n\'umeros deben coincidir, dentro de la precisi\'on de impresi\'on, con la tabla~\ref{tab:r1-lm}.
+
+Las pruebas posteriores se reproducen desde la ra\'iz del repositorio con \texttt{python3 scripts/prueba\_c.py} (prueba~C, escribe \texttt{prueba\_c.json}), \texttt{scripts/prueba\_e.py} (suavidad), \texttt{scripts/sensibilidad\_r1.py} (barrido de $\varepsilon_\infty$) y \texttt{scripts/compare\_kuzmenko.py} (comparaci\'on con los modelos de Kuzmenko y Speqqle, recuperaci\'on y ruido); todos requieren haber compilado antes el ejemplo \texttt{spectrum\_bench} con \texttt{cargo build --release --example spectrum\_bench}.

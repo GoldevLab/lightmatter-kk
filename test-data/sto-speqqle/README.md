@@ -105,3 +105,14 @@ de ε₂ negativa sobre las anclas (en vez de solo sobre los datos) se probó y 
   del corte entre detectores 1 y 2 y del ruido del detector 1. Aparecen en la tabla de picos. No son fonones.
 - **Rango de los gráficos:** los límites de los ejes añaden un margen del 8 % del rango. Por eso la web
   muestra valores como R 1.07 o ε₂ 1634 que no son datos del ajuste (R del modelo ≤ 0.993).
+
+## Comparación con el modelo de Speqqle
+
+`scripts/compare_kuzmenko.py` ejecuta el bench con los tres detectores unidos y compara posiciones de
+fonones, máximos de la pérdida y ε∞ con el modelo de arriba, y repite la prueba de recuperación del modelo
+desde su propia R. Los resultados y su lectura están en el capítulo 13 de la tesis
+(`docs/thesis/andes/parte3.tex`) y en `docs/thesis/andes/comparison.json`.
+
+```bash
+cargo build --release --example spectrum_bench && python3 scripts/compare_kuzmenko.py
+```

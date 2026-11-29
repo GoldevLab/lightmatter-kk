@@ -22,7 +22,7 @@ donde $\Lambda_k$ vale $1$ en la ancla $\omega_k$, cae linealmente a $0$ en las 
 0,&\text{fuera de ese intervalo.}
 \end{cases}
 \end{equation}
-El t\'ermino $\varepsilon_{2,\mathrm{D}}$ es un fondo Drude opcional; al desactivarlo vale cero.
+El t\'ermino $\varepsilon_{2,\mathrm{D}}$ es el fondo Drude de Kuzmenko. En esta implementaci\'on vale cero.
 Los par\'ametros libres son las alturas $A_k$ (y, cuando procede, $\varepsilon_\infty$).
 
 La parte real se obtiene por Kramers--Kronig \emph{exacta} de esa parametrizaci\'on:
@@ -78,7 +78,7 @@ La implementaci\'on actual ofrece cuatro modos de malla:
 \item \textbf{completa:} un ancla entre cada par de datos (hasta el presupuesto de c\'omputo);
 \item \textbf{N/2:} una ancla cada dos intervalos, el \'optimo que cita Kuzmenko para ajustar hasta el ruido sin copiarlo;
 \item \textbf{adaptativa:} parte de una malla gruesa y a\~nade anclas solo donde el residuo supera el ruido estimado;
-\item \textbf{autom\'atica:} completa si cabe; si no, adaptativa.
+\item \textbf{autom\'atica:} N/2 cuando el espectro est\'a muestreado m\'as fino que el ruido, que es el caso habitual en un espectro largo; malla completa si saltar un punto pierde estructura por encima del ruido en una parte grande del rango; adaptativa si ni N/2 cabe en el presupuesto. Con menos de 48 puntos no se adelgaza.
 \end{itemize}
 El ajuste recorre mallas anidadas de gruesa a fina (continuaci\'on): cada nivel prolonga $\varepsilon_2$ al siguiente sin cambiar la funci\'on.
 Si la prolongaci\'on desde una malla demasiado gruesa aplastara un rasgo estrecho (p.\ ej.\ un m\'inimo LO de reststrahlen), se restaura la semilla Kramers--Kronig de reflectividad cuando esta reproduce mejor los datos antes del nivel fino.
@@ -86,10 +86,13 @@ Se admiten hasta $50\,000$ puntos; el tope de anclas libres sigue un presupuesto
 
 \paragraph{Extrapolaci\'on fuera de la ventana.}
 Los datos no fijan $\varepsilon_2$ fuera de $[\omega_{\min},\omega_{\max}]$.
-Por defecto se usan \emph{colas suaves}: $\sigma_1$ constante (Drude ideal) por debajo de la primera ancla interior y una ca\'ida $\propto\omega^{-3}$ por encima de la \'ultima, con n\'ucleos Kramers--Kronig en forma cerrada.
-La alternativa ``cero en los bordes'' (malla del trabajo de grado original) hace bajar $\varepsilon_2$ en l\'inea recta hasta nodos extremos con amplitud nula.
+El modo por defecto mira la reflectividad.
+Si el extremo bajo sigue reflejando como un conductor ($R$ media de los primeros puntos $>0.95$) o el extremo alto no es transparente ($n^{2}$ saldr\'ia por encima de $25$), se usan \emph{colas suaves}: $\sigma_1$ constante por debajo de la primera ancla interior y una ca\'ida $\propto\omega^{-3}$ por encima de la \'ultima, con n\'ucleos Kramers--Kronig en forma cerrada.
+Si no, $\varepsilon_2$ baja en l\'inea recta hasta cero en los nodos de borde: es la malla del trabajo de grado, y una cola de conductividad constante en un aislante inventar\'ia portadores.
+El usuario puede forzar una u otra.
 Ambas extrapolaciones pueden desplazar $\varepsilon_1$ dentro de la ventana; deben declararse al reportar resultados.
-No hay osciladores ni Drude salvo que el usuario marque un fondo Drude opcional.
+No hay osciladores.
+El fondo Drude de~\eqref{eq:eps2-tri} queda en cero: el laboratorio no lo ofrece, de modo que $\varepsilon_2$ es solo la suma de tri\'angulos.
 
 \section{Funcional a minimizar}
 
@@ -105,7 +108,7 @@ Si no se suministra error, $\sigma_i=1$.
 El ajuste minimiza un objetivo regularizado $\Phi$:
 \begin{itemize}[leftmargin=*]
 \item \textbf{suavidad:} $P_s=\lambda_s\sum_k(A_{k-1}-2A_k+A_{k+1})^2$ sobre tripletas interiores libres. La diferencia no se divide por el espaciamiento entre anclas; por ello, el efecto de la penalizaci\'on depende de la malla.
-\item \textbf{negatividad:} $P_-=\lambda_-\sum_i\min(0,\varepsilon_2(\omega_i))^2$, que penaliza valores negativos del modelo en los puntos medidos.
+\item \textbf{negatividad.} En las medidas acopladas por Kramers--Kronig, el control encendido ($\lambda_->0$; el valor por defecto es $100$) impone $\varepsilon_2\ge 0$ en las anclas como cota del paso, no como t\'ermino de $\Phi$. El n\'umero solo enciende la cota: no pesa el $\chi^{2}$. En el ajuste directo de $\varepsilon_2$ (camino de banda) s\'i entra $P_-=\lambda_-\sum_i\min(0,\varepsilon_2(\omega_i))^2$.
 \end{itemize}
 As\'i, $\Phi=\chi^{2}_{\mathrm{datos}}+P_s+P_-$. Las penalizaciones participan en la minimizaci\'on, pero se excluyen del $\chi^{2}_{\mathrm{datos}}$ reportado como fidelidad a la medida.
 
@@ -147,7 +150,8 @@ Para $Q=\varepsilon_1$ o $\varepsilon_2$, las derivadas respecto de la funci\'on
 \section{Convergencia e incertidumbres}
 
 En cada paso lineal el sistema se resuelve con Gauss--Jordan (bloqueado) o con Cholesky; el modo autom\'atico usa Gauss--Jordan hasta unas $2500$ anclas y Cholesky por encima.
-En la malla final la parada sigue el principio de discrepancia: cuando el residuo t\'ipico (mediana de $|y-Q|/\sigma$) ya est\'a en el ruido estimado de la medida \emph{y} el residuo m\'aximo no queda lejos de ese ruido, seguir solo copiar\'ia fluctuaciones en $\varepsilon_2$.
+En la malla final la parada sigue el principio de discrepancia: cuando la mediana de $|y-Q|/\sigma$ ya est\'a en el ruido \emph{y} el residuo m\'aximo no pasa de unas cinco veces ese ruido, seguir solo copiar\'ia fluctuaciones en $\varepsilon_2$.
+Si el archivo no trae columna de error, ese $\sigma$ es el ruido local estimado de la medida, no el $\sigma_i=1$ con el que se acumula $\chi^{2}_{\mathrm{datos}}$.
 Si el amortiguamiento $\lambda$ crece sin reducir el objetivo, el resultado se marca como estancado; alcanzar el m\'aximo de iteraciones tampoco equivale por s\'i solo a converger.
 Cuando se suministran errores experimentales y el problema est\'a bien condicionado, la inversa de la curvatura de los datos $\alpha_{\mathrm{datos}}^{-1}$ permite estimar barras $\pm 1\sigma$ de los par\'ametros~\cite{NR}:
 \begin{equation}
@@ -280,13 +284,13 @@ $\to$ \texttt{run\_fit} $\to$ \texttt{FitReport} $\to$ gr\'aficas / JSON / CSV /
 
 \begin{description}[style=nextline,leftmargin=1.15cm]
 \item[\texttt{src/measure.rs}]
-Tipos \texttt{Measure} y \texttt{Unit}; proyecciones $Q(\varepsilon_1,\varepsilon_2)$ y sus derivadas parciales (\texttt{quantity}, \texttt{quantity\_grad}); \'optica $n,k,R$ (\texttt{optics}); siembra de $\varepsilon_2$ (\texttt{seed\_eps2}); estimaci\'on de $\varepsilon_\infty$ (\texttt{guess\_eps\_inf}); Tauc, picos y utilidades espectrales.
+Tipos \texttt{Measure} y \texttt{Unit}; proyecciones $Q(\varepsilon_1,\varepsilon_2)$ y sus derivadas parciales (\texttt{quantity}, \texttt{quantity\_grad}); \'optica $n,k,R$ (\texttt{optics}); siembra de $\varepsilon_2$ (\texttt{seed\_eps2}); $\varepsilon_\infty$ desde $R$ transparente (\texttt{eps\_inf\_if\_transparent}); Tauc, picos y utilidades espectrales.
 \item[\texttt{src/fit.rs}]
 Orquestaci\'on: parseo del espectro, \texttt{run\_fit}, informe \texttt{FitReport}, camino de banda para $\varepsilon_2$ puro, exportaci\'on y pruebas.
 \item[\texttt{src/dense.rs}]
 Motor denso Kramers--Kronig: malla completa / N/2 / adaptativa, colas suaves, Levenberg--Marquardt multilevel, Gauss--Jordan o Cholesky, siembra y rescate de la semilla.
 \item[\texttt{src/http.rs}]
-Worker del servidor: un sem\'aforo (un ajuste denso a la vez), cancelaci\'on at\'omica, progreso y curva en vivo cada $\sim 2\,\mathrm{s}$, guardado del informe.
+Worker del servidor: sem\'aforo de varios ajustes a la vez (por defecto uno por n\'ucleo, hasta 4), cancelaci\'on at\'omica, progreso y curva en vivo, guardado del informe.
 \item[\texttt{src/store.rs}]
 Persistencia de jobs e informes en disco (\texttt{data/jobs}, reportes JSON).
 \item[\texttt{src/pages/lab.rs}, \texttt{learn.rs}, \ldots]
@@ -300,11 +304,10 @@ API compartida servidor / WASM.
 \section{De texto a \texttt{FitRequest}}
 
 La entrada del usuario es texto de dos o tres columnas. La funci\'on \texttt{parse\_spectrum} lee $\omega$, $y$ y, si existe, $\sigma$; ignora l\'ineas vac\'ias o comentadas (\texttt{\#}, \texttt{*}, \ldots).
-\texttt{fit\_text\_with\_progress} construye un \texttt{TextFit} (medida, unidad, $\varepsilon_\infty$, suavidad, negatividad, pasos, Drude, espesor) y llama a \texttt{run\_fit} con:
+\texttt{fit\_text\_with\_progress} construye un \texttt{TextFit} (medida, unidad, $\varepsilon_\infty$, suavidad, negatividad, pasos, malla, extrapolaci\'on, espesor) y llama a \texttt{run\_fit} con:
 
 \begin{itemize}[leftmargin=*]
 \item vectores $x$, $y$, $\sigma$;
-\item opcional \texttt{Drude}\{$\varepsilon_\infty,\omega_p,\gamma$\};
 \item \texttt{Physics}\{medida, unidad, espesor, $T$, $\varepsilon_\infty$\};
 \item ganchos de progreso: bandera at\'omica de cancelaci\'on, contador de paso y ranura para la curva en vivo (\texttt{FitProgressCurve}).
 \end{itemize}
@@ -315,11 +318,11 @@ Una vez validado el espectro (longitudes, $\omega>0$, l\'imites de puntos, unida
 
 \begin{enumerate}[leftmargin=*]
 \item \textbf{Normalizaci\'on.} Si la unidad es nm, se convierte a eV. Si $R$ o $T$ vienen en \% (m\'aximo entre $1.5$ y $100.5$), se dividen entre $100$. Se ordena por $\omega$ y se colapsan duplicados.
-\item \textbf{$\varepsilon_\infty$.} Si el usuario lo escribi\'o, queda fijo. Si no: con $R$, \texttt{guess\_eps\_inf} promedia la cola alta, invierte $n=(1+\sqrt{R})/(1-\sqrt{R})$ y toma $\varepsilon_\infty=n^{2}$ en $[1,50]$; con $n$ o $\varepsilon_1$ se inicia un valor y se ajusta; con $\alpha$, $k$ o $T$ se usa $1$ fijo.
-\item \textbf{Malla.} Con $R$ se parten los puntos medios entre datos (estilo Kuzmenko). El modo autom\'atico pone un ancla por intervalo si cabe en el presupuesto; si no, afina solo donde el residuo supera el ruido. Con $\varepsilon_2$ cada frecuencia medida puede ser ancla (camino de banda).
+\item \textbf{$\varepsilon_\infty$.} Si el usuario lo escribi\'o, queda fijo. Si no, con $R$ se lee del extremo alto suponiendo $k\approx 0$: $n=(1+\sqrt{R})/(1-\sqrt{R})$ y $\varepsilon_\infty=n^{2}$, y no se ajusta junto con $\varepsilon_2$. Si ese extremo refleja demasiado ($n^{2}>25$), no se inventa el valor: se deja $\varepsilon_\infty=1$ y el informe lo dice. Con $n$ o $\varepsilon_1$ se parte de un valor y se ajusta. Con $\alpha$, $k$ o $T$ se usa $1$ fijo.
+\item \textbf{Malla.} Con $R$ se parten los puntos medios entre datos (estilo Kuzmenko). El modo autom\'atico elige N/2 si el muestreo es m\'as fino que el ruido, la malla completa si hace falta cada intervalo, y la adaptativa si ni N/2 cabe. Con $\varepsilon_2$ cada frecuencia medida es ancla (camino de banda); esa malla no pasa por el modo autom\'atico denso.
 \item \textbf{Siembra.} Las alturas $A_k$ se inicializan con \texttt{seed\_eps2} (para $R$, fase Kramers--Kronig de $\ln\sqrt{R}$). Tras cada prolongaci\'on gruesa$\to$fina se restaura esa semilla si reproduce mejor los datos.
-\item \textbf{Modelo.} $\varepsilon_2$ es la suma de tri\'angulos; $\varepsilon_1=\varepsilon_\infty+\sum A_k K_k$ m\'as las colas. El fondo Drude, si est\'a activo, se resta en $\varepsilon_2$ y se suma su parte real en $\varepsilon_1$ sin volver a contar $\varepsilon_\infty$.
-\item \textbf{Levenberg--Marquardt.} Se minimiza $\Phi$ en \texttt{dense::solve} (medidas acopladas) o en el camino de banda ($\varepsilon_2$). El paso lineal es Gauss--Jordan o Cholesky. En $R$ con $\varepsilon_\infty$ libre, cada paso de prueba acota $\varepsilon_\infty\in[1,50]$; en mallas gruesas $\varepsilon_\infty$ puede quedar congelado en su valor de partida.
+\item \textbf{Modelo.} $\varepsilon_2$ es la suma de tri\'angulos; $\varepsilon_1=\varepsilon_\infty+\sum A_k K_k$ m\'as la extrapolaci\'on elegida. No se resta un fondo Drude.
+\item \textbf{Levenberg--Marquardt.} Se minimiza $\Phi$ en \texttt{dense::solve} (medidas acopladas) o en el camino de banda ($\varepsilon_2$). El paso lineal es Gauss--Jordan o Cholesky. En $R$, $\varepsilon_\infty$ no es un par\'ametro libre. Donde s\'i se ajusta ($n$ o $\varepsilon_1$), las mallas gruesas pueden congelarlo en su valor de partida para que no se intercambie con $\varepsilon_2$ donde la muestra es transparente.
 \item \textbf{Parada.} En la malla final: residuo t\'ipico dentro del ruido (mediana) y residuo m\'aximo no disparado; o $\Phi$ plano; o $\lambda$ grande; tope de $2000$ pasos.
 \item \textbf{Informe.} Se construye \texttt{FitReport}: $\varepsilon_1$, $\varepsilon_2$, $n$, $k$, $R$, p\'erdida, $\sigma_1$, $\sigma_2$, $\alpha$, $T$, Tauc si aplica, $\chi^{2}$, avisos, malla y solver usados.
 \end{enumerate}
@@ -354,7 +357,7 @@ El siguiente esquema es el contrato num\'erico de \texttt{dense::solve} cuando l
 
 \begin{enumerate}[leftmargin=*]
 \item \textbf{Candidatas.} Con $R$, las frecuencias candidatas a ancla son los puntos medios entre datos consecutivos (estilo Kuzmenko). Se a\~naden dos nodos de borde $\omega_{\mathrm{lo}}<\omega_{\min}$ y $\omega_{\mathrm{hi}}>\omega_{\max}$.
-\item \textbf{Modo de malla.} Autom\'atico: malla completa (stride~$1$) si el n\'umero de anclas cabe en el presupuesto $M\le\texttt{anchor\_cap}(N)$; si no, adaptativa. El usuario puede forzar completa, N/2 o adaptativa.
+\item \textbf{Modo de malla.} Autom\'atico: N/2 si, en el 95\,\% de los puntos, saltarse uno deja un hueco por debajo del ruido y del 0.5\,\% del rango; malla completa si esa estructura de un solo paso ocupa una parte grande del espectro; adaptativa si la malla elegida supera $\texttt{anchor\_cap}(N)$. Con menos de 48 puntos se usa la completa. El usuario puede forzar completa, N/2 o adaptativa.
 \item \textbf{Siembra.} Se interpola \texttt{seed\_eps2} en las anclas. Para $R$, la semilla es la $\varepsilon_2$ de la ruta cl\'asica (fase de $\ln\sqrt{R}$).
 \item \textbf{Nivel grueso.} Se construye una malla con paso $2^{\ell}$ sobre las candidatas y se corre Levenberg--Marquardt con pocas iteraciones. En niveles gruesos $\varepsilon_\infty$ puede congelarse en su valor de partida para no intercambiarse con $\varepsilon_2$ donde la muestra es transparente.
 \item \textbf{Prolongaci\'on.} Al pasar a una malla m\'as fina que contiene a la anterior, $\varepsilon_2$ se conserva por interpolaci\'on lineal por tramos (\texttt{prolong}).
@@ -373,7 +376,7 @@ Para espectros densos (miles de puntos, cientos de anclas) el ajuste corre en un
 \begin{enumerate}[leftmargin=*]
 \item el cliente crea un \texttt{job\_id} y env\'ia el espectro;
 \item \texttt{store} guarda el texto y las opciones;
-\item el worker adquiere el sem\'aforo, marca \texttt{running}, lanza un hilo que cada $2\,\mathrm{s}$ publica paso + curva;
+\item el worker adquiere un cupo del sem\'aforo (varios ajustes a la vez: por defecto uno por n\'ucleo, hasta 4), marca \texttt{running} y publica paso y curva;
 \item \texttt{fit\_text\_with\_progress} corre en un hilo de bloqueo (c\'alculo CPU-bound);
 \item al terminar se guarda el \texttt{FitReport} y el job pasa a \texttt{completed} con \texttt{report\_id}.
 \end{enumerate}
@@ -411,7 +414,7 @@ Mostrar, sin ambig\"uedad operativa, c\'omo se pasa de un archivo de datos a una
 
 \begin{enumerate}[leftmargin=*]
 \item $\varepsilon_2=\sum A_k\Lambda_k$ es un modelo flexible: no presupone Lorentz ni Fano.
-\item $\varepsilon_1$ no se ajusta por separado: se calcula por Kramers--Kronig de esos tri\'angulos (\texttt{kk\_kernel} en cada evaluaci\'on).
+\item $\varepsilon_1$ no se ajusta por separado: se calcula por Kramers--Kronig de esos tri\'angulos (\texttt{kk\_values}, que suma $G$ de la ecuaci\'on~\eqref{eq:G} sobre las anclas, en cada evaluaci\'on).
 \item Levenberg--Marquardt ajusta las alturas para reducir $\Phi$ y hacer que la proyecci\'on $Q$ (\texttt{quantity}) reproduzca la medida.
 \item El \'exito del ajuste a $Q$ es necesario, pero no suficiente, para afirmar que \emph{todas} las constantes derivadas son las del material: hay que leer qu\'e fija realmente la medida ($\varepsilon_\infty$, espesor, cobertura espectral).
 \item La UI no es el an\'alisis: \texttt{measure.rs} + \texttt{fit.rs} son la f\'isica; \texttt{http.rs}/\texttt{store.rs} solo orquestan.
@@ -421,11 +424,11 @@ Mostrar, sin ambig\"uedad operativa, c\'omo se pasa de un archivo de datos a una
 
 \begin{enumerate}[leftmargin=*]
 \item Dibujar tres tri\'angulos solapados y su suma $\varepsilon_2$; se\~nalar el struct \texttt{Model} y los pesos $(j_0,b_0,b_1)$.
-\item Indicar que cada tri\'angulo aporta un n\'ucleo $K_k$ a $\varepsilon_1$ (funci\'on \texttt{kk\_kernel} / $G$).
+\item Indicar que cada tri\'angulo aporta un n\'ucleo $K_k$ a $\varepsilon_1$ (funciones \texttt{kk\_values} y \texttt{kuzmenko\_g} en \texttt{dense.rs}; \texttt{kk\_kernel} de \texttt{fit.rs} es la forma de referencia que usan las pruebas).
 \item Elegir medida $R$: escribir $Q=R(n,k)$ v\'ia \texttt{quantity}; subrayar el acoplamiento global (matriz densa).
-\item Escribir $\Phi=\chi^{2}_{\mathrm{datos}}+P_s+P_-$ y el paso amortiguado de Levenberg--Marquardt (\texttt{levenberg}).
+\item Escribir $\Phi=\chi^{2}_{\mathrm{datos}}+P_s$ en el motor denso, y la cota $\varepsilon_2\ge 0$ (no es un t\'ermino de $\Phi$). El camino de banda de $\varepsilon_2$ s\'i suma $P_-$. El paso es el Levenberg--Marquardt amortiguado (\texttt{levenberg}).
 \item Mostrar el flujo \texttt{parse\_spectrum} $\to$ malla $\to$ LM $\to$ \texttt{FitReport}; con job: progreso + curva en vivo.
-\item Discutir $\varepsilon_\infty$: auto en $R$ con cota $[1,50]$ frente a fijar $n^{2}$; d\'onde se hace en \texttt{guess\_eps\_inf} y en el clamp del LM.
+\item Discutir $\varepsilon_\infty$: con solo $R$ se fija en $n^{2}$ del extremo alto si es transparente (\texttt{eps\_inf\_if\_transparent}) y no se ajusta; si no lo es, se deja en $1$. Con $n$ o $\varepsilon_1$ s\'i se ajusta.
 \end{enumerate}
 
 \section*{S.II.4 Criterio de \'exito del seminario}
@@ -444,7 +447,7 @@ El auditorio debe ser capaz de:
 \begin{itemize}[leftmargin=*]
 \item Diagrama de la figura~\ref{fig:arch-flujo} y mapa de m\'odulos de este cap\'itulo.
 \item Una captura del laboratorio con job en vivo (datos/modelo + malla + anclas).
-\item Lista de funciones: \texttt{run\_fit}, \texttt{levenberg}, \texttt{kk\_kernel}, \texttt{quantity}, \texttt{mesh\_sample\_indices}, \texttt{guess\_eps\_inf}.
+\item Lista de funciones: \texttt{run\_fit}, \allowbreak\texttt{levenberg}, \allowbreak\texttt{kk\_values}, \allowbreak\texttt{quantity}, \allowbreak\texttt{eps\_inf\_if\_transparent}.
 \item Un test de recuperaci\'on sint\'etica (nombre del test y umbral) como prueba de que el binario hace lo que se afirma.
 \end{itemize}
 

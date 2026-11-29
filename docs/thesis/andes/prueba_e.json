@@ -1,0 +1,62 @@
+[
+  {
+    "suavidad": 0,
+    "rmse_R": 1.235545e-06,
+    "residuo_maximo_R": 5.122e-05,
+    "iteraciones": 15,
+    "pico_eps2": 391.500173303056,
+    "omega_pico": 236.47825,
+    "rugosidad_eps2": 0.025342,
+    "eps2_negativos": 0
+  },
+  {
+    "suavidad": 1e-08,
+    "rmse_R": 2.671129e-06,
+    "residuo_maximo_R": 6.917e-05,
+    "iteraciones": 15,
+    "pico_eps2": 391.3235690689548,
+    "omega_pico": 236.47825,
+    "rugosidad_eps2": 0.025196,
+    "eps2_negativos": 0
+  },
+  {
+    "suavidad": 1e-06,
+    "rmse_R": 5.570313e-05,
+    "residuo_maximo_R": 0.001398,
+    "iteraciones": 17,
+    "pico_eps2": 385.3117019269786,
+    "omega_pico": 236.47825,
+    "rugosidad_eps2": 0.022736,
+    "eps2_negativos": 0
+  },
+  {
+    "suavidad": 0.0001,
+    "rmse_R": 0.0007629797,
+    "residuo_maximo_R": 0.01461,
+    "iteraciones": 35,
+    "pico_eps2": 331.1832670389237,
+    "omega_pico": 236.47825,
+    "rugosidad_eps2": 0.014216,
+    "eps2_negativos": 0
+  },
+  {
+    "suavidad": 0.01,
+    "rmse_R": 0.003283044,
+    "residuo_maximo_R": 0.04371,
+    "iteraciones": 27,
+    "pico_eps2": 229.54458441579374,
+    "omega_pico": 236.47825,
+    "rugosidad_eps2": 0.0059608,
+    "eps2_negativos": 0
+  },
+  {
+    "suavidad": 1,
+    "rmse_R": 0.009027048,
+    "residuo_maximo_R": 0.0751,
+    "iteraciones": 31,
+    "pico_eps2": 122.10604590186992,
+    "omega_pico": 230.21075,
+    "rugosidad_eps2": 0.0018679,
+    "eps2_negativos": 0
+  }
+]

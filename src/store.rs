@@ -2,13 +2,21 @@
 
 use std::fs;
 use std::path::PathBuf;
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Mutex, MutexGuard};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use lightmatter::fit::{FitProgressCurve, FitReport, TextFit};
 
 const KEEP: usize = 40;
 const KEEP_JOBS: usize = 40;
+
+/// Serializa leer-modificar-escribir sobre el estado de los trabajos. Sin esto, el latido de progreso
+/// (que corre en otro hilo cada 2 s) podía reescribir `Running` encima de `Cancelled` o `Completed`.
+static JOB_LOCK: Mutex<()> = Mutex::new(());
+
+fn job_lock() -> MutexGuard<'static, ()> {
+    JOB_LOCK.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
+}
 
 fn root_dir() -> PathBuf {
     if let Ok(root) = std::env::var("RESUMA_DATA_DIR") {
@@ -27,24 +35,32 @@ fn jobs_dir() -> PathBuf {
     root_dir().join("jobs")
 }
 
+/// 64 bits aleatorios sin dependencias nuevas: `RandomState` se siembra con el azar del sistema.
+fn random_u64() -> u64 {
+    use std::hash::{BuildHasher, Hasher};
+    let mut hasher = std::collections::hash_map::RandomState::new().build_hasher();
+    hasher.write_u64(now_nanos() as u64);
+    hasher.finish()
+}
+
+fn now_nanos() -> u128 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_nanos())
+        .unwrap_or(0)
+}
+
+/// Los informes se piden por su identificador, así que no puede ser adivinable (antes: hora + contador).
 fn new_id() -> String {
-    static SEQ: AtomicU64 = AtomicU64::new(1);
-    let n = SEQ.fetch_add(1, Ordering::Relaxed);
     let secs = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map(|d| d.as_secs())
         .unwrap_or(0);
-    format!("fit_{secs:x}_{n:x}")
+    format!("fit_{secs:x}_{:016x}", random_u64())
 }
 
 fn new_job_id() -> String {
-    static SEQ: AtomicU64 = AtomicU64::new(1);
-    let nanos = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map(|d| d.as_nanos())
-        .unwrap_or(0);
-    let n = SEQ.fetch_add(1, Ordering::Relaxed);
-    format!("job_{nanos:x}_{n:x}")
+    format!("job_{:x}_{:016x}", now_nanos(), random_u64())
 }
 
 pub fn valid_id(id: &str) -> bool {
@@ -132,7 +148,6 @@ pub struct JobStatus {
 }
 
 pub struct FitJob {
-    pub id: String,
     pub source: String,
     pub text: String,
     pub options: TextFit,
@@ -183,6 +198,7 @@ pub fn create_job(
     }
     let folder = jobs_dir();
     fs::create_dir_all(&folder).map_err(|_| "no se pudo crear data/jobs".to_string())?;
+    let guard = job_lock();
     if job_path(&folder, &id).exists() {
         return Ok((id, false));
     }
@@ -217,6 +233,7 @@ pub fn create_job(
         let _ = fs::remove_file(job_input_path(&folder, &id));
         return Err(error);
     }
+    drop(guard);
     prune_jobs();
     Ok((id, true))
 }
@@ -225,7 +242,6 @@ pub fn load_fit_job(id: &str) -> Option<FitJob> {
     let job = read_job(id)?;
     let text = fs::read_to_string(job_input_path(&jobs_dir(), id)).ok()?;
     Some(FitJob {
-        id: job.id,
         source: job.source,
         text,
         options: job.options,
@@ -254,14 +270,16 @@ pub fn job_status(id: &str) -> Option<JobStatus> {
 fn spectrum_preview(text: &str, cap: usize) -> (Option<(Vec<f64>, Vec<f64>)>, usize) {
     let mut xs = Vec::new();
     let mut ys = Vec::new();
+    let text = text.strip_prefix('\u{feff}').unwrap_or(text);
     for line in text.lines() {
         let t = line.trim();
         if t.is_empty() || "#*!%".contains(t.chars().next().unwrap_or(' ')) {
             continue;
         }
-        let mut parts = t.split(|c: char| c.is_whitespace() || c == ',' || c == ';').filter(|p| !p.is_empty());
-        let Some(a) = parts.next().and_then(|s| s.replace(',', ".").parse::<f64>().ok()) else { continue };
-        let Some(b) = parts.next().and_then(|s| s.replace(',', ".").parse::<f64>().ok()) else { continue };
+        // Mismo criterio que `parse_spectrum`, para que la vista previa y el ajuste lean igual.
+        let mut parts = lightmatter::fit::split_fields(t).into_iter();
+        let Some(a) = parts.next().and_then(|s| s.parse::<f64>().ok()) else { continue };
+        let Some(b) = parts.next().and_then(|s| s.parse::<f64>().ok()) else { continue };
         if a.is_finite() && a > 0.0 && b.is_finite() {
             xs.push(a);
             ys.push(b);
@@ -292,6 +310,12 @@ fn spectrum_preview(text: &str, cap: usize) -> (Option<(Vec<f64>, Vec<f64>)>, us
 }
 
 fn update_job(id: &str, state: JobState, report_id: Option<String>, error: Option<String>) -> Result<(), String> {
+    let _guard = job_lock();
+    update_job_locked(id, state, report_id, error)
+}
+
+/// Igual que `update_job`, para quien ya tiene `JOB_LOCK`.
+fn update_job_locked(id: &str, state: JobState, report_id: Option<String>, error: Option<String>) -> Result<(), String> {
     let mut job = read_job(id).ok_or_else(|| "no se encontró el trabajo".to_string())?;
     job.state = state;
     job.report_id = report_id;
@@ -318,25 +342,17 @@ pub fn mark_job_failed(id: &str, error: &str) -> Result<(), String> {
 }
 
 pub fn mark_job_cancelled(id: &str) -> Result<(), String> {
+    let _guard = job_lock();
     let job = read_job(id).ok_or_else(|| "no se encontró el trabajo".to_string())?;
     if matches!(job.state, JobState::Completed | JobState::Failed | JobState::Cancelled) {
         return Ok(());
     }
-    update_job(
+    update_job_locked(
         id,
         JobState::Cancelled,
         None,
         Some("Cancelado.".into()),
     )
-}
-
-pub fn touch_job(id: &str) -> Result<(), String> {
-    let mut job = read_job(id).ok_or_else(|| "no se encontró el trabajo".to_string())?;
-    if !matches!(job.state, JobState::Queued | JobState::Running) {
-        return Ok(());
-    }
-    job.updated_at = now();
-    write_job(&job)
 }
 
 pub fn set_job_progress(
@@ -355,6 +371,7 @@ pub fn set_job_progress_curve(
     note: Option<&str>,
     curve: Option<FitProgressCurve>,
 ) -> Result<(), String> {
+    let _guard = job_lock();
     let mut job = read_job(id).ok_or_else(|| "no se encontró el trabajo".to_string())?;
     if !matches!(job.state, JobState::Queued | JobState::Running) {
         return Ok(());
@@ -375,11 +392,8 @@ pub fn job_is_cancelled(id: &str) -> bool {
     matches!(read_job(id).map(|j| j.state), Some(JobState::Cancelled))
 }
 
-pub fn job_is_active(id: &str) -> bool {
-    matches!(read_job(id).map(|j| j.state), Some(JobState::Queued | JobState::Running))
-}
-
 fn reconcile_stale_job(id: &str) {
+    let _guard = job_lock();
     let Some(job) = read_job(id) else { return };
     if !matches!(job.state, JobState::Queued | JobState::Running) {
         return;
@@ -388,7 +402,7 @@ fn reconcile_stale_job(id: &str) {
     if age <= STALE_ACTIVE_SECS {
         return;
     }
-    let _ = update_job(
+    let _ = update_job_locked(
         id,
         JobState::Failed,
         None,
@@ -470,5 +484,58 @@ fn prune(folder: &std::path::Path) {
     let extra = files.len() - KEEP;
     for (_, path) in files.into_iter().take(extra) {
         let _ = fs::remove_file(path);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::sync::atomic::Ordering;
+
+    /// El latido de progreso no debe resucitar un trabajo cancelado.
+    #[test]
+    fn progress_writes_never_undo_a_cancel() {
+        let dir = std::env::temp_dir().join(format!("lm_store_test_{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        std::env::set_var("RESUMA_DATA_DIR", &dir);
+        let text = "10 0.5\n20 0.6\n30 0.7\n";
+        let (id, created) = create_job(None, "t", text, &TextFit::default()).expect("crear");
+        assert!(created);
+        mark_job_running(&id).expect("running");
+        let stop = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+        let worker = {
+            let (id, stop) = (id.clone(), stop.clone());
+            std::thread::spawn(move || {
+                let mut n = 0;
+                while !stop.load(Ordering::Relaxed) {
+                    let _ = set_job_progress(&id, n, 100, Some("x"));
+                    n += 1;
+                }
+            })
+        };
+        std::thread::sleep(std::time::Duration::from_millis(50));
+        mark_job_cancelled(&id).expect("cancel");
+        std::thread::sleep(std::time::Duration::from_millis(100));
+        stop.store(true, Ordering::Relaxed);
+        worker.join().expect("hilo");
+        assert_eq!(job_status(&id).expect("estado").state, JobState::Cancelled);
+        let _ = fs::remove_dir_all(&dir);
+    }
+}
+
+#[cfg(test)]
+mod id_tests {
+    use super::*;
+
+    #[test]
+    fn generated_ids_are_valid_and_distinct() {
+        let ids: Vec<String> = (0..50).map(|_| new_id()).collect();
+        let jobs: Vec<String> = (0..50).map(|_| new_job_id()).collect();
+        assert!(ids.iter().all(|i| valid_id(i)));
+        assert!(jobs.iter().all(|i| valid_job_id(i)));
+        let mut sorted = ids.clone();
+        sorted.sort();
+        sorted.dedup();
+        assert_eq!(sorted.len(), ids.len());
     }
 }
