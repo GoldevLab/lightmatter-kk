@@ -441,61 +441,80 @@ Mismo resultado por la ruta armónica desde el principio: Faraday armónico es $
 \]
 porque $i\cdot(-i)=1$. Como el miembro izquierdo es $-\nabla^{2}\mathbf{E}$ (por (c)), se llega otra vez a~\eqref{eq:onda-medio}.
 
-\section{Onda plana y vector de onda complejo}
+\section{Onda plana, n\'umero de onda complejo e \'indice de refracci\'on complejo}
 
-En un medio homog\'eneo se prueba una onda plana monocrom\'atica transversal
+\paragraph{Paso 1. Por qu\'e probar una onda plana.}
+La ecuaci\'on~\eqref{eq:onda-medio} es lineal y sus coeficientes no dependen de la posici\'on. En una ecuaci\'on as\'i, cualquier soluci\'on se puede armar sumando ondas planas de distintas frecuencias y direcciones (es el an\'alisis de Fourier). Basta entonces entender \emph{una} onda plana monocrom\'atica para entender la propagaci\'on de cualquier luz en el medio.
+
+Se propone, para un medio homog\'eneo,
 \begin{equation}
 \label{eq:onda-plana}
-\mathbf{E}(\mathbf{r},t)=\mathbf{E}_{0}\,e^{i(\mathbf{q}\cdot\mathbf{r}-\omega t)},
-\qquad \mathbf{E}_{0}\perp\hat{\mathbf{q}}.
+\mathbf{E}(\mathbf{r},t)=\mathbf{E}_{0}\,e^{i(q\,\hat{\mathbf{n}}\cdot\mathbf{r}-\omega t)},
+\qquad \mathbf{E}_{0}\perp\hat{\mathbf{n}}.
 \end{equation}
-Sus derivadas son
+Aqu\'i $\hat{\mathbf{n}}$ es un vector unitario \emph{real} que da la direcci\'on de propagaci\'on, $\omega$ es la frecuencia (real, la fija la fuente) y $q$ es el n\'umero de onda en el medio: una \emph{inc\'ognita} escalar, que dejamos que pueda ser compleja. La condici\'on $\mathbf{E}_0\perp\hat{\mathbf{n}}$ expresa que la onda es transversal, como exige $\nabla\cdot\mathbf{E}=0$.
+
+\paragraph{Paso 2. Derivadas de la onda plana.}
+Derivar respecto al tiempo da el factor $-i\omega$ y derivar respecto al espacio, el factor $iq\,\hat{\mathbf{n}}$:
 \begin{equation}
-\nabla^{2}\mathbf{E}=-q^{2}\mathbf{E},
-\qquad
 \frac{\partial\mathbf{E}}{\partial t}=-i\omega\mathbf{E},
 \qquad
-\frac{\partial^{2}\mathbf{E}}{\partial t^{2}}=-\omega^{2}\mathbf{E}.
+\frac{\partial^{2}\mathbf{E}}{\partial t^{2}}=-\omega^{2}\mathbf{E},
+\qquad
+\nabla\mathbf{E}\;\to\;iq\,\hat{\mathbf{n}}\,\mathbf{E}.
 \end{equation}
-Sustituyendo en~\eqref{eq:onda-tiempo},
+El laplaciano es la divergencia del gradiente, as\'i que aplica dos veces ese factor:
+$\nabla^{2}\mathbf{E}=(iq)^{2}\,(\hat{\mathbf{n}}\cdot\hat{\mathbf{n}})\,\mathbf{E}=-q^{2}\mathbf{E}$, porque $\hat{\mathbf{n}}\cdot\hat{\mathbf{n}}=1$.
+(Ojo: aqu\'i $q^{2}$ es el cuadrado del n\'umero complejo $q$, no su m\'odulo al cuadrado.)
+
+\paragraph{Paso 3. Se sustituye en la ecuaci\'on de onda.}
+En~\eqref{eq:onda-tiempo}:
 \begin{equation}
 -q^{2}\mathbf{E}
 =\frac{1}{c^{2}}\bigl(-\omega^{2}\varepsilon_1-i 4\pi\omega\sigma_1\bigr)\mathbf{E}.
 \end{equation}
-Dividiendo por $-\mathbf{E}$ y sacando factor $\omega^{2}/c^{2}$,
+Se divide por $-\mathbf{E}$ (que no es cero) y se saca factor $\omega^{2}/c^{2}$:
 \begin{equation}
 \label{eq:q2-eps}
 q^{2}
 =\frac{\omega^{2}}{c^{2}}\left(\varepsilon_1+i\frac{4\pi\sigma_1}{\omega}\right)
-=\frac{\omega^{2}}{c^{2}}\hat\varepsilon(\omega),
+=\frac{\omega^{2}}{c^{2}}\hat\varepsilon(\omega).
 \end{equation}
-que es exactamente lo que da~\eqref{eq:onda-medio} al poner $\nabla^{2}\mathbf{E}=-q^{2}\mathbf{E}$.
-Tomando ra\'iz en la direcci\'on unitaria $\hat{\mathbf{n}}_q$,
-\begin{equation}
-\label{eq:q-vector}
-\mathbf{q}(\omega)=\frac{\omega}{c}\sqrt{\hat\varepsilon(\omega)}\,\hat{\mathbf{n}}_q.
-\end{equation}
-El vector de onda es complejo porque, dentro del s\'olido, la onda no solo oscila en el espacio: tambi\'en se aten\'ua (pierde amplitud por absorci\'on).
+Es lo mismo que se obtiene de~\eqref{eq:onda-medio} con $\nabla^{2}\mathbf{E}=-q^{2}\mathbf{E}$. Esta ecuaci\'on es la \emph{relaci\'on de dispersi\'on} del medio: para cada $\omega$ dice qu\'e $q$ puede tener la onda. Cuando $\hat\varepsilon$ depende de $\omega$, $q$ no es proporcional a $\omega$, y de ah\'i el nombre.
 
-Se define el \'indice de refracci\'on complejo
+\paragraph{Paso 4. $q$ tiene que ser complejo.}
+De~\eqref{eq:q2-eps}, $q=\pm\frac{\omega}{c}\sqrt{\hat\varepsilon(\omega)}$. El signo $+$ corresponde a una onda que avanza hacia $+\hat{\mathbf{n}}$; el $-$, a una que avanza hacia $-\hat{\mathbf{n}}$ (es la misma onda con $\hat{\mathbf{n}}\to-\hat{\mathbf{n}}$), as\'i que basta el $+$.
+Si el medio absorbe, $\varepsilon_2\neq0$: $\hat\varepsilon$ es un n\'umero complejo y su ra\'iz tambi\'en. Con $q=q'+iq''$ y propagaci\'on a lo largo de $z$,
+\begin{equation}
+e^{i(qz-\omega t)}=e^{i(q'z-\omega t)}\;e^{-q''z}.
+\end{equation}
+El primer factor es una oscilaci\'on (la parte real $q'$ fija la longitud de onda $2\pi/q'$ y la velocidad de fase $\omega/q'$). El segundo es una exponencial decreciente: la parte imaginaria $q''$ hace que la amplitud se \emph{atenúe} al avanzar, porque el medio absorbe energ\'ia de la onda. Por eso el n\'umero de onda dentro del s\'olido es complejo.
+
+\paragraph{Paso 5. Por qu\'e se define el \'indice de refracci\'on complejo $\hat N=cq/\omega$.}
+La definici\'on no cae del cielo; generaliza la que ya se conoce. En el vac\'io $q=\omega/c$, as\'i que $cq/\omega=1$. En un medio transparente ($\hat\varepsilon$ real y positivo) $q$ es real y la velocidad de fase es $v=\omega/q$; el \'indice de refracci\'on de siempre es $n=c/v=cq/\omega$. Es decir, \emph{$n$ dice cu\'antas veces es mayor el n\'umero de onda en el medio que en el vac\'io, a la misma frecuencia}. Cuando $q$ es complejo la misma proporci\'on sigue teniendo sentido, y se toma como definici\'on:
 \begin{equation}
 \label{eq:N-def}
-\hat N(\omega)\equiv\frac{cq}{\omega}=n(\omega)+ik(\omega),
+\hat N(\omega)\equiv\frac{c\,q}{\omega}=n(\omega)+ik(\omega),
+\qquad\text{es decir}\qquad
+q=\frac{\omega}{c}\bigl(n+ik\bigr).
 \end{equation}
-y se obtiene la relaci\'on fundamental
+Con esto el factor de la onda se separa limpiamente:
+\begin{equation}
+e^{i(qz-\omega t)}=\underbrace{e^{i\omega\left(\frac{n z}{c}-t\right)}}_{\text{oscila: fase }\omega(nz/c-t)}\;\underbrace{e^{-\frac{\omega k}{c}z}}_{\text{se atenúa}} .
+\end{equation}
+La fase es constante cuando $z=(c/n)\,t$: la parte real $n$ fija la velocidad de fase $v=c/n$, igual que antes. La parte imaginaria $k$ (coeficiente de extinci\'on) fija el decaimiento: la amplitud cae a $1/e$ en la distancia $c/(\omega k)$. Por eso las dos partes de $\hat N$ se llaman $n$ y $k$: son, por separado, la velocidad y la atenuaci\'on de la misma onda.
+
+\paragraph{Paso 6. La relaci\'on fundamental.}
+Elevar~\eqref{eq:N-def} al cuadrado y usar~\eqref{eq:q2-eps} da, sin nada m\'as,
 \begin{equation}
 \label{eq:N2-eps}
-\hat N^{2}(\omega)=\hat\varepsilon(\omega).
+\hat N^{2}(\omega)=\frac{c^{2}q^{2}}{\omega^{2}}=\hat\varepsilon(\omega).
 \end{equation}
+Se eligi\'o $\hat N$ precisamente para que esta relaci\'on quede as\'i de simple. Hay dos ra\'ices cuadradas posibles de $\hat\varepsilon$; se toma la de $k\ge0$ para que, con la convenci\'on $e^{-i\omega t}$, la onda que avanza hacia $+z$ se atenúe y no crezca. En un medio pasivo esto coincide con $\varepsilon_2\ge0$, como se ver\'a abajo.
 
 \section{De \texorpdfstring{$\hat N^{2}=\hat\varepsilon$}{N2=eps} a los par\'ametros \texorpdfstring{$n$}{n} y \texorpdfstring{$k$}{k}}
 
-En el vac\'io, $q=\omega/c$.
-Dentro del s\'olido se escribe la magnitud del vector de onda como
-\begin{equation}
-\hat q=\frac{\omega}{c}\hat N(\omega)=\frac{\omega}{c}\bigl[n(\omega)+ik(\omega)\bigr].
-\end{equation}
-Comparando con $\hat q=(\omega/c)\sqrt{\hat\varepsilon}$ (v\'alido con $\mu=1$),
+Se parte de $\hat N=n+ik$ y de $\hat N^{2}=\hat\varepsilon$ (ec.~\eqref{eq:N2-eps}, v\'alida con $\mu=1$). Entonces
 \begin{equation}
 n(\omega)+ik(\omega)=\sqrt{\hat\varepsilon(\omega)}
 \qquad\Longrightarrow\qquad

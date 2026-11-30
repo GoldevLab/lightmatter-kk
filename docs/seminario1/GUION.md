@@ -119,7 +119,7 @@ Pruebo una onda plana. Sus derivadas son menos q cuadrado, menos i omega y menos
 
 ## 15. N̂ = n + ik
 
-Defino el índice de refracción complejo N como c por q sobre omega. Es n más i k. Y de q cuadrado igual a omega cuadrado sobre c cuadrado por epsilon sale la relación fundamental: N cuadrado es epsilon.
+Defino el índice de refracción complejo N como c por q sobre omega. No es un invento: en el vacío q es omega sobre c, así que N vale uno; y en un medio transparente c por q sobre omega es el índice de siempre, c entre la velocidad de fase. Solo que ahora q es complejo. Escribo N como n más i k y la onda se separa sola: n dice con qué velocidad avanza la fase, c entre n, y k dice cuánto se atenúa, la amplitud cae como e a la menos omega k z sobre c. Y de q cuadrado igual a omega cuadrado sobre c cuadrado por epsilon sale la relación fundamental: N cuadrado es epsilon.
 
 n fija la velocidad de fase: v es c sobre n. k fija cuánto se atenúa la amplitud. La animación muestra una onda que llega desde el vacío, a la izquierda, y entra al sólido, a la derecha. Muevan n y k: n acorta la longitud de onda; k hace que la envolvente decaiga. Los presets son un vidrio, un semiconductor, un absorbente y algo parecido a un metal.
 
