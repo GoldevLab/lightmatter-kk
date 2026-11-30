@@ -674,69 +674,13 @@ No son un ajuste independiente: salen de~\eqref{eq:eps-sigma-inf} y de la onda p
 
 \section{Experimento de reflectividad a incidencia normal}
 
-En el experimento a incidencia normal la luz viene desde el vac\'io ($z<0$, \'indice~$1$)
-y golpea perpendicularmente la superficie del s\'olido ($z>0$, \'indice complejo $\hat N=n+ik$):
+\paragraph{El montaje.}
+La luz viene desde el vac\'io (o aire, $z<0$, \'indice~$1$) y golpea \emph{perpendicularmente} la superficie plana del s\'olido (que ocupa $z>0$, con \'indice complejo $\hat N=n+ik$). La superficie es el plano $z=0$. Aparecen tres ondas (fig.~\ref{fig:incid-normal}):
 \begin{itemize}[leftmargin=*]
-\item en el vac\'io hay una onda incidente (avanza en $+z$) y una onda reflejada (retrocede en $-z$);
-\item dentro del s\'olido hay una onda transmitida (avanza en $+z$ con $\hat N=n+ik$).
+\item la \emph{incidente}, que avanza en $+z$ en el vac\'io;
+\item la \emph{reflejada}, que vuelve en $-z$ en el vac\'io;
+\item la \emph{transmitida}, que avanza en $+z$ dentro del s\'olido y se atenúa.
 \end{itemize}
-Se registra la fracci\'on de intensidad reflejada
-\begin{equation}
-R(\omega)=\frac{I_{\mathrm{reflejada}}(\omega)}{I_{\mathrm{incidente}}(\omega)}\in[0,1].
-\end{equation}
-Un detector \'optico mide intensidad (proporcional al cuadrado del campo), no el campo complejo:
-se pierde la fase $\phi_r(\omega)$ del coeficiente de reflexi\'on.
-
-\paragraph{Condiciones de frontera.}
-Las ecuaciones de Maxwell exigen continuidad de las componentes tangenciales de $\mathbf{E}$ y $\mathbf{H}$ en $z=0$.
-Sean $E_i$, $E_r$ y $E_t$ las amplitudes el\'ectricas (tangenciales) en la interfaz.
-La continuidad de $\mathbf{E}$ tangencial exige
-\begin{equation}
-E_i+E_r=E_t.
-\end{equation}
-Para ondas planas con $\mu=1$, las amplitudes magn\'eticas asociadas son
-$H_i=E_i$ (incidente), $H_r=-E_r$ (reflejada; el sentido de propagaci\'on invierte $\mathbf{H}$ relativo a $\mathbf{E}$)
-y $H_t=\hat N E_t$ (en el medio).
-La continuidad de $\mathbf{H}$ tangencial da
-\begin{equation}
-E_i-E_r=\hat N E_t.
-\end{equation}
-Sustituyendo $E_t=E_i+E_r$ en la segunda condici\'on,
-\begin{equation}
-E_i-E_r=\hat N(E_i+E_r)
-\qquad\Longrightarrow\qquad
-E_i\bigl(1-\hat N\bigr)=E_r\bigl(1+\hat N\bigr).
-\end{equation}
-El coeficiente de reflexi\'on de amplitud de Fresnel a incidencia normal es
-\begin{equation}
-\label{eq:r-complex}
-\hat r(\omega)=\frac{E_r}{E_i}=\frac{1-\hat N(\omega)}{1+\hat N(\omega)}=\bigl|\hat r(\omega)\bigr|\,e^{i\phi_r(\omega)}.
-\end{equation}
-Como incidente y reflejada viven en el mismo medio (vac\'io/aire), la reflectancia de intensidad es
-$R=|\hat r|^{2}$. Con $\hat N=n+ik$,
-\begin{equation}
-\label{eq:R}
-R=\left|\frac{1-(n+ik)}{1+(n+ik)}\right|^{2}
-=\frac{(n-1)^{2}+k^{2}}{(n+1)^{2}+k^{2}}.
-\end{equation}
-Esta es la proyecci\'on $Q=R$ que el an\'alisis variacional confronta con los datos cuando se mide reflectividad.
-No describe una pel\'icula sobre sustrato ni una l\'amina con dos caras coherentes:
-para esos casos hace falta espesor e \'indices del entorno~\cite{OpticalTechniques}.
-
-\paragraph{El problema de la fase.}
-Con un solo valor medido $R(\omega)$ por frecuencia no se pueden despejar dos inc\'ognitas
-($n$ y $k$, o $\varepsilon_1$ y $\varepsilon_2$) sin una relaci\'on extra.
-La ruta cl\'asica recupera la fase $\phi_r$ de $\hat r$ por Kramers--Kronig sobre $\ln\sqrt{R}$
-e invierte~\eqref{eq:r-complex} para obtener $\hat N$ y luego $\hat\varepsilon$.
-Esa ruta es correcta a incidencia normal, pero no se generaliza sin esfuerzo a otras geometr\'ias.
-El an\'alisis de este trabajo impone causalidad parametrizando $\varepsilon_2$ como suma de tri\'angulos,
-calcula $\varepsilon_1$ anal\'iticamente (m\'as $\varepsilon_\infty$), obtiene $n$ y $k$, proyecta $R$ con~\eqref{eq:R}
-y ajusta las alturas con Levenberg--Marquardt~\cite{constrained}.
-
-\paragraph{L\'imite transparente.}
-Si $k\to 0$ (sin absorci\'on en esa frecuencia), $R=\bigl((n-1)/(n+1)\bigr)^{2}$.
-Invirtiendo, $n=(1+\sqrt{R})/(1-\sqrt{R})$ y $\varepsilon\simeq n^{2}$.
-As\'i se estima $\varepsilon_\infty$ desde el extremo de alta frecuencia de un espectro de $R$ cuando $k$ es peque\~no.
 
 \begin{figure}[H]
 \centering
@@ -744,6 +688,102 @@ As\'i se estima $\varepsilon_\infty$ desde el extremo de alta frecuencia de un e
 \caption{Esquema del experimento a incidencia normal: rayos incidente, reflejado y transmitido sobre una superficie.}
 \label{fig:incid-normal}
 \end{figure}
+
+Lo que se mide es la fracci\'on de la intensidad que vuelve,
+\begin{equation}
+R(\omega)=\frac{I_{\mathrm{reflejada}}(\omega)}{I_{\mathrm{incidente}}(\omega)}\in[0,1].
+\end{equation}
+El objetivo de la secci\'on es expresar $R$ en funci\'on de $n$ y $k$. Se hace en cuatro pasos.
+
+\paragraph{Paso 1. Las tres ondas.}
+En un choque perpendicular el campo el\'ectrico es transversal, as\'i que se puede tomar $\mathbf{E}$ a lo largo de $x$ y $\mathbf{H}$ a lo largo de $y$; las tres ondas son
+\begin{align}
+\text{incidente: }&E_i\,e^{i(\omega z/c-\omega t)},\qquad
+\text{reflejada: }E_r\,e^{i(-\omega z/c-\omega t)}\quad(z<0),\\
+\text{transmitida: }&E_t\,e^{i(\hat N\omega z/c-\omega t)}\quad(z>0).
+\end{align}
+En el vac\'io el n\'umero de onda es $q=\pm\omega/c$ (el signo $-$ es la onda que retrocede); en el s\'olido es $q=\hat N\omega/c$ (ec.~\eqref{eq:N-def}). $E_i$, $E_r$ y $E_t$ son las amplitudes complejas, y son las incógnitas: se conoce $E_i$ (la luz que se manda) y se busca cu\'anto vale $E_r$ en comparaci\'on.
+
+\paragraph{Paso 2. El campo magn\'etico de cada onda.}
+Hacen falta tambi\'en las amplitudes de $\mathbf{H}$. Salen de la ley de Faraday en forma arm\'onica, $\nabla\times\mathbf{E}=\frac{i\omega}{c}\mathbf{H}$ (con $\mathbf{B}=\mathbf{H}$). Para $\mathbf{E}=E_x(z)\hat{\mathbf{x}}$ el rotacional es $\nabla\times\mathbf{E}=\partial_zE_x\,\hat{\mathbf{y}}$, y entonces
+\begin{equation}
+H_y=\frac{c}{i\omega}\,\partial_zE_x .
+\end{equation}
+Para una onda $E_x\propto e^{iqz}$, $\partial_zE_x=iqE_x$ y por tanto
+\begin{equation}
+H_y=\frac{c\,q}{\omega}\,E_x .
+\end{equation}
+Aqu\'i aparece, de forma natural, la combinaci\'on $cq/\omega$ que definimos como \'indice de refracci\'on: \emph{$H$ es $\hat N$ veces $E$, con el signo de la direcci\'on de propagaci\'on.} Aplicado a cada onda:
+\begin{itemize}[leftmargin=*]
+\item incidente ($q=+\omega/c$, $\hat N=1$): $H_i=E_i$;
+\item reflejada ($q=-\omega/c$): $H_r=-E_r$ (al invertir el sentido de avance, $\mathbf{H}$ cambia de signo respecto a $\mathbf{E}$);
+\item transmitida ($q=\hat N\omega/c$): $H_t=\hat N E_t$.
+\end{itemize}
+
+\paragraph{Paso 3. Las condiciones de frontera.}
+En la superficie, los campos tangentes a ella son continuos. Por qu\'e: se toma un rect\'angulo diminuto que cruza la superficie, con dos lados paralelos a ella (uno en cada lado) y alto $h\to0$. La ley de Faraday integral dice que la circulaci\'on de $\mathbf{E}$ alrededor del rect\'angulo es menos la variaci\'on del flujo magn\'etico a trav\'es de \'el; al achicar $h$ el \'area se anula, el flujo se anula, y queda que $E_{\mathrm{tang}}$ es igual a ambos lados. Igual con Amp\`ere para $\mathbf{H}$, siempre que no haya corriente superficial libre (no la hay en un s\'olido ordinario). En incidencia normal todos los campos son tangentes a la superficie, as\'i que las dos condiciones valen para los campos completos. En $z=0$ las exponenciales valen $1$, y queda
+\begin{align}
+\mathbf{E}:&\quad E_i+E_r=E_t,\\
+\mathbf{H}:&\quad H_i+H_r=H_t\ \ \Longrightarrow\ \ E_i-E_r=\hat N E_t.
+\end{align}
+
+\paragraph{Paso 4. Se resuelve para $E_r/E_i$.}
+Se sustituye $E_t=E_i+E_r$ en la segunda ecuaci\'on:
+\begin{equation}
+E_i-E_r=\hat N(E_i+E_r)
+\ \Longrightarrow\
+E_i-\hat N E_i=E_r+\hat N E_r
+\ \Longrightarrow\
+E_i\bigl(1-\hat N\bigr)=E_r\bigl(1+\hat N\bigr).
+\end{equation}
+Pasando $E_i$ a un lado y $(1+\hat N)$ al otro, se obtiene el coeficiente de reflexi\'on de amplitud de Fresnel a incidencia normal:
+\begin{equation}
+\label{eq:r-complex}
+\hat r(\omega)=\frac{E_r}{E_i}=\frac{1-\hat N(\omega)}{1+\hat N(\omega)}=\bigl|\hat r(\omega)\bigr|\,e^{i\phi_r(\omega)}.
+\end{equation}
+Es un n\'umero complejo: su m\'odulo dice cu\'anto se refleja de la amplitud y su fase $\phi_r$ cu\'anto se retrasa la onda reflejada. Dos comprobaciones inmediatas: si no hay medio ($\hat N=1$), $\hat r=0$ y no se refleja nada; si $\hat N\to\infty$ (un conductor ideal), $\hat r\to-1$: se refleja todo, con el campo invertido.
+
+\paragraph{De la amplitud a la reflectancia $R$.}
+Un detector mide intensidad, que es proporcional al cuadrado del m\'odulo del campo ($I\propto|E|^{2}$, ver el paso~B de la ley de Beer). Incidente y reflejada viajan en el mismo medio (el vac\'io), as\'i que tienen la misma constante de proporcionalidad y
+\begin{equation}
+R=\frac{|E_r|^{2}}{|E_i|^{2}}=|\hat r|^{2}.
+\end{equation}
+Para calcular el m\'odulo se usa $|a+ib|^{2}=a^{2}+b^{2}$ en el numerador, $1-\hat N=(1-n)-ik$, y en el denominador, $1+\hat N=(1+n)+ik$:
+\begin{equation}
+\label{eq:R}
+R=\left|\frac{1-(n+ik)}{1+(n+ik)}\right|^{2}
+=\frac{(1-n)^{2}+k^{2}}{(1+n)^{2}+k^{2}}
+=\frac{(n-1)^{2}+k^{2}}{(n+1)^{2}+k^{2}}.
+\end{equation}
+Esta es la proyecci\'on $Q=R$ que el an\'alisis variacional confronta con los datos cuando se mide reflectividad.
+No describe una pel\'icula sobre sustrato ni una l\'amina con dos caras coherentes:
+para esos casos hace falta espesor e \'indices del entorno~\cite{OpticalTechniques}.
+
+\paragraph{Tres ejemplos para tener intuici\'on.}
+\begin{itemize}[leftmargin=*]
+\item \emph{Vidrio transparente} ($n=1{,}5$, $k=0$): $R=(0{,}5)^{2}/(2{,}5)^{2}=0{,}04$. Un vidrio refleja el 4\,\% de la luz en cada superficie, como se ve en cualquier ventana.
+\item \emph{El metal del ejemplo anterior} ($\hat\varepsilon=-3+4i$, es decir $n=1$, $k=2$): $R=(0+4)/(4+4)=0{,}5$. Con $k$ grande el numerador y el denominador se parecen y $R\to1$: los metales reflejan.
+\item \emph{Sin contraste} ($n=1$, $k=0$): $R=0$. Si el material tiene el mismo \'indice que el aire, no hay superficie que se vea.
+\end{itemize}
+
+\paragraph{El problema de la fase.}
+Se mide $R$, que es $|\hat r|^{2}$; la fase $\phi_r$ no la ve el detector. Pero hay dos incógnitas por frecuencia ($n$ y $k$, o $\varepsilon_1$ y $\varepsilon_2$) y un solo dato $R(\omega)$: sin una relaci\'on extra no se pueden despejar.
+La ruta cl\'asica recupera la fase $\phi_r$ de $\hat r$ por Kramers--Kronig sobre $\ln\sqrt{R}=\ln|\hat r|$ (la causalidad enlaza el m\'odulo con la fase) e invierte~\eqref{eq:r-complex} para obtener $\hat N$, y luego $\hat\varepsilon$.
+Esa ruta es correcta a incidencia normal, pero no se generaliza sin esfuerzo a otras geometr\'ias.
+El an\'alisis de este trabajo impone causalidad parametrizando $\varepsilon_2$ como suma de tri\'angulos,
+calcula $\varepsilon_1$ anal\'iticamente (m\'as $\varepsilon_\infty$), obtiene $n$ y $k$, proyecta $R$ con~\eqref{eq:R}
+y ajusta las alturas con Levenberg--Marquardt~\cite{constrained}.
+
+\paragraph{L\'imite transparente.}
+Si $k\to 0$ (sin absorci\'on en esa frecuencia), $R=\bigl((n-1)/(n+1)\bigr)^{2}$ y $\sqrt{R}=(n-1)/(n+1)$ (con $n>1$). Despejando $n$:
+\[
+\sqrt{R}\,(n+1)=n-1
+\ \Longrightarrow\
+n\bigl(\sqrt{R}-1\bigr)=-1-\sqrt{R}
+\ \Longrightarrow\
+n=\frac{1+\sqrt{R}}{1-\sqrt{R}},
+\]
+y $\varepsilon\simeq n^{2}$. As\'i se estima $\varepsilon_\infty$ desde el extremo de alta frecuencia de un espectro de $R$ cuando $k$ es peque\~no. \emph{Comprobaci\'on:} con $R=0{,}04$, $\sqrt R=0{,}2$ y $n=1{,}2/0{,}8=1{,}5$, que es el vidrio del ejemplo.
 
 \section{Transmitancia de una l\'amina}
 
