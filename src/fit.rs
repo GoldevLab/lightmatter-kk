@@ -1377,7 +1377,7 @@ pub fn run_fit(input: &FitRequest) -> Result<FitReport, String> {
         let above_one = y_in.iter().filter(|v| **v > 1.0).count();
         if top > 1.5 && top <= 100.5 && (above_one as f64) < 0.02 * y_in.len() as f64 {
             return Err(format!(
-                "{above_one} de {} valores de {sym} pasan de 1 (el mayor es {top:.3}) y el resto va entre 0 y 1. Quita los puntos aberrantes, o escribe {sym} en % si de verdad viene en %.",
+                "{above_one} de {} valores de {sym} pasan de 1 (el mayor es {top:.3}) y el resto va entre 0 y 1. Quita los puntos aberrantes. Si de verdad viene en %, divídelo tú entre 100.",
                 y_in.len()
             ));
         }
@@ -2976,6 +2976,9 @@ mod tests {
         let text = "# w R\n100 0.5\n200 NaN\n300 0.6\nfreq R\n400 \n500 0.7\n";
         assert_eq!(skipped_data_rows(text), 2);
         assert_eq!(skipped_data_rows("100 0.5\n200 0.6\n"), 0);
+        // Coma decimal (como R1.DAT del tutorial de RefFIT) y CSV con coma: nada se descarta.
+        assert_eq!(skipped_data_rows("20,008 0,57092\n20,249 0,5703\n"), 0);
+        assert_eq!(skipped_data_rows("100,0.5\n200,0.6\n"), 0);
     }
 
     #[test]

@@ -67,7 +67,7 @@ pub fn page(_req: FlowRequest) -> View {
                     <li>"ε₁. La parte real. ε∞ se ajusta junto con ε₂, salvo que lo escribas."</li>
                     <li>"n, índice de refracción. Igual: ε∞ se ajusta. El valor de partida es n² del último punto, entre 1 y 50."</li>
                     <li>"k, coeficiente de extinción. ε∞ no sale de k. Vacío usa 1, y entonces n se queda cerca de 1 donde la muestra es transparente."</li>
-                    <li>"R, reflectividad a incidencia normal de un medio semi-infinito, entre 0 y 1. Si el máximo está entre 1.5 y 100.5, se toma como % y se divide entre 100. Si dejas ε∞ vacío (auto), se estima del R del extremo alto (k≈0): n = (1+√R)/(1−√R) y ε∞ = n², y luego se ajusta acotado en [1, 50]. Prioridad: si conoces n en zona transparente, escribe ε∞ = n² y fíjalo — ver ε∞ y n²."</li>
+                    <li>"R, reflectividad a incidencia normal de un medio semi-infinito, entre 0 y 1. Si el máximo está entre 1.5 y 100.5, se toma como % y se divide entre 100, salvo que menos del 2 % de los puntos pase de 1: entonces se rechaza el espectro, porque casi seguro son puntos aberrantes. Si dejas ε∞ vacío (auto), se estima del R del extremo alto (k≈0): n = (1+√R)/(1−√R) y ε∞ = n², y luego se ajusta acotado en [1, 50]. Prioridad: si conoces n en zona transparente, escribe ε∞ = n² y fíjalo — ver ε∞ y n²."</li>
                     <li>"α, coeficiente de absorción en cm⁻¹. Necesita ω en cm⁻¹, eV o nm. ε∞ vacío usa 1."</li>
                     <li>"T, transmitancia de una lámina en aire. Necesita unidad de ω y el espesor en µm. Sin espesor el análisis no arranca."</li>
                     <li>"Luminiscencia. Es emisión, no absorción: la intensidad medida no es ε₂ y no determina una pareja ε₁/ε₂. Se analizan picos y propiedades de la emisión, sin fingir una constante dieléctrica."</li>
@@ -88,8 +88,8 @@ pub fn page(_req: FlowRequest) -> View {
                     proof_kk(lang),
                 )}
                 <p>"Esa integral no se calcula numéricamente en cada paso. ε₂ se construye sumando triángulos de altura Aₖ, uno por ancla. Cada triángulo vale 1 en su ancla y 0 en las vecinas. Su Kramers–Kronig tiene forma cerrada, así que ε₁ es la misma suma, con otros pesos."</p>
-                <p class="formula">"ε₂(ω) = Σ Aₖ · triánguloₖ(ω) + ε₂ de Drude, si lo pediste"</p>
-                <p class="formula">"ε₁(ω) = ε∞ + Σ Aₖ · ε₁,ₖ(ω) + la parte real de Drude, sin volver a sumar ε∞"</p>
+                <p class="formula">"ε₂(ω) = Σ Aₖ · triánguloₖ(ω)"</p>
+                <p class="formula">"ε₁(ω) = ε∞ + Σ Aₖ · ε₁,ₖ(ω)"</p>
                 {triangle_story(lang)}
                 {open_proof(
                     "proof-g",
@@ -122,21 +122,10 @@ pub fn page(_req: FlowRequest) -> View {
                     <li>"Con ε₁ o n, auto inicia un valor razonable y ajusta ε∞ junto con las alturas Aₖ."</li>
                     <li>"Con R, auto: (1) promedia R en la cola de alta frecuencia (hasta ~2 % de los puntos o 24), invierte con k ≈ 0 → n = (1+√R)/(1−√R) → ε∞ = n², ya acotado entre 1 y 50; (2) ajusta ese ε∞ junto con los Aₖ, pero el LM lo mantiene dentro de [1, 50] para que no derive a 0.002 ni a cientos. El aviso del resultado suele decir “se ajustó dentro de [1, 50] (partida … → …)”. Aunque esté acotado, el valor final puede no ser el n² físico del cristal: si lo conoces, fíjalo."</li>
                     <li>"Con k, α o T, la medida no fija ε∞. Auto usa 1 y no lo ajusta. Donde la muestra es transparente, n sale cerca de 1, aunque el material real tenga n ≈ 2."</li>
-                    <li>"Con ε₂, ε∞ solo entra si lo escribes o si activas Drude; no se deduce solo de ε₂."</li>
+                    <li>"Con ε₂, ε∞ solo entra si lo escribes; no se deduce solo de ε₂."</li>
                 </ul>
                 <p>"Con solo R, ε∞ y la cola de ε₂ fuera de la ventana se compensan: sin cota, el ajuste podía bajar ε∞ hacia 0 para mejorar χ² sin que eso sea físico. La cota [1, 50] evita ese colapso, pero no sustituye un n² medido o tabulado. Si el extremo alto de tu espectro todavía absorbe, la estimación inicial de auto también falla."</p>
                 <p>"α y k fijan la extinción (α = 4πν̃k), no el índice. Lee siempre el aviso de ε∞ en el resultado: dice si quedó escrito, estimado y ajustado dentro de [1, 50], o en 1 por defecto. Con 1 o con un auto engañado, ε₁, n, R modelada, la pérdida y σ₂ no son los del cristal, aunque el χ² de la magnitud medida baje."</p>
-                <h3>"Fondo Drude"</h3>
-                <p>"Si lo marcas, antes de los triángulos se resta un fondo de electrones libres:"</p>
-                <p class="formula">"ε₂,Drude = ωₚ² γ ω / (ω⁴ + γ² ω²)"</p>
-                <p class="formula">"ε₁,Drude = ε∞ − ωₚ² ω² / (ω⁴ + γ² ω²)"</p>
-                <p>"ωₚ y γ en auto se estiman del espectro. Puedes escribirlos. El Drude no sustituye a los triángulos: les quita el fondo metálico para que las anclas describan el resto."</p>
-                {open_proof(
-                    "proof-drude",
-                    tx(lang, "Ver el electrón libre", "See the free electron", "查看自由电子", "Ver o elétron livre"),
-                    tx(lang, "De Lorentz a Drude", "From Lorentz to Drude", "从洛伦兹到 Drude", "De Lorentz a Drude"),
-                    proof_drude(lang),
-                )}
             </section>
 
             <section id="ajuste">
@@ -157,7 +146,8 @@ pub fn page(_req: FlowRequest) -> View {
                 )}
                 <p>"Sin tercera columna el error vale 1 y todos los puntos pesan igual. Un error grande deja que ese punto se aparte. El número que ves en el resultado es solo este χ² de los datos. La suavidad y el castigo de ε₂ negativa sí empujan el ajuste, pero no se suman a ese número."</p>
                 <p>"Si hay un coeficiente por punto, χ²/dof no aplica: un χ² casi cero quiere decir que la curva pasa por tus datos, no que el material haya quedado identificado. Con menos anclas que puntos, χ²/dof parte el χ² por los puntos que sobran."</p>
-                <p>"La suavidad, 0 por defecto, frena la segunda diferencia entre anclas interiores: Aₖ₋₁ − 2 Aₖ + Aₖ₊₁. No empuja los extremos hacia cero. 0 deja solo los datos (recomendado en reststrahlen afilados de R). Si el espectro es ruidoso, sube un poco (p. ej. 0.08)."</p>
+                <p>"La suavidad, 0 por defecto, castiga la segunda diferencia entre anclas interiores: Aₖ₋₁ − 2 Aₖ + Aₖ₊₁. No empuja los extremos hacia cero. Con 0 el ajuste ve solo los datos. Es el valor recomendado mientras no tengas una razón para cambiarlo."</p>
+                <p>"Con R1.DAT, un espectro muy por encima del ruido, las pruebas de suavidad (tesis, prueba E) muestran que valores de 10⁻⁸ o 10⁻⁶ casi no cambian el pico, pero 10⁻⁴ lo baja de 391 a 331, y 10⁻² de 391 a 230. Solo sube la suavidad si el ruido domina el ajuste, y compara siempre con 0: si el pico se aplana al subirla, la suavidad estaba borrando estructura real."</p>
                 <p>"Si ε₂ baja de 0, el valor 100 suma un castigo proporcional a ε₂². En un medio pasivo ε₂ es mayor o igual que cero. 0 permite ε₂ negativa."</p>
                 <p>"El paso mezcla el descenso por gradiente y el salto al mínimo de la curvatura. Si el paso mejora, λ se divide entre 10. Si no, se multiplica por 10. Para cuando el objetivo ya no baja un 1 % y ningún punto queda a más del 2 % del rango, o al llegar al máximo de pasos. 20 es el valor del formulario; 1000 es el techo."</p>
                 <p>"Una raya estrecha de R exige resolución suficiente en las anclas de ε₂. Subir los pasos no crea resolución nueva: el solver solo ajusta las alturas triangulares de la malla, siempre bajo Kramers–Kronig. Si la raya queda sin resolver en los datos, hacen falta más puntos medidos en esa zona."</p>
@@ -221,6 +211,12 @@ pub fn page(_req: FlowRequest) -> View {
                     <li>"Pasa el mouse por una gráfica para el punto más cercano. Cada gráfica se baja en SVG o PNG."</li>
                     <li>"Descargar: .dat y CSV traen ω, ε₁, ε₂, n, k, R, la pérdida y, con unidad, σ₁, σ₂ y α. Con espesor añaden T y A. Datos y ajuste compara tu columna con el modelo. Picos es la tabla. JSON es el informe para procesarlo. Al final, «Descargar todos los resultados» guarda un HTML con el resumen resaltado, los picos y el espectro en tablas."</li>
                 </ol>
+                <h3>"Qué cambia la altura de un pico"</h3>
+                <p>"Las posiciones de los picos son robustas; las alturas, no. En R1.DAT, con ε∞ entre 4.0 y 4.99, el ajuste reproduce R casi igual y el máximo de ε₂ va de 369 a 397. Con ε∞ de 5.5 o 6.0 el máximo sube a 525 o 569, pero el residuo de R crece a 10⁻² y el ajuste ya no reproduce la medida. El buen χ² no basta para fijar ε∞: hay que fijarlo con n² (sección de arriba)."</p>
+                <p>"El ruido también mueve la altura. Con la reflectividad de un modelo conocido de 556.7 en el pico, el ajuste da 554 sin ruido, 557 ± 6 con 10⁻³ de ruido y 674 ± 34 con 8·10⁻³. El ruido no baja el pico: lo sube, porque ajusta el ruido como si fuera estructura. Si tu altura depende del ruido, dilo al citarla."</p>
+                <h3>"Qué se verificó"</h3>
+                <p>"El cálculo se comprobó sobre R1.DAT (tesis, capítulo 12): el cierre algebraico entre ε y (n, k) queda a precisión de máquina; ε₁ recalculado por integración numérica independiente difiere del reportado en 2·10⁻¹⁰ sobre un rango de 360; el ajuste de R tiene un residuo RMS de 1.2·10⁻⁶. Con modelos sintéticos conocidos, el análisis recupera los picos a 1.3 % (Model3) y 0.7 % (Speqqle)."</p>
+                <p>"Eso prueba que el cálculo hace lo que dice. No prueba que el material sea el que describe el par (ε₁, ε₂): eso depende de tus datos, de ε∞ y del ruido."</p>
                 <p>"La casilla de fuera del rango dibuja ε₁ y ε₂ más allá de tus datos, con la cola lineal de ε₂. Sirve para ver la extrapolación. No añade información experimental."</p>
             </section>
 
@@ -242,6 +238,7 @@ pub fn page(_req: FlowRequest) -> View {
                     <li>"No modela una película sobre un sustrato, ni elipsometría en ángulo, ni luz polarizada."</li>
                     <li>"No recupera lo que está fuera de tu ventana. La cola lineal y ε∞ (incluso en auto) son una hipótesis, no una medida; con solo R esa hipótesis puede moverse para bajar χ²."</li>
                     <li>"No distingue solo con α el índice de un material transparente. Hace falta ε∞, o medir n, ε₁ o R."</li>
+                    <li>"No dice que la altura de un pico agudo sea la del material: depende de ε∞ y del ruido, como se muestra arriba. Las posiciones son más robustas."</li>
                     <li>"La luminiscencia no se interpreta como ε₂ ni se le asigna una parte real ε₁: su intensidad es emisión, no una respuesta dieléctrica lineal."</li>
                     <li>"El cálculo corre en este aparato, también instalada y sin red. No hay cuenta."</li>
                 </ul>
@@ -618,29 +615,5 @@ fn proof_nk(lang: lightmatter::i18n::Lang) -> View {
         <p class="formula">"n = √( (|ε| + ε₁) / 2 ) ,    k = signo(ε₂) √( (|ε| − ε₁) / 2 )"</p>
         <p>{c}</p>
         <p class="formula">"R = ((n−1)² + k²) / ((n+1)² + k²)"</p>
-    }
-}
-
-fn proof_drude(lang: lightmatter::i18n::Lang) -> View {
-    let a = tx(
-        lang,
-        "En un oscilador de Lorentz el electrón está atado por un resorte de frecuencia ω₀. Un electrón libre no tiene ese resorte: ω₀ = 0. Con el convenio e^{−iωt} del laboratorio,",
-        "In a Lorentz oscillator the electron is held by a spring of frequency ω₀. A free electron has no such spring: ω₀ = 0. In the laboratory’s e^{−iωt} convention,",
-        "洛伦兹振子里，电子被频率为 ω₀ 的弹簧拉住。自由电子没有这根弹簧：ω₀ = 0。按实验室的 e^{−iωt} 约定，",
-        "Num oscilador de Lorentz o elétron está preso por uma mola de frequência ω₀. Um elétron livre não tem essa mola: ω₀ = 0. Na convenção e^{−iωt} do laboratório,",
-    );
-    let b = tx(
-        lang,
-        "El denominador ω² + i γ ω, multiplicado por su conjugado, da ω⁴ + γ² ω². La parte real resta ωₚ² ω² sobre ese denominador. La parte imaginaria queda positiva y es la absorción de los electrones libres.",
-        "The denominator ω² + i γ ω, multiplied by its conjugate, gives ω⁴ + γ² ω². The real part subtracts ωₚ² ω² over that denominator. The imaginary part stays positive and is the absorption of the free electrons.",
-        "分母 ω² + i γ ω 乘上共轭，得到 ω⁴ + γ² ω²。实部是在这个分母上减去 ωₚ² ω²。虚部保持为正，就是自由电子的吸收。",
-        "O denominador ω² + i γ ω, multiplicado pelo conjugado, dá ω⁴ + γ² ω². A parte real subtrai ωₚ² ω² sobre esse denominador. A parte imaginária fica positiva e é a absorção dos elétrons livres.",
-    );
-    view! {
-        <p>{a}</p>
-        <p class="formula">"ε(ω) = ε∞ − ωₚ² / (ω² + i γ ω)"</p>
-        <p>{b}</p>
-        <p class="formula">"ε₁ = ε∞ − ωₚ² ω² / (ω⁴ + γ² ω²)"</p>
-        <p class="formula">"ε₂ = ωₚ² γ ω / (ω⁴ + γ² ω²)"</p>
     }
 }

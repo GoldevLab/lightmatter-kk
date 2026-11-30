@@ -15,7 +15,6 @@ use crate::stats;
 const COOKIE: &str = "lm_admin";
 const SESSION_SECS: u64 = 12 * 60 * 60;
 const USER: &str = "admin";
-const PASSWORD: &str = "10203042";
 const WINDOW_SECS: u64 = 10 * 60;
 const MAX_FAILS: usize = 8;
 
@@ -52,23 +51,36 @@ pub async fn logout() -> Response<Body> {
     redirect("/admin", Some(cookie_header("", 0)))
 }
 
-/// Credenciales: `LIGHTMATTER_ADMIN_USER` y `LIGHTMATTER_ADMIN_PASSWORD` mandan si existen. Los
-/// valores por defecto del código siguen ahí solo para no romper despliegues viejos: están en el
-/// repositorio, así que cualquier instancia pública debe definir las variables.
-fn credential(var: &str, fallback: &'static str) -> String {
+/// Credenciales: `LIGHTMATTER_ADMIN_PASSWORD` es obligatoria. Sin ella el panel queda cerrado:
+/// no hay clave por defecto en el código (el repositorio es público).
+/// `LIGHTMATTER_ADMIN_USER` es opcional y por defecto es `admin`.
+fn env_nonempty(var: &str) -> Option<String> {
     match std::env::var(var) {
-        Ok(v) if !v.trim().is_empty() => v,
-        _ => fallback.to_string(),
+        Ok(v) if !v.trim().is_empty() => Some(v),
+        _ => None,
     }
 }
 
-pub fn using_default_password() -> bool {
-    !matches!(std::env::var("LIGHTMATTER_ADMIN_PASSWORD"), Ok(v) if !v.trim().is_empty())
+/// `true` si no hay contraseña configurada y por tanto el panel no deja entrar a nadie.
+pub fn password_missing() -> bool {
+    env_nonempty("LIGHTMATTER_ADMIN_PASSWORD").is_none()
 }
 
 fn login_ok(user: &str, password: &str) -> bool {
-    let user_ok = ct_eq(user.trim(), &credential("LIGHTMATTER_ADMIN_USER", USER));
-    let pass_ok = ct_eq(password, &credential("LIGHTMATTER_ADMIN_PASSWORD", PASSWORD));
+    check_credentials(
+        user,
+        password,
+        env_nonempty("LIGHTMATTER_ADMIN_USER").as_deref().unwrap_or(USER),
+        env_nonempty("LIGHTMATTER_ADMIN_PASSWORD").as_deref(),
+    )
+}
+
+fn check_credentials(user: &str, password: &str, want_user: &str, want_password: Option<&str>) -> bool {
+    let Some(want_password) = want_password else {
+        return false;
+    };
+    let user_ok = ct_eq(user.trim(), want_user);
+    let pass_ok = ct_eq(password, want_password);
     user_ok & pass_ok
 }
 
@@ -258,5 +270,23 @@ fn hex_val(b: u8) -> Option<u8> {
         b'a'..=b'f' => Some(b - b'a' + 10),
         b'A'..=b'F' => Some(b - b'A' + 10),
         _ => None,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn no_password_configured_means_nobody_gets_in() {
+        assert!(!check_credentials("admin", "", "admin", None));
+        assert!(!check_credentials("admin", "admin123", "admin", None));
+    }
+
+    #[test]
+    fn credentials_must_both_match() {
+        assert!(check_credentials(" admin ", "s3cret", "admin", Some("s3cret")));
+        assert!(!check_credentials("admin", "otra", "admin", Some("s3cret")));
+        assert!(!check_credentials("root", "s3cret", "admin", Some("s3cret")));
     }
 }

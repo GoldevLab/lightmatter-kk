@@ -476,7 +476,7 @@ fn definitions(out: &mut String, report: &FitReport, section: &mut u32, lang: La
     } else {
         item(out, "χ². Suma de ((dato − modelo) / error)² de la magnitud medida. Sin tercera columna el error vale 1. La suavidad y el castigo de ε₂ negativa no entran en este número.");
         item(out, "ε∞. Parte real por encima de la ventana, la contribución de lo que no se midió a más alta frecuencia.");
-        item(out, "ε₂. Suma de triángulos de altura Aₖ en anclas fijas, más el ε₂ de Drude si se pidió. A los lados de la ventana sigue la extrapolación elegida: colas suaves (σ₁ constante abajo, ω⁻³ arriba) o una bajada recta hasta cero.");
+        item(out, "ε₂. Suma de triángulos de altura Aₖ en anclas fijas. A los lados de la ventana sigue la extrapolación elegida: colas suaves (σ₁ constante abajo, ω⁻³ arriba) o una bajada recta hasta cero.");
         item(out, "ε₁. ε∞ más la Kramers–Kronig de ese ε₂. El kernel es g(x, y) = (x+y) ln|x+y| − (x−y) ln|x−y|, y el término central se resta.");
         item(out, "n y k. n = √((|ε| + ε₁) / 2) y k = signo(ε₂) √((|ε| − ε₁) / 2), con |ε| = √(ε₁² + ε₂²). Cumplen ε₁ = n² − k² y ε₂ = 2nk.");
         item(out, "R. ((n−1)² + k²) / ((n+1)² + k²). Reflectividad de un semiespacio a incidencia normal, no la de una película.");

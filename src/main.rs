@@ -205,8 +205,8 @@ async fn main() -> std::io::Result<()> {
     if std::env::var_os("RESUMA_DATA_DIR").is_none() {
         std::env::set_var("RESUMA_DATA_DIR", runtime_root.join("data").display().to_string());
     }
-    if admin_auth::using_default_password() {
-        eprintln!("aviso: el panel /admin usa la contraseña por defecto del código. Define LIGHTMATTER_ADMIN_PASSWORD (y LIGHTMATTER_ADMIN_USER).");
+    if admin_auth::password_missing() {
+        eprintln!("aviso: LIGHTMATTER_ADMIN_PASSWORD no está definida: el panel /admin queda cerrado. Defínela (y, si quieres, LIGHTMATTER_ADMIN_USER).");
     }
     let origin = seo::origin();
     let security_txt = format!(
