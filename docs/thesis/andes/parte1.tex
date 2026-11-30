@@ -596,19 +596,41 @@ Obs\'ervese que $\varepsilon_1<0$ no es un problema: solo significa $n<k$ (la on
 \paragraph{Caso límite: sin absorci\'on.}
 Si $\varepsilon_2=0$ y $\varepsilon_1>0$, entonces $|\hat\varepsilon|=\varepsilon_1$, y~\eqref{eq:nk-from-eps} da $n=\sqrt{\varepsilon_1}$ y $k=0$: el cl\'asico $n=\sqrt{\varepsilon}$ de un dieléctrico transparente. Es una buena se\~nal de que el resultado est\'a bien.
 
-\paragraph{Absorci\'on y ley de Beer.}
-En el paso~5 de la secci\'on anterior se vio que, si la onda viaja en $+z$, su amplitud lleva el factor $e^{-(\omega k/c)z}$.
-La intensidad es proporcional al cuadrado del m\'odulo del campo, as\'i que decae como
+\paragraph{Absorci\'on y ley de Beer, paso a paso.}
+Todo lo que sigue ocurre \emph{dentro} del medio, con $z$ medido desde la superficie hacia adentro; qu\'e parte de la luz se refleja al entrar es otro problema (la reflectividad, m\'as adelante).
+
+\emph{Paso A. Qu\'e le pasa a la amplitud.} Para una onda que avanza en $+z$, la secci\'on anterior dio
+\begin{equation}
+\mathbf{E}(z,t)=\mathbf{E}_0\,e^{i\omega(nz/c-t)}\,e^{-\omega k z/c}.
+\end{equation}
+El primer exponencial solo gira en el plano complejo: su m\'odulo es $1$ ($|e^{i\theta}|=1$ para $\theta$ real). Todo el cambio de tama\~no lo trae el segundo. Por tanto el \emph{m\'odulo} del campo es
+\begin{equation}
+|\mathbf{E}(z)|=|\mathbf{E}_0|\,e^{-\omega k z/c}.
+\end{equation}
+
+\emph{Paso B. De amplitud a intensidad.} Lo que mide un detector es la \emph{intensidad} $I$: la energ\'ia por segundo y por unidad de \'area que transporta la onda. En una onda electromagn\'etica esa potencia es proporcional al cuadrado de la amplitud del campo, $I\propto|\mathbf{E}|^{2}$ (en un mismo medio, con $n$ fijo, la constante de proporcionalidad no cambia al avanzar). Elevando el m\'odulo del paso~A al cuadrado, $\bigl(e^{-\omega kz/c}\bigr)^{2}=e^{-2\omega kz/c}$, y con $I_0=I(0)$:
 \begin{equation}
 I(z)=I_{0}\,e^{-2\omega k z/c}.
 \end{equation}
-La ley de Beer escribe $I(z)=I_{0}e^{-\alpha z}$ con $\alpha$ el coeficiente de absorci\'on (inverso de la distancia en que la intensidad cae a $1/e$). Comparando, $\alpha=2\omega k/c$.
-Con el n\'umero de onda $\tilde\nu=\omega/(2\pi c)$ (la frecuencia espectroscópica habitual, en cm$^{-1}$) se tiene $\omega=2\pi c\tilde\nu$ y
+\emph{Obs\'ervese que la intensidad decae el doble de r\'apido que la amplitud} (el factor $2$ en el exponente): es solo el cuadrado.
+
+\emph{Paso C. La ley de Beer y el coeficiente de absorci\'on $\alpha$.} Experimentalmente, la luz que atraviesa un espesor $z$ de material absorbente se atenúa como $I(z)=I_0e^{-\alpha z}$ (ley de Beer--Lambert), con $\alpha$ el \emph{coeficiente de absorci\'on}: tiene unidades de 1/longitud, y su inverso $\delta=1/\alpha$ es la profundidad a la que la intensidad cae a $1/e$ (aproximadamente el 37\,\% de $I_0$). Comparando los exponentes $-\alpha z=-2\omega kz/c$,
+\begin{equation}
+\label{eq:alpha-omega}
+\alpha=\frac{2\omega k}{c}.
+\end{equation}
+As\'i, la ley de Beer \emph{no es un postulado aparte}: es una consecuencia de que $k\neq0$, y $k$ sale de $\hat\varepsilon$. Medir $\alpha$ es medir $k$.
+
+\emph{Paso D. En las unidades de la espectroscop\'ia.} En espectroscop\'ia se da la frecuencia como n\'umero de onda $\tilde\nu=1/\lambda=\omega/(2\pi c)$, en cm$^{-1}$, con $\lambda$ la longitud de onda \emph{en el vac\'io}. Despejando $\omega=2\pi c\tilde\nu$ y sustituyendo en~\eqref{eq:alpha-omega}, la $c$ se cancela:
 \begin{equation}
 \label{eq:alpha}
-\alpha=\frac{2\,(2\pi c\tilde\nu)\,k}{c}=4\pi\tilde\nu\,k .
+\alpha=\frac{2\,(2\pi c\tilde\nu)\,k}{c}=4\pi\tilde\nu\,k=\frac{4\pi k}{\lambda}.
 \end{equation}
-Esta expresi\'on equivale a $\alpha=4\pi k/\lambda$, porque $\tilde\nu=1/\lambda$. Si $\tilde\nu$ est\'a en cm$^{-1}$, $\alpha$ queda en cm$^{-1}$.
+Si $\tilde\nu$ est\'a en cm$^{-1}$, $\alpha$ queda en cm$^{-1}$.
+
+\emph{Ejemplo num\'erico.} A $\tilde\nu=1000\ \mathrm{cm}^{-1}$ (infrarrojo medio) con $k=0{,}01$: $\alpha=4\pi\cdot1000\cdot0{,}01\approx126\ \mathrm{cm}^{-1}$. La profundidad de penetraci\'on es $\delta=1/\alpha\approx80\ \mu\mathrm{m}$. Una l\'amina de $100\ \mu\mathrm{m}$ deja pasar (sin contar reflexiones) $e^{-\alpha z}=e^{-1{,}26}\approx0{,}28$, es decir, el 28\,\% de la intensidad. Un valor de $k$ aparentemente \emph{muy peque\~no} ($0{,}01$) ya absorbe casi tres cuartas partes de la luz en una décima de mil\'imetro: por eso $k$ se grafica casi siempre en escala logar\'itmica.
+
+\emph{Relaci\'on con $\varepsilon_2$ y $\sigma_1$.} Como $\varepsilon_2=2nk$, se tiene $k=\varepsilon_2/(2n)$ y entonces $\alpha=\omega\varepsilon_2/(nc)=4\pi\sigma_1/(nc)$ (con $\varepsilon_2=4\pi\sigma_1/\omega$): la absorci\'on es proporcional a la conductividad real $\sigma_1$ (la parte disipativa) y m\'as d\'ebil si el \'indice $n$ es grande.
 
 \section{Conductividad \'optica desde la onda plana}
 
