@@ -70,6 +70,7 @@ $(\varepsilon_1,\varepsilon_2)$ construido por Kramers--Kronig reproduzca la mag
 \left(\frac{y_i-Q(\omega_i;\{A_k\},\varepsilon_\infty)}{\sigma_i}\right)^{2},
 \end{equation}
 sin abandonar Kramers--Kronig en ning\'un paso del ajuste.
+En el ajuste acoplado por Kramers--Kronig, $P_{\mathrm{negatividad}}$ no es un término de $\Phi$: la negatividad se impone como cota (sección~\ref{sec:pasividad}).
 Ese es el n\'ucleo del an\'alisis variacional restringido de Kuzmenko~\cite{constrained}, implementado en este trabajo.
 
 \section{Objetivos}
@@ -1015,10 +1016,62 @@ La aproximación es buena solo para $\omega$ lejos de $\omega_{\max}$; por eso c
 Si se mide un pico de absorción (un $\varepsilon_2$ grande en una banda), la relación \eqref{eq:kk1} dice que $\varepsilon_1$ tiene que subir a un lado del pico y bajar al otro. No se puede elegir $\varepsilon_1$ libremente. Eso es lo que hace útil la relación: restringe el ajuste.
 
 \section{Pasividad}
+\label{sec:pasividad}
 
-Un medio pasivo solo absorbe energía, así que $\varepsilon_2(\omega)\ge0$ en todas las frecuencias. Un $\varepsilon_2<0$ significaría que el material entrega energía a la luz (ganancia, como en un láser).
+\paragraph{La idea.}
+Un material \emph{pasivo} es el que no entrega energía neta a la luz: en el mejor de los casos la deja pasar, en el caso típico la absorbe. Matemáticamente, pasividad significa
+\begin{equation}
+\label{eq:pasiva}
+\varepsilon_2(\omega)\ \ge\ 0\qquad\text{para }\omega>0 .
+\end{equation}
+Esto importa porque Kramers--Kronig \emph{no lo garantiza}. Un par $(\varepsilon_1,\varepsilon_2)$ puede cumplir perfectamente las relaciones de la sección anterior y, aun así, tener $\varepsilon_2<0$ en una banda. Eso no viola la causalidad, pero describe un material que amplifica la luz (un láser). Por eso el ajuste tiene que imponer pasividad además de causalidad.
 
-En el ajuste se puede penalizar $\varepsilon_2$ negativa para no salir del dominio físico. Esa penalización es una regularización física, no un dato experimental adicional.
+\paragraph{Paso 1. Qué es la potencia que el campo entrega al material.}
+Para una carga que se mueve con velocidad $\mathbf{v}$ en un campo $\mathbf{E}$, la fuerza de Lorentz entrega potencia $q\mathbf{E}\cdot\mathbf{v}$. Para una densidad de corriente $\mathbf{J}$ (carga por volumen y velocidad), la potencia entregada por unidad de volumen es
+\begin{equation}
+p(t)=\mathbf{J}(t)\cdot\mathbf{E}(t).
+\end{equation}
+Si $p>0$, el campo entrega energía al material (se absorbe). Si $p<0$, el material devuelve energía al campo. Un medio pasivo cumple $p\ge0$ en promedio.
+
+\paragraph{Paso 2. Promedio sobre un ciclo.}
+Un campo real armónico es $\mathbf{E}(t)=\operatorname{Re}\bigl(\mathbf{E}_0e^{-i\omega t}\bigr)$, y la corriente que produce ese campo es $\mathbf{J}(t)=\operatorname{Re}\bigl(\hat\sigma\,\mathbf{E}_0e^{-i\omega t}\bigr)$, con $\hat\sigma=\sigma_1+i\sigma_2$ la conductividad compleja. Una cuenta de dummies basta para el promedio. Si $a$ y $b$ son dos números complejos, $\operatorname{Re}(ae^{-i\omega t})=|a|\cos(\omega t-\arg a)$, y el promedio sobre un periodo de un producto de dos cosenos de la misma frecuencia es
+\[
+\big\langle |a|\cos(\omega t-\arg a)\,|b|\cos(\omega t-\arg b)\big\rangle=\tfrac12|a||b|\cos(\arg a-\arg b)=\tfrac12\operatorname{Re}(a\,b^{*}).
+\]
+Con $a=\hat\sigma\mathbf{E}_0$ y $b=\mathbf{E}_0$ (el producto escalar de vectores se hace igual, componente a componente) se obtiene
+\begin{equation}
+\langle p\rangle=\tfrac12\operatorname{Re}(\hat\sigma)\,|\mathbf{E}_0|^{2}=\tfrac12\sigma_1|\mathbf{E}_0|^{2}.
+\end{equation}
+La parte que absorbe es la real de $\hat\sigma$, $\sigma_1$. La parte imaginaria $\sigma_2$ no entrega ni absorbe energía en promedio: es la parte reactiva.
+
+\paragraph{Paso 3. Se traduce a $\varepsilon_2$.}
+Por la relación del capítulo~2, $\varepsilon_2=4\pi\sigma_1/\omega$, es decir $\sigma_1=\omega\varepsilon_2/(4\pi)$. Sustituyendo,
+\begin{equation}
+\langle p\rangle=\frac{\omega\,\varepsilon_2(\omega)}{8\pi}\,|\mathbf{E}_0|^{2}.
+\end{equation}
+Como $|\mathbf{E}_0|^{2}>0$ y $\omega>0$, el signo de la potencia absorbida es el signo de $\varepsilon_2$. Pasividad $\langle p\rangle\ge0$ equivale a~\eqref{eq:pasiva}.
+Con la relación $\varepsilon_2=2nk$ de la sección~2.6 y $n>0$, también equivale a $k\ge0$: la onda se atenúa y no crece.
+
+\paragraph{Ejemplo de comprobación.}
+El oscilador de Lorentz del capítulo~3 tiene $\varepsilon_2=\dfrac{\omega_p^{2}\,\gamma\omega}{(\omega_0^{2}-\omega^{2})^{2}+\gamma^{2}\omega^{2}}$. El numerador es positivo para $\omega>0$ y el denominador también: el oscilador es pasivo para todo $\omega$. Un valor negativo, por ejemplo $\varepsilon_2=-0{,}2$ en una frecuencia dada, daría $\langle p\rangle<0$ en esa frecuencia: el material entregaría energía a la luz.
+
+\paragraph{Paso 4. Causalidad y pasividad son cosas distintas.}
+Las relaciones de Kramers--Kronig salen de la causalidad. Un láser con inversión de población es causal (su respuesta viene después del campo), así que cumple KK, pero no es pasivo. Por eso la pasividad es una hipótesis adicional sobre el material, no una consecuencia de KK. El análisis necesita las dos: causal (para que $\varepsilon_1$ salga de $\varepsilon_2$) y pasivo (para que $\varepsilon_2$ sea físicamente absorbente).
+
+\paragraph{Paso 5. Cómo se impone en el ajuste.}
+Con la base triangular del capítulo~4, $\varepsilon_2(\omega)=\sum_kA_k\Lambda_k(\omega)$. Cada $\Lambda_k$ vale $1$ en su ancla $\omega_k$ y $0$ en las demás, así que $\varepsilon_2(\omega_k)=A_k$. Entre anclas $\varepsilon_2$ es lineal a trozos. Por tanto, en el modelo sin colas:
+\[
+\varepsilon_2(\omega)\ge0\ \text{para todo }\omega\quad\Longleftrightarrow\quad A_k\ge0\ \text{para todo }k .
+\]
+Imponer pasividad en las anclas equivale a imponer $A_k\ge0$. Hay dos formas de hacerlo en la aplicación:
+\begin{itemize}[leftmargin=*]
+\item \textbf{Cota (ajuste acoplado por Kramers--Kronig).} El control $\lambda_->0$ (por defecto $100$) enciende una cota en el paso del Levenberg--Marquardt: $\varepsilon_2\ge0$ en las anclas. No es un término de $\Phi$ y no pesa el $\chi^{2}$. Es un interruptor, no una penalización con peso ajustable.
+\item \textbf{Penalización (ajuste directo de $\varepsilon_2$).} Aquí sí entra un término $P_-=\lambda_-\sum_i\min\!\bigl(0,\varepsilon_2(\omega_i)\bigr)^{2}$ en $\Phi$.
+\end{itemize}
+La diferencia importa: una penalización puede dejar residuos negativos pequeños cuando compite con los datos; una cota, no.
+
+\paragraph{Qué no es.}
+La pasividad no es un dato experimental. Es una hipótesis física sobre el material, y se puede equivocar: un espectro con ruido o con una resta de fondo mal hecha puede dar $\varepsilon_2<0$ por error, y la cota lo forzaría a cero sin avisar. La aplicación avisa cuando hay datos bajo cero con el control encendido: en ese caso el castigo no deja que el ajuste baje ahí, y el aviso sugiere poner el control en $0$ si el valle es real. Por eso, después de un ajuste conviene revisar si los datos crudos tenían valores negativos de $\varepsilon_2$ o de $\mathrm{Im}\,(1/\hat\varepsilon)$, y si la cota se activó en puntos donde el espectro no lo justifica.
 
 \section{Resumen de la cadena}
 
@@ -1029,6 +1082,7 @@ En el ajuste se puede penalizar $\varepsilon_2$ negativa para no salir del domin
 \item \textbf{Partes real e imaginaria}: $F(-\omega)=F^{*}(\omega)$ y dos ecuaciones acopladas.
 \item \textbf{Plegado}: \eqref{eq:kk1} y \eqref{eq:kk2}, con el término de conductor.
 \item \textbf{Ventana}: $\varepsilon_\infty$ es la constante de la cola que la ventana no ve (eq.~\eqref{eq:eps1-window}).
+\item \textbf{Pasividad}: $\varepsilon_2\ge0$ es una hipótesis física extra, no una consecuencia de KK (sección~\ref{sec:pasividad}).
 \end{enumerate}
 
 
