@@ -510,78 +510,105 @@ Elevar~\eqref{eq:N-def} al cuadrado y usar~\eqref{eq:q2-eps} da, sin nada m\'as,
 \label{eq:N2-eps}
 \hat N^{2}(\omega)=\frac{c^{2}q^{2}}{\omega^{2}}=\hat\varepsilon(\omega).
 \end{equation}
-Se eligi\'o $\hat N$ precisamente para que esta relaci\'on quede as\'i de simple. Hay dos ra\'ices cuadradas posibles de $\hat\varepsilon$; se toma la de $k\ge0$ para que, con la convenci\'on $e^{-i\omega t}$, la onda que avanza hacia $+z$ se atenúe y no crezca. En un medio pasivo esto coincide con $\varepsilon_2\ge0$, como se ver\'a abajo.
+Se eligi\'o $\hat N$ precisamente para que esta relaci\'on quede as\'i de simple. Hay dos ra\'ices cuadradas posibles de $\hat\varepsilon$ (una es la opuesta de la otra); se toma la de parte real positiva, $n\ge0$, que describe la onda avanzando hacia $+z$. En un medio pasivo esa ra\'iz tiene adem\'as $k\ge0$ (porque $\varepsilon_2\ge0$), de modo que, con la convenci\'on $e^{-i\omega t}$, la onda se atenúa y no crece, como se ver\'a en la secci\'on siguiente.
 
 \section{De \texorpdfstring{$\hat N^{2}=\hat\varepsilon$}{N2=eps} a los par\'ametros \texorpdfstring{$n$}{n} y \texorpdfstring{$k$}{k}}
 
-Se parte de $\hat N=n+ik$ y de $\hat N^{2}=\hat\varepsilon$ (ec.~\eqref{eq:N2-eps}, v\'alida con $\mu=1$). Entonces
+\paragraph{Qu\'e se quiere.} La funci\'on dieléctrica $\hat\varepsilon=\varepsilon_1+i\varepsilon_2$ es lo que el material \emph{es}; el \'indice $\hat N=n+ik$ es lo que la luz \emph{hace} en \'el (qu\'e tan r\'apido avanza la fase, cu\'anto se atenúa). Esta secci\'on pasa de uno a otro con \'algebra de n\'umeros complejos. Se parte de lo ya demostrado:
 \begin{equation}
-n(\omega)+ik(\omega)=\sqrt{\hat\varepsilon(\omega)}
-\qquad\Longrightarrow\qquad
-(n+ik)^{2}=\varepsilon_1+i\varepsilon_2.
+\hat N=n+ik,\qquad \hat N^{2}=\hat\varepsilon\quad(\text{ec.~\eqref{eq:N2-eps}, v\'alida con }\mu=1),
 \end{equation}
-Aqu\'i $n$ (\'indice de refracci\'on) fija la velocidad de fase $v=c/n$;
-$k$ (coeficiente de extinci\'on) fija cu\'anto se aten\'ua la amplitud al avanzar.
+donde $n,k,\varepsilon_1,\varepsilon_2$ son todos n\'umeros \emph{reales}. Entonces
+\begin{equation}
+(n+ik)^{2}=\varepsilon_1+i\varepsilon_2 .
+\end{equation}
+Recu\'erdese qu\'e significa cada letra: $n$ fija la velocidad de fase $v=c/n$; $k$ (coeficiente de extinci\'on) fija cu\'anto se atenúa la amplitud al avanzar.
 
-\paragraph{Igualdad de partes real e imaginaria.}
-Desarrollando $(n+ik)^{2}$ con $i^{2}=-1$,
+\paragraph{Paso 1. Se desarrolla el cuadrado.}
+Con $(a+b)^{2}=a^{2}+2ab+b^{2}$ aplicado a $a=n$, $b=ik$, y usando $i^{2}=-1$:
 \begin{equation}
-(n^{2}-k^{2})+i(2nk)=\varepsilon_1+i\varepsilon_2.
+(n+ik)^{2}=n^{2}+2ink+i^{2}k^{2}=(n^{2}-k^{2})+i\,(2nk).
 \end{equation}
-Igualando parte real con parte real y parte imaginaria con parte imaginaria,
+
+\paragraph{Paso 2. Se iguala parte real con parte real y parte imaginaria con parte imaginaria.}
+Una igualdad entre n\'umeros complejos son \emph{dos} igualdades entre n\'umeros reales (dos n\'umeros complejos son iguales solo si coinciden sus partes real e imaginaria). Como $n,k,\varepsilon_1,\varepsilon_2$ son reales, de $(n^{2}-k^{2})+i(2nk)=\varepsilon_1+i\varepsilon_2$ se lee
 \begin{equation}
 \label{eq:eps-nk}
 \varepsilon_1=n^{2}-k^{2},\qquad
 \varepsilon_2=2nk.
 \end{equation}
+Esto ya es una respuesta: dadas $n$ y $k$, se obtienen $\varepsilon_1$ y $\varepsilon_2$. Falta el camino inverso, que es el que usa el an\'alisis (se ajusta $\hat\varepsilon$ y se quiere $n$ y $k$).
 
-\paragraph{Despeje de $n(\omega)$ y $k(\omega)$.}
-Se calcula primero
+\paragraph{Paso 3. Se aísla $n$ y $k$.}
+Hay dos ecuaciones con dos incógnitas, pero la segunda mezcla $n$ y $k$ en un producto. El truco es construir una tercera combinación que sea sencilla. Se eleva al cuadrado cada ecuación de~\eqref{eq:eps-nk} y se suman:
 \begin{align}
 \varepsilon_1^{2}+\varepsilon_2^{2}
-&=(n^{2}-k^{2})^{2}+(2nk)^{2}
-=n^{4}-2n^{2}k^{2}+k^{4}+4n^{2}k^{2}\\
+&=(n^{2}-k^{2})^{2}+(2nk)^{2}\\
+&=n^{4}-2n^{2}k^{2}+k^{4}+4n^{2}k^{2}\\
 &=n^{4}+2n^{2}k^{2}+k^{4}
 =(n^{2}+k^{2})^{2}.
 \end{align}
-La ra\'iz cuadrada positiva da $n^{2}+k^{2}=|\hat\varepsilon|$, con $|\hat\varepsilon|=\sqrt{\varepsilon_1^{2}+\varepsilon_2^{2}}$.
-Sumando $n^{2}+k^{2}=|\hat\varepsilon|$ con $n^{2}-k^{2}=\varepsilon_1$ (se cancela $k^{2}$),
+(En el segundo paso se desarrolla $(n^{2}-k^{2})^{2}=n^{4}-2n^{2}k^{2}+k^{4}$; en el tercero, $-2n^{2}k^{2}+4n^{2}k^{2}=+2n^{2}k^{2}$; el resultado es el cuadrado de una suma.) Como $n^{2}+k^{2}\ge0$, se toma la ra\'iz cuadrada positiva:
+\begin{equation}
+n^{2}+k^{2}=\sqrt{\varepsilon_1^{2}+\varepsilon_2^{2}}\equiv|\hat\varepsilon| .
+\end{equation}
+Es el m\'odulo de $\hat\varepsilon$ (su distancia al origen en el plano complejo). Ahora hay dos ecuaciones sencillas:
+\[
+n^{2}+k^{2}=|\hat\varepsilon|,\qquad n^{2}-k^{2}=\varepsilon_1 .
+\]
+\emph{Sumándolas}, $k^{2}$ se cancela:
 \begin{equation}
 2n^{2}=|\hat\varepsilon|+\varepsilon_1
 \qquad\Longrightarrow\qquad
-n(\omega)=\sqrt{\frac{|\hat\varepsilon|+\varepsilon_1}{2}}.
+n^{2}=\frac{|\hat\varepsilon|+\varepsilon_1}{2}.
 \end{equation}
-Restando $n^{2}-k^{2}=\varepsilon_1$ a $n^{2}+k^{2}=|\hat\varepsilon|$ (se cancela $n^{2}$),
+\emph{Restándolas} (la primera menos la segunda), $n^{2}$ se cancela:
 \begin{equation}
 2k^{2}=|\hat\varepsilon|-\varepsilon_1
 \qquad\Longrightarrow\qquad
-|k(\omega)|=\sqrt{\frac{|\hat\varepsilon|-\varepsilon_1}{2}}.
+k^{2}=\frac{|\hat\varepsilon|-\varepsilon_1}{2}.
 \end{equation}
-El signo de $k$ se elige igual al de $\varepsilon_2$ para que $\varepsilon_2=2nk$ se cumpla:
+Los dos lados derechos son siempre $\ge0$, porque $|\hat\varepsilon|\ge|\varepsilon_1|$. Eso garantiza que $n$ y $k$ salen reales, como se supuso.
+
+\paragraph{Paso 4. Los signos.}
+Al tomar raíz cuadrada queda una ambigüedad de signo en cada una; se resuelve as\'i:
+\begin{itemize}[leftmargin=*]
+\item Para $n$ se toma la raíz positiva, $n\ge0$. Es la elecci\'on de la ra\'iz de $\hat\varepsilon$ con parte real positiva (la otra ra\'iz es $-\hat N$, que describe la misma onda viajando al rev\'es).
+\item Para $k$, la ecuaci\'on $\varepsilon_2=2nk$ obliga a que $k$ tenga el signo de $\varepsilon_2$ (con $n>0$).
+\end{itemize}
+Resumiendo,
 \begin{equation}
 \label{eq:nk-from-eps}
-n=\sqrt{\frac{|\varepsilon|+\varepsilon_1}{2}},\qquad
+n=\sqrt{\frac{|\hat\varepsilon|+\varepsilon_1}{2}},\qquad
 k=\begin{cases}
-\sqrt{\dfrac{|\varepsilon|-\varepsilon_1}{2}},&\varepsilon_2\ge 0,\\[4pt]
--\sqrt{\dfrac{|\varepsilon|-\varepsilon_1}{2}},&\varepsilon_2<0,
+\sqrt{\dfrac{|\hat\varepsilon|-\varepsilon_1}{2}},&\varepsilon_2\ge 0,\\[4pt]
+-\sqrt{\dfrac{|\hat\varepsilon|-\varepsilon_1}{2}},&\varepsilon_2<0,
 \end{cases}
 \end{equation}
-con $|\varepsilon|=\sqrt{\varepsilon_1^{2}+\varepsilon_2^{2}}$.
-En un medio pasivo, $\varepsilon_2\ge 0$ y por tanto $k\ge 0$.
+con $|\hat\varepsilon|=\sqrt{\varepsilon_1^{2}+\varepsilon_2^{2}}$.
+En un medio pasivo (que solo absorbe energ\'ia, no la entrega) $\varepsilon_2\ge 0$ y por tanto $k\ge 0$: la onda se atenúa. Con $k<0$ la onda crecer\'ia, lo que corresponder\'ia a un medio con ganancia (un láser); en un s\'olido ordinario no ocurre, y si un espectro medido da $\varepsilon_2<0$ en alg\'un punto, es ruido o error.
+
+\paragraph{Comprobaci\'on con n\'umeros.}
+\emph{Un caso con $\varepsilon_1>0$:} $\hat\varepsilon=3+4i$. Entonces $|\hat\varepsilon|=\sqrt{9+16}=5$, $n=\sqrt{(5+3)/2}=2$, $k=\sqrt{(5-3)/2}=1$. Se verifica: $(2+i)^{2}=4+4i-1=3+4i$.
+\emph{Un caso con $\varepsilon_1<0$ (t\'ipico de un metal bajo su frecuencia de plasma):} $\hat\varepsilon=-3+4i$. $|\hat\varepsilon|=5$, $n=\sqrt{(5-3)/2}=1$, $k=\sqrt{(5+3)/2}=2$. Se verifica: $(1+2i)^{2}=1+4i-4=-3+4i$.
+Obs\'ervese que $\varepsilon_1<0$ no es un problema: solo significa $n<k$ (la onda se atenúa m\'as de lo que oscila), porque $\varepsilon_1=n^{2}-k^{2}$.
+
+\paragraph{Caso límite: sin absorci\'on.}
+Si $\varepsilon_2=0$ y $\varepsilon_1>0$, entonces $|\hat\varepsilon|=\varepsilon_1$, y~\eqref{eq:nk-from-eps} da $n=\sqrt{\varepsilon_1}$ y $k=0$: el cl\'asico $n=\sqrt{\varepsilon}$ de un dieléctrico transparente. Es una buena se\~nal de que el resultado est\'a bien.
 
 \paragraph{Absorci\'on y ley de Beer.}
-Si la onda viaja en $+z$, su amplitud lleva el factor $e^{-(\omega k/c)z}$.
-La intensidad (cuadrado del m\'odulo del campo) decae como
+En el paso~5 de la secci\'on anterior se vio que, si la onda viaja en $+z$, su amplitud lleva el factor $e^{-(\omega k/c)z}$.
+La intensidad es proporcional al cuadrado del m\'odulo del campo, as\'i que decae como
 \begin{equation}
 I(z)=I_{0}\,e^{-2\omega k z/c}.
 \end{equation}
-La ley de Beer escribe $I(z)=I_{0}e^{-\alpha z}$. Por tanto $\alpha=2\omega k/c$.
-Con el n\'umero de onda $\tilde\nu=\omega/(2\pi c)$ expresado en cm$^{-1}$
-(y, de forma equivalente, $\alpha=4\pi k/\lambda$ con $\lambda$ en el mismo sistema de unidades),
+La ley de Beer escribe $I(z)=I_{0}e^{-\alpha z}$ con $\alpha$ el coeficiente de absorci\'on (inverso de la distancia en que la intensidad cae a $1/e$). Comparando, $\alpha=2\omega k/c$.
+Con el n\'umero de onda $\tilde\nu=\omega/(2\pi c)$ (la frecuencia espectroscópica habitual, en cm$^{-1}$) se tiene $\omega=2\pi c\tilde\nu$ y
 \begin{equation}
 \label{eq:alpha}
-\alpha=4\pi\tilde\nu\,k.
+\alpha=\frac{2\,(2\pi c\tilde\nu)\,k}{c}=4\pi\tilde\nu\,k .
 \end{equation}
+Esta expresi\'on equivale a $\alpha=4\pi k/\lambda$, porque $\tilde\nu=1/\lambda$. Si $\tilde\nu$ est\'a en cm$^{-1}$, $\alpha$ queda en cm$^{-1}$.
 
 \section{Conductividad \'optica desde la onda plana}
 
