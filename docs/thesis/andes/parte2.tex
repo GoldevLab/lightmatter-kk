@@ -22,7 +22,7 @@ donde $\Lambda_k$ vale $1$ en la ancla $\omega_k$, cae linealmente a $0$ en las 
 0,&\text{fuera de ese intervalo.}
 \end{cases}
 \end{equation}
-El t\'ermino $\varepsilon_{2,\mathrm{D}}$ es el fondo Drude de Kuzmenko. En esta implementaci\'on vale cero.
+El t\'ermino $\varepsilon_{2,\mathrm{D}}$ es un fondo opcional que el m\'etodo de Kuzmenko reserva para la respuesta de portadores libres de un metal (tipo Drude). En esta implementaci\'on no se usa y vale cero.
 Los par\'ametros libres son las alturas $A_k$ (y, cuando procede, $\varepsilon_\infty$).
 
 La parte real se obtiene por Kramers--Kronig \emph{exacta} de esa parametrizaci\'on:

@@ -817,40 +817,6 @@ La funci\'on de p\'erdida de energ\'ia
 resalta modos longitudinales y el plasm\'on.
 Un $\varepsilon_\infty$ demasiado bajo infla artificialmente esta magnitud porque $|1/\varepsilon|$ crece.
 
-\section{Procesos \'opticos en el s\'olido}
-
-En distintos rangos espectrales dominan mecanismos distintos~\cite{MarkFox,Ashcroft}:
-\begin{itemize}[leftmargin=*]
-\item infrarrojo lejano y medio: fonones y portadores libres (Drude);
-\item visible y ultravioleta cercano: transiciones interbanda, excitones;
-\item energ\'ias a\'un mayores: contribuciones que, vistas desde una ventana limitada, se aglomeran en $\varepsilon_\infty$.
-\end{itemize}
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.88\textwidth]{procesosopticos.png}
-\caption{Clasificaci\'on esquem\'atica de procesos \'opticos seg\'un la escala de energ\'ia.}
-\label{fig:procesos}
-\end{figure}
-
-En el modelo de Drude, un electr\'on de carga $-e$ y masa efectiva $m^*$ responde al campo con una fuerza de amortiguamiento proporcional a la velocidad. Para un campo $E(t)=E_0e^{-i\omega t}$, la ecuaci\'on de movimiento es
-\begin{equation}
-m^*\ddot{x}+m^*\gamma\dot{x}=-eE_0e^{-i\omega t},
-\end{equation}
-donde $\gamma$ es la tasa de amortiguamiento. Buscamos una soluci\'on de la misma frecuencia, $x(t)=x_0e^{-i\omega t}$. Sustituirla en la ecuaci\'on da $m^*(-\omega^2-i\gamma\omega)x_0=-eE_0$, y por tanto $x_0=eE_0/[m^*(\omega^2+i\gamma\omega)]$.
-Si hay $N_e$ electrones por unidad de volumen, la polarizaci\'on es $P=-N_e e x$. Al usar $\varepsilon=\varepsilon_\infty+4\pi P/E$ y definir $\omega_p^2=4\pi N_e e^2/m^*$, la respuesta queda
-\begin{equation}
-\hat\varepsilon_{\mathrm{D}}(\omega)=\varepsilon_\infty-\frac{\omega_p^2}{\omega^2+i\gamma\omega}.
-\end{equation}
-Para separar sus partes, multiplicamos numerador y denominador por $\omega^2-i\gamma\omega$; el denominador resultante es $\omega^4+\gamma^2\omega^2$. As\'i se obtienen las expresiones
-\begin{align}
-\label{eq:drude}
-\varepsilon_{2,\mathrm{D}}&=\frac{\omega_p^{2}\gamma\omega}{\omega^{4}+\gamma^{2}\omega^{2}},\\
-\varepsilon_{1,\mathrm{D}}&=\varepsilon_\infty-\frac{\omega_p^{2}\omega^{2}}{\omega^{4}+\gamma^{2}\omega^{2}},
-\end{align}
-que describen el fondo de portadores libres en un metal.
-Kuzmenko permite restar ese fondo antes de ajustar los tri\'angulos~\cite{constrained}. Esta implementaci\'on no lo ofrece: $\varepsilon_{2,\mathrm{D}}=0$ y las anclas describen todo el espectro.
-
 
 \chapter{Causalidad y relaciones Kramers--Kronig}
 \label{ch:kk}
