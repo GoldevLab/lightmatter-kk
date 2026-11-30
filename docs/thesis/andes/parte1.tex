@@ -821,86 +821,215 @@ Un $\varepsilon_\infty$ demasiado bajo infla artificialmente esta magnitud porqu
 \chapter{Causalidad y relaciones Kramers--Kronig}
 \label{ch:kk}
 
+\section{La idea en una frase}
+
+Un material no puede responder a la luz antes de que la luz llegue. Esa obviedad, escrita con matemáticas, impone una relación rígida entre la parte que \emph{absorbe} ($\varepsilon_2$) y la parte que \emph{dispersa} ($\varepsilon_1$): si se conoce una de ellas en todas las frecuencias, la otra queda determinada. Este capítulo deduce esa relación en pasos cortos. La cadena completa es
+\[
+\text{causalidad}\ \Rightarrow\ \text{analiticidad arriba}\ \Rightarrow\ \text{fórmula de Cauchy}\ \Rightarrow\ \text{partes real e imaginaria}\ \Rightarrow\ \text{solo frecuencias positivas}.
+\]
+Cada eslabón se justifica en su sección. No hace falta saber análisis complejo avanzado: basta con la fórmula de Cauchy, que se explica desde cero.
+
 \section{De la respuesta temporal a la frecuencia}
 
-En respuesta lineal, la polarizaci\'on en el instante $t$ depende de los campos presentes y pasados:
+\paragraph{Paso 1. La polarización es una suma de todo el pasado.}
+En el instante $t$, la polarización $\mathbf{P}(t)$ depende de los campos que llegaron antes (y en ese instante). Cada instante anterior $t'$ aporta una contribución proporcional al campo $\mathbf{E}(t')$, pesada por una función de respuesta $\chi(t-t')$ que dice cuánto recuerda el material un impulso que llegó hace $t-t'$:
 \begin{equation}
 \mathbf{P}(t)=\int_{-\infty}^{t}\chi(t-t')\,\mathbf{E}(t')\,dt'.
 \end{equation}
-Al definir el retardo $\tau=t-t'$, la causalidad se expresa como $\chi(\tau)=0$ para $\tau<0$, y la integral se puede escribir
-\begin{equation}
-\mathbf{P}(t)=\int_{0}^{\infty}\chi(\tau)\,\mathbf{E}(t-\tau)\,d\tau.
-\end{equation}
-Para un campo arm\'onico $\mathbf{E}(t)=\mathbf{E}_0e^{-i\omega t}$, sustituir $\mathbf{E}(t-\tau)=\mathbf{E}_0e^{-i\omega t}e^{i\omega\tau}$ muestra que la respuesta ocurre a la misma frecuencia y que la susceptibilidad es
-\begin{equation}
-\hat\chi(\omega)=\int_{0}^{\infty}\chi(\tau)e^{i\omega\tau}\,d\tau,
-\qquad \hat\varepsilon(\omega)=1+4\pi\hat\chi(\omega).
-\end{equation}
-Si se extiende la frecuencia a $z=\omega+i\eta$, con $\eta>0$, el integrando contiene el factor $e^{-\eta\tau}$. Bajo la condici\'on f\'isica de que la respuesta no crezca sin l\'imite, la integral converge y $\hat\varepsilon(z)-1$ es anal\'itica en el semiplano superior.
+La integral es, en esencia, una suma continua de contribuciones: una por cada $t'$ del pasado.
 
-Sea $F(\omega)=\hat\varepsilon(\omega)-1$. Si $F$ tiende a cero a alta frecuencia y no tiene un polo en el origen, el teorema integral de Cauchy aplicado a un contorno en el semiplano superior da, sobre el eje real,
+\paragraph{Paso 2. Causalidad: $\chi(\tau)=0$ para $\tau<0$.}
+La integral solo mira $t'\le t$, pero la misma regla se puede escribir de otra forma. Si se define $\tau=t-t'$ (el tiempo transcurrido desde el impulso), el pasado corresponde a $\tau\ge0$. Como el material no puede responder antes de recibir el campo, la función de respuesta se anula para $\tau<0$. Eso permite extender la integral a todos los $t'$ sin cambiar el resultado: los $t'>t$ aportan cero.
+
+\paragraph{Paso 3. Cambio de variable.}
+Con $t'=t-\tau$ se tiene $dt'=-d\tau$. Los límites cambian así: cuando $t'=-\infty$, $\tau=+\infty$; cuando $t'=t$, $\tau=0$. El signo menos de $dt'=-d\tau$ invierte los límites y los dos signos se cancelan:
+\begin{equation}
+\mathbf{P}(t)=\int_{0}^{\infty}\chi(\tau)\,\mathbf{E}(t-\tau)\,d\tau .
+\end{equation}
+Ahora la integral es sobre el tiempo transcurrido, que es lo que se quiere para la causalidad.
+
+\paragraph{Paso 4. Un campo armónico.}
+Para $\mathbf{E}(t)=\mathbf{E}_0e^{-i\omega t}$ se tiene $\mathbf{E}(t-\tau)=\mathbf{E}_0e^{-i\omega(t-\tau)}=\mathbf{E}_0e^{-i\omega t}\,e^{i\omega\tau}$. El factor $e^{-i\omega t}$ no depende de $\tau$, así que sale de la integral:
+\begin{equation}
+\mathbf{P}(t)=\hat\chi(\omega)\,\mathbf{E}(t)
+\qquad\text{con}\qquad
+\hat\chi(\omega)=\int_{0}^{\infty}\chi(\tau)\,e^{i\omega\tau}\,d\tau .
+\end{equation}
+Un campo a frecuencia $\omega$ produce una polarización a la misma frecuencia: el material solo cambia la amplitud y la fase. Con $\mathbf{D}=\mathbf{E}+4\pi\mathbf{P}=\hat\varepsilon\,\mathbf{E}$ se obtiene $\hat\varepsilon(\omega)=1+4\pi\hat\chi(\omega)$.
+
+\paragraph{Paso 5. Por qué $\hat\varepsilon$ es analítica en el semiplano superior.}
+Se reemplaza $\omega$ por un número complejo $z=\omega+i\eta$ con $\eta>0$. El factor del integrando se vuelve
+\[
+e^{iz\tau}=e^{i\omega\tau}\,e^{-\eta\tau},
+\]
+que decae exponencialmente en $\tau$. Si la respuesta del material no crece sin límite (el material olvida los impulsos viejos), la integral converge para todo $\eta>0$. Entonces $\hat\chi(z)$ está definida en todo el semiplano superior $\operatorname{Im}z>0$ y es derivable allí: se dice que es \emph{analítica} arriba. Sin esta hipótesis física la integral podría divergir y todo el argumento caería.
+
+\section{Por qué aparecen integrales (y no sumas)}
+
+Las sumas que aparecen en el capítulo~\ref{ch:variacional} son finitas, y las integrales de este capítulo son exactas. Hay tres razones para que la teoría use integrales:
+\begin{enumerate}[leftmargin=*]
+\item \textbf{El espectro es continuo.} $\varepsilon(\omega)$ está definida para todo $\omega$ real, y $\chi(\tau)$ depende de un tiempo continuo. Una suma sobre frecuencias sueltas sería una aproximación.
+\item \textbf{La causalidad es una condición sobre todo el eje.} La fórmula de Cauchy (sección siguiente) da el valor de $\varepsilon$ en una frecuencia como promedio de su valor en \emph{todas} las demás. Ese promedio es una integral.
+\item \textbf{Las sumas del análisis son discretizaciones.} La $\chi^{2}$ suma sobre los $N$ datos medidos, y el modelo suma sobre $M$ triángulos: $\varepsilon_2=\sum_k A_k\Lambda_k$. Cada triángulo $\Lambda_k$ es un $\varepsilon_2$ concreto, y su parte real se obtiene con la misma integral de este capítulo:
+\begin{equation}
+K_k(\omega)=\frac{2}{\pi}\,\mathcal{P}\!\int_{0}^{\infty}\frac{x\,\Lambda_k(x)}{x^{2}-\omega^{2}}\,dx,
+\qquad
+\varepsilon_1(\omega)=\varepsilon_\infty+\sum_k A_k K_k(\omega).
+\end{equation}
+Es decir: la suma finita del capítulo~\ref{ch:variacional} está hecha de integrales. La forma cerrada con $G(x,y)$ de ese capítulo es la evaluación analítica de estas $K_k$, así que no hay que integrar numéricamente en cada iteración.
+\end{enumerate}
+
+\section{La fórmula de Cauchy, paso a paso}
+
+Sea $F(\omega)=\hat\varepsilon(\omega)-1$. Se supone:
+\begin{itemize}[leftmargin=*]
+\item (i) $F$ es analítica en el semiplano superior (sección anterior);
+\item (ii) $F\to0$ cuando $|\omega|\to\infty$ (a alta frecuencia el material no responde);
+\item (iii) $F$ es regular en $\omega=0$. Un conductor no la cumple (su $\varepsilon_2$ tiene un término $\propto1/\omega$); se trata aparte al final de la sección siguiente.
+\end{itemize}
+
+\paragraph{Paso 1. Un contorno cerrado.}
+Se toma el eje real, de $-R$ a $R$, y se cierra con un semicírculo grande de radio $R$ en el semiplano superior. El punto $\omega$ está sobre el eje real, así que se da un rodeo: un semicírculo pequeño de radio $\delta$ \emph{por encima} de $\omega$. Así $\omega$ queda fuera de la región encerrada. Dentro del contorno, $F(z)/(z-\omega)$ no tiene singularidades, así que la integral sobre el contorno cerrado es cero (teorema de Cauchy):
+\[
+\oint\frac{F(z)}{z-\omega}\,dz=0.
+\]
+
+\paragraph{Paso 2. El arco grande no aporta.}
+Sobre el semicírculo de radio $R$, $|F(z)/(z-\omega)|\le M/R^{2}$ para $R$ grande (porque $F\to0$), y su longitud es $\pi R$. La contribución está acotada por $\pi M/R\to0$.
+
+\paragraph{Paso 3. El semicírculo pequeño da un término $-i\pi F(\omega)$.}
+Sobre el semicírculo de radio $\delta$, $F(z)/(z-\omega)\approx F(\omega)/(z-\omega)$. Al recorrerlo de $\omega-\delta$ a $\omega+\delta$ por encima, el ángulo de $z-\omega$ va de $\pi$ a $0$: la integral vale $F(\omega)\int_{\pi}^{0}i\,d\theta=-i\pi F(\omega)$.
+
+\paragraph{Paso 4. Se junta todo.}
+La integral sobre el eje real, sin el entorno de $\omega$, es el valor principal de Cauchy $\mathcal{P}$. Sumando los tres términos y dividiendo por $i\pi$:
 \begin{equation}
 \label{eq:cauchy-F}
-F(\omega)=\frac{1}{i\pi}\,\mathcal{P}\!\int_{-\infty}^{\infty}\frac{F(\omega')}{\omega'-\omega}\,d\omega'.
+F(\omega)=\frac{1}{i\pi}\,\mathcal{P}\!\int_{-\infty}^{\infty}\frac{F(\omega')}{\omega'-\omega}\,d\omega' .
 \end{equation}
-La respuesta temporal es real, por lo que $F(-\omega)=F^*(\omega)$: la parte real $F_1$ es par y la imaginaria $F_2$ es impar. Multiplicar~\eqref{eq:cauchy-F} por $i$ y separar partes real e imaginaria produce las formas bilaterales
+El valor principal $\mathcal{P}$ significa: se excluye un entorno simétrico de $\omega'=\omega$ de radio $\varepsilon\to0$ y se toma el límite. Es necesario porque el denominador se anula en $\omega'=\omega$.
+
+\paragraph{Ejemplo de comprobación.}
+El oscilador de Lorentz $\hat\varepsilon=1+\dfrac{\omega_p^{2}}{\omega_0^{2}-\omega^{2}-i\gamma\omega}$ cumple (i)--(iii): sus polos son $\omega=\pm\sqrt{\omega_0^{2}-\gamma^{2}/4}-i\gamma/2$, con parte imaginaria negativa, así que $F$ es analítica en el semiplano superior; y $F\to0$ cuando $\omega\to\infty$. Por tanto la fórmula \eqref{eq:cauchy-F} debe cumplirse, y el capítulo la usa con esa garantía.
+
+\section{Partes real e imaginaria}
+
+\paragraph{Paso 1. Multiplicar por $i$.}
+Como $1/i=-i$, multiplicar \eqref{eq:cauchy-F} por $i$ quita el denominador $i\pi$:
+\[
+iF(\omega)=\frac{1}{\pi}\,\mathcal{P}\!\int_{-\infty}^{\infty}\frac{F(\omega')}{\omega'-\omega}\,d\omega' .
+\]
+
+\paragraph{Paso 2. Simetría de la respuesta real.}
+Como $\chi(\tau)$ es real (un material no responde con números imaginarios en el tiempo), $\hat\chi(-\omega)$ es el conjugado de $\hat\chi(\omega)$: el integrando de $\hat\chi(-\omega)$ es el conjugado del de $\hat\chi(\omega)$. Por tanto
+\[
+F(-\omega)=F(\omega)^{*}.
+\]
+Escribiendo $F=F_1+iF_2$ con $F_1$ y $F_2$ reales, esto dice que $F_1$ es \emph{par} ($F_1(-\omega)=F_1(\omega)$) y $F_2$ es \emph{impar} ($F_2(-\omega)=-F_2(\omega)$).
+
+\paragraph{Paso 3. Separar partes.}
+El lado derecho de $iF$ tiene el denominador $\omega'-\omega$ real, así que su parte real es la integral de $F_1$ y su parte imaginaria la de $F_2$. Como $iF=iF_1-F_2$, igualando partes real e imaginaria:
 \begin{align}
-F_1(\omega)&=\frac{1}{\pi}\,\mathcal{P}\!\int_{-\infty}^{\infty}\frac{F_2(\omega')}{\omega'-\omega}\,d\omega',\\
-F_2(\omega)&=-\frac{1}{\pi}\,\mathcal{P}\!\int_{-\infty}^{\infty}\frac{F_1(\omega')}{\omega'-\omega}\,d\omega'.
+-F_2(\omega)&=\frac{1}{\pi}\,\mathcal{P}\!\int_{-\infty}^{\infty}\frac{F_1(\omega')}{\omega'-\omega}\,d\omega',\\
+F_1(\omega)&=\frac{1}{\pi}\,\mathcal{P}\!\int_{-\infty}^{\infty}\frac{F_2(\omega')}{\omega'-\omega}\,d\omega'.
 \end{align}
-Al usar la paridad, se agrupan las contribuciones de $+\omega'$ y $-\omega'$. Para $F_1$, los denominadores se combinan como
+Cada parte se obtiene de la otra. Esto es lo que se llama un \emph{par de Kramers--Kronig}: conocer $F_2$ en todo el eje determina $F_1$, y viceversa.
+
+\section{Solo frecuencias positivas}
+
+En el laboratorio se mide $\varepsilon$ para $\omega>0$. Las integrales anteriores van de $-\infty$ a $+\infty$, así que hay que plegarlas.
+
+\paragraph{Paso 1. Partir la integral.}
+Para $F_1$, se parte en $\omega'<0$ y $\omega'>0$. En la parte negativa se cambia $\omega'=-x$ con $x>0$, y se usa que $F_2$ es impar, $F_2(-x)=-F_2(x)$:
+\[
+\int_{-\infty}^{0}\frac{F_2(\omega')}{\omega'-\omega}\,d\omega'
+=\int_{0}^{\infty}\frac{-F_2(x)}{-x-\omega}\,dx
+=\int_{0}^{\infty}\frac{F_2(x)}{x+\omega}\,dx .
+\]
+Sumando con la parte positiva (que ya está en la variable $x$):
+\[
+F_1(\omega)=\frac{1}{\pi}\,\mathcal{P}\!\int_{0}^{\infty}F_2(x)\left[\frac{1}{x-\omega}+\frac{1}{x+\omega}\right]dx .
+\]
+
+\paragraph{Paso 2. Combinar los denominadores.}
+Se usa $\frac{1}{x-\omega}+\frac{1}{x+\omega}=\frac{(x+\omega)+(x-\omega)}{x^{2}-\omega^{2}}=\frac{2x}{x^{2}-\omega^{2}}$. Así aparece la relación de frecuencias positivas para $\varepsilon_1$:
 \begin{equation}
-\frac{1}{\omega'-\omega}+\frac{1}{\omega'+\omega}=\frac{2\omega'}{(\omega')^{2}-\omega^{2}},
-\end{equation}
-y el factor $2$ convierte la integral bilateral en una sobre $[0,\infty)$. As\'i se obtienen las relaciones de frecuencia positiva
-\begin{align}
 \label{eq:kk1}
 \varepsilon_1(\omega)-1
-&=\frac{2}{\pi}\,\mathcal{P}\!\int_{0}^{\infty}
-\frac{x\,\varepsilon_2(x)}{x^{2}-\omega^{2}}\,dx,\\
+=\frac{2}{\pi}\,\mathcal{P}\!\int_{0}^{\infty}\frac{x\,\varepsilon_2(x)}{x^{2}-\omega^{2}}\,dx .
+\end{equation}
+Esta es la forma que se usa en el análisis: a partir de $\varepsilon_2$ medida (o modelada) para $\omega>0$, se obtiene $\varepsilon_1$.
+
+\paragraph{Paso 3. Lo mismo para $\varepsilon_2$.}
+Para $F_2$ se procede igual, pero $F_1$ es par: la parte negativa da $-\int_0^\infty F_1(x)/(x+\omega)\,dx$, y la combinación de denominadores es
+$\frac{1}{x-\omega}-\frac{1}{x+\omega}=\frac{2\omega}{x^{2}-\omega^{2}}$. Resulta
+\begin{equation}
 \label{eq:kk2}
-\varepsilon_2(\omega)
-&=-\frac{2\omega}{\pi}\,\mathcal{P}\!\int_{0}^{\infty}
-\frac{\varepsilon_1(x)-1}{x^{2}-\omega^{2}}\,dx
-+\frac{4\pi\sigma_{\mathrm{dc}}}{\omega}.
-\end{align}
-El t\'ermino $4\pi\sigma_{\mathrm{dc}}/\omega$ se separa cuando hay conductividad continua: representa la contribuci\'on de baja frecuencia de un conductor, con $\sigma_{\mathrm{dc}}=\sigma_1(0)$. El s\'imbolo $\mathcal{P}$ indica valor principal de Cauchy; es necesario porque el denominador se anula en $x=\omega$.
-En la pr\'actica del an\'alisis variacional se usa~\eqref{eq:kk1} (o su forma con $\varepsilon_\infty$ en una ventana finita) para construir $\varepsilon_1$ desde el modelo de $\varepsilon_2$; la ecuaci\'on~\eqref{eq:kk2} sirve como comprobaci\'on y como recordatorio de que un conductor exige tratar el polo en $\omega=0$.
+\varepsilon_2(\omega)=-\frac{2\omega}{\pi}\,\mathcal{P}\!\int_{0}^{\infty}\frac{\varepsilon_1(x)-1}{x^{2}-\omega^{2}}\,dx+\frac{4\pi\sigma_{\mathrm{dc}}}{\omega}.
+\end{equation}
 
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.82\textwidth]{learn-kk.jpg}
-\caption{Un pico de absorci\'on en $\varepsilon_2$ fija la forma dispersiva de $\varepsilon_1$: no son dos ajustes independientes.}
-\label{fig:kk-pair}
-\end{figure}
+\paragraph{El término de conductor.}
+Un metal tiene conductividad continua, $\sigma_1(0)=\sigma_{\mathrm{dc}}\neq0$. Entonces $\varepsilon_2$ se comporta como $4\pi\sigma_{\mathrm{dc}}/\omega$ cerca de $\omega=0$, y eso rompe la hipótesis (iii) de la fórmula de Cauchy. La solución estándar es separar ese término y añadirlo al final, como en \eqref{eq:kk2}. Este término \emph{no cambia} $\varepsilon_1$: su contribución a \eqref{eq:kk1} es
+\[
+\frac{2}{\pi}\,\mathcal{P}\!\int_{0}^{\infty}\frac{x}{x^{2}-\omega^{2}}\cdot\frac{4\pi\sigma_{\mathrm{dc}}}{x}\,dx
+=8\sigma_{\mathrm{dc}}\,\mathcal{P}\!\int_{0}^{\infty}\frac{dx}{x^{2}-\omega^{2}}=0 .
+\]
+La última igualdad se comprueba con una primitiva: $\int\frac{dx}{x^2-\omega^2}=\frac{1}{2\omega}\ln\left|\frac{x-\omega}{x+\omega}\right|$. Al evaluar en $0$, en $\infty$ y alrededor de $x=\omega$ con el valor principal, las dos contribuciones que quedan se cancelan.
 
-\section{Ventana experimental y \texorpdfstring{$\varepsilon_\infty$}{epsilon infinito}}
+\section{La ventana finita y $\varepsilon_\infty$}
 
-La integral Kramers--Kronig requiere, en principio, todo el eje.
-En la pr\'actica se escribe
+La integral de Kramers--Kronig necesita todo el eje, pero el experimento solo cubre $[\omega_{\min},\omega_{\max}]$. Se parte la integral en tres trozos: bajo $\omega_{\min}$, dentro de la ventana y sobre $\omega_{\max}$.
+
+\paragraph{La cola de altas frecuencias es casi constante.}
+Para $\omega$ bien por debajo de $\omega_{\max}$ y $x>\omega_{\max}$, se tiene $x^{2}-\omega^{2}\approx x^{2}$, así que $\frac{x}{x^{2}-\omega^{2}}\approx\frac{1}{x}$. La contribución de la cola es entonces
+\[
+\frac{2}{\pi}\int_{\omega_{\max}}^{\infty}\frac{\varepsilon_2(x)}{x}\,dx ,
+\]
+que \emph{no depende de $\omega$}. Una constante no se puede medir dentro de la ventana, así que se absorbe en un parámetro: $\varepsilon_\infty$. Esa es la razón de que $\varepsilon_\infty$ aparezca como término libre en
 \begin{equation}
 \label{eq:eps1-window}
 \varepsilon_1(\omega)
 =\varepsilon_\infty
 +\frac{2}{\pi}\,\mathcal{P}\!\int_{\omega_{\min}}^{\omega_{\max}}
 \frac{x\,\varepsilon_2(x)}{x^{2}-\omega^{2}}\,dx
-+\text{(colas)},
++\text{(colas bajas)} .
 \end{equation}
-donde $\varepsilon_\infty$ recoge la contribuci\'on de altas frecuencias no medidas.
-Interpretaci\'on operativa:
+La aproximación es buena solo para $\omega$ lejos de $\omega_{\max}$; por eso conviene que la ventana sea amplia.
+
+\paragraph{Qué hacer con $\varepsilon_\infty$ en la práctica.}
 \begin{itemize}[leftmargin=*]
-\item si el usuario fija $\varepsilon_\infty$, ese valor se respeta;
-\item si se mide $n$ o $\varepsilon_1$, $\varepsilon_\infty$ puede ajustarse junto con las alturas de $\varepsilon_2$;
-\item si se mide $R$ y $\varepsilon_\infty$ no se da, puede estimarse del extremo de alta frecuencia asumiendo $k$ peque\~no:
-$n=(1+\sqrt{R})/(1-\sqrt{R})$, $\varepsilon_\infty=n^{2}$;
-\item si se mide $k$, $\alpha$ o $T$, la magnitud no fija $\varepsilon_\infty$; el valor por defecto~$1$ reproduce bien $\alpha$ y $k$, pero no necesariamente $n$ ni $R$.
+\item Si el usuario fija $\varepsilon_\infty$, ese valor se respeta.
+\item Si se mide $n$ o $\varepsilon_1$, $\varepsilon_\infty$ puede ajustarse junto con las alturas de $\varepsilon_2$.
+\item Si se mide $R$ y $\varepsilon_\infty$ no se da, puede estimarse del extremo de alta frecuencia asumiendo $k$ pequeño: $n=(1+\sqrt{R})/(1-\sqrt{R})$, $\varepsilon_\infty=n^{2}$ (sección~\ref{ch:marco}).
+\item Si se mide $k$, $\alpha$ o $T$, la magnitud no fija $\varepsilon_\infty$. El valor por defecto $1$ reproduce bien $\alpha$ y $k$, pero no necesariamente $n$ ni $R$.
 \end{itemize}
+
+\section{Qué significa todo esto en una figura}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\textwidth]{learn-kk.jpg}
+\caption{Un pico de absorción en $\varepsilon_2$ fija la forma dispersiva de $\varepsilon_1$: no son dos ajustes independientes.}
+\label{fig:kk-pair}
+\end{figure}
+
+Si se mide un pico de absorción (un $\varepsilon_2$ grande en una banda), la relación \eqref{eq:kk1} dice que $\varepsilon_1$ tiene que subir a un lado del pico y bajar al otro. No se puede elegir $\varepsilon_1$ libremente. Eso es lo que hace útil la relación: restringe el ajuste.
 
 \section{Pasividad}
 
-Un medio pasivo exige $\varepsilon_2(\omega)\ge 0$.
-En el ajuste se puede penalizar $\varepsilon_2$ negativa para no abandonar el dominio f\'isico.
-Esa penalizaci\'on es una regularizaci\'on f\'isica, no un dato experimental adicional.
+Un medio pasivo solo absorbe energía, así que $\varepsilon_2(\omega)\ge0$ en todas las frecuencias. Un $\varepsilon_2<0$ significaría que el material entrega energía a la luz (ganancia, como en un láser).
+
+En el ajuste se puede penalizar $\varepsilon_2$ negativa para no salir del dominio físico. Esa penalización es una regularización física, no un dato experimental adicional.
+
+\section{Resumen de la cadena}
+
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Causalidad}: $\chi(\tau)=0$ para $\tau<0$ (sección 1).
+\item \textbf{Analiticidad}: $\hat\varepsilon$ no tiene singularidades en el semiplano superior (sección 1).
+\item \textbf{Cauchy}: $F=\frac{1}{i\pi}\mathcal{P}\!\int\frac{F(\omega')}{\omega'-\omega}d\omega'$ (eq.~\eqref{eq:cauchy-F}).
+\item \textbf{Partes real e imaginaria}: $F(-\omega)=F^{*}(\omega)$ y dos ecuaciones acopladas.
+\item \textbf{Plegado}: \eqref{eq:kk1} y \eqref{eq:kk2}, con el término de conductor.
+\item \textbf{Ventana}: $\varepsilon_\infty$ es la constante de la cola que la ventana no ve (eq.~\eqref{eq:eps1-window}).
+\end{enumerate}
 
 
 \chapter*{Seminario I\\Respuesta \'optica lineal y la funci\'on diel\'ectrica}
