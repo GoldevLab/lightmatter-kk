@@ -6,7 +6,7 @@ Borrador de trabajo, no es una propuesta cerrada. Teoría y cálculo numérico; 
 
 El análisis variacional de la tesis supone que la respuesta del medio cumple Kramers–Kronig (KK) en su forma estándar: $\varepsilon_1$ se obtiene de $\varepsilon_2$ con la transformada de valor principal y $n(\omega)$ es analítica en el semiplano superior.
 
-En un fondo curvo, el vacío de QED tiene una respuesta efectiva que depende de la curvatura. Hollowood y Shore (JHEP 2008) muestran que, en ese caso, la forma estándar de KK puede fallar porque aparecen cortes en el plano complejo de $\omega$ ligados a puntos conjugados de las geodésicas nulas. Su resultado no implica violación de causalidad: el límite de alta frecuencia de la fase es $c$.
+En un fondo curvo, el vacío de QED tiene una respuesta efectiva que depende de la curvatura. Hollowood y Shore (JHEP 2008) muestran que, en ese caso, la forma estándar de KK puede fallar porque aparecen cortes en el plano complejo de $\omega$ ligados a puntos conjugados de las geodésicas nulas. Que eso signifique violar la microcausalidad es discutido en el propio artículo y lo matizan (un cálculo fuera de la capa de masas mueve el corte a la zona causalmente segura); el límite de alta frecuencia de la fase es $c$.
 
 **Pregunta central:** si la respuesta del vacío curvo viola la forma estándar de KK, ¿qué le pasa a un análisis KK-restringido que la asume? ¿Deja una señal detectable en el residuo del ajuste, o la absorbe en la reconstrucción?
 
@@ -21,7 +21,7 @@ Esa pregunta es exactamente la que el método de la tesis no puede responder hoy
   $$k^2 - \tfrac{2b}{m^2}R_{\mu\lambda}k^\mu k^\lambda + \tfrac{8c}{m^2}R_{\mu\nu\lambda\rho}k^\mu k^\lambda a^\nu a^\rho = 0$$
   La polarización $a^\nu$ aparece explícitamente: hay birrefringencia gravitacional.
 - **Límite de alta frecuencia:** el frente de onda viaja a $c$ (gr-qc/0302116; Hollowood–Shore).
-- **Forma de KK que falla:** la que relaciona solo $\mathrm{Im}\,n$ con $\mathrm{Re}\,n$ (la ecuación 6.12 de Hollowood–Shore). La forma que sí vale incluye la discontinuidad de $n$ a través de los cortes.
+- **Forma de KK que falla:** la que relaciona solo $\mathrm{Im}\,n$ con $\mathrm{Re}\,n$ (la regla de suma estándar; en Hollowood–Shore, arXiv:0707.2303, sección 6 y ec. 92, la integral de contorno recibe la contribución de las singularidades del eje imaginario, que dan el déficit $-\alpha R/(36\pi m^2)$ en el caso conformemente plano). El mecanismo es la pérdida de analiticidad en el semiplano superior, no la de la analiticidad real.
 
 ## 3. Hipótesis
 
@@ -39,7 +39,7 @@ Cada hipótesis es falsable con un experimento numérico concreto.
 - Entregable: script en Python y tabla de control contra la literatura.
 
 **Fase 2: respuesta sintética con y sin cortes (6–8 semanas).**
-- Generar $n(\omega)$ para dos casos: uno que cumple KK estándar y otro con la discontinuidad de Hollowood–Shore en el modelo de plano de onda.
+- Generar $n(\omega)$ para dos casos: uno que cumple KK estándar y otro con la discontinuidad de Hollowood–Shore en el modelo de plano de onda (hecho en el repositorio curvo-lab, módulo `hs`, para QED escalar).
 - Usar la geometría del caso más simple disponible en el artículo (sección 7 de JHEP 2008/12/091) como fuente.
 - Entregable: pares $(\varepsilon_1,\varepsilon_2)$ sintéticos y su forma en $\omega$.
 
@@ -67,4 +67,4 @@ Cada hipótesis es falsable con un experimento numérico concreto.
 2. *Causality and Superluminal Light*, arXiv gr-qc/0302116. Verificar autores.
 3. *Quantum Gravitational Optics*, arXiv gr-qc/0304059. Verificar autores.
 4. T. Hollowood y G. M. Shore, *The causal structure of QED in curved spacetime: analyticity and the refractive index*, JHEP 2008/12/091. doi:10.1088/1126-6708/2008/12/091
-5. T. Hollowood y G. M. Shore, *The Refractive Index of Curved Spacetime: the Fate of Causality in QED*, Nucl. Phys. B (2008). Verificar volumen y páginas.
+5. T. Hollowood y G. M. Shore, *The Refractive Index of Curved Spacetime: the Fate of Causality in QED*, Nucl. Phys. B 795 (2008) 138–171, arXiv:0707.2303.
