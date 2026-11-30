@@ -132,26 +132,78 @@ En el vac\'io, con densidad de carga $\rho$ y densidad de corriente $\mathbf{J}$
 La primera es la ley de Gauss el\'ectrica; la segunda afirma la ausencia de monopolos magn\'eticos;
 la tercera es la ley de Faraday; la cuarta es la ley de Amp\`ere--Maxwell.
 
-Si no hay fuentes ($\rho=0$, $\mathbf{J}=0$), al tomar el rotacional de Faraday y usar
-$\nabla\times(\nabla\times\mathbf{E})=\nabla(\nabla\cdot\mathbf{E})-\nabla^{2}\mathbf{E}$
-junto con $\nabla\cdot\mathbf{E}=0$ y Amp\`ere, se obtiene la ecuaci\'on de onda en el vac\'io
+\paragraph{Qué dice cada ecuación, en palabras.}
+\begin{itemize}[leftmargin=*]
+\item \emph{Gauss eléctrica}: las cargas son las fuentes del campo eléctrico (las líneas de $\mathbf{E}$ nacen en cargas positivas y mueren en negativas).
+\item \emph{Gauss magnética}: las líneas de $\mathbf{B}$ no tienen principio ni fin; siempre se cierran.
+\item \emph{Faraday}: un campo magnético que cambia en el tiempo crea un campo eléctrico que gira a su alrededor.
+\item \emph{Ampère--Maxwell}: una corriente crea un campo magnético que gira a su alrededor, y también lo crea un campo eléctrico que cambia en el tiempo.
+\end{itemize}
+
+\paragraph{De dónde sale el término $\tfrac{1}{c}\,\partial\mathbf{E}/\partial t$ (la «corriente de desplazamiento»).}
+No es un adorno: es lo que hace que las ecuaciones sean coherentes con la conservación de la carga. Se ve en tres pasos.
+
+\emph{Paso 1. La ley de Ampère original.} Antes de Maxwell, la cuarta ecuación era solo $\nabla\times\mathbf{B}=\frac{4\pi}{c}\mathbf{J}$.
+Se le aplica la divergencia. La divergencia de un rotacional es siempre cero, $\nabla\cdot(\nabla\times\mathbf{B})=0$, así que
+\begin{equation}
+0=\frac{4\pi}{c}\,\nabla\cdot\mathbf{J}\qquad\Longrightarrow\qquad\nabla\cdot\mathbf{J}=0 .
+\end{equation}
+
+\emph{Paso 2. Eso contradice la conservación de la carga.} La carga no se crea ni se destruye: la que hay dentro de un volumen solo cambia si fluye a través de su superficie. En forma local, es la ecuación de continuidad
+\begin{equation}
+\label{eq:continuidad}
+\frac{\partial\rho}{\partial t}+\nabla\cdot\mathbf{J}=0 .
+\end{equation}
+Si las cargas cambian con el tiempo (por ejemplo, un condensador que se está cargando) $\partial\rho/\partial t\neq0$ y entonces $\nabla\cdot\mathbf{J}\neq0$: la ley de Ampère original daría $0\neq0$. Hay que corregirla.
+
+\emph{Paso 3. La corrección.} Se añade a Ampère un término desconocido $\mathbf{X}$: $\nabla\times\mathbf{B}=\frac{4\pi}{c}\mathbf{J}+\mathbf{X}$. Al tomar la divergencia debe quedar cero:
+\begin{equation}
+0=\frac{4\pi}{c}\,\nabla\cdot\mathbf{J}+\nabla\cdot\mathbf{X}.
+\end{equation}
+Se usa la continuidad $\nabla\cdot\mathbf{J}=-\partial\rho/\partial t$ y la ley de Gauss $\rho=\nabla\cdot\mathbf{E}/4\pi$:
+\begin{equation}
+\frac{4\pi}{c}\nabla\cdot\mathbf{J}
+=-\frac{4\pi}{c}\frac{\partial\rho}{\partial t}
+=-\frac{1}{c}\frac{\partial(\nabla\cdot\mathbf{E})}{\partial t}
+=-\nabla\cdot\!\left(\frac{1}{c}\frac{\partial\mathbf{E}}{\partial t}\right).
+\end{equation}
+Por tanto $\nabla\cdot\mathbf{X}=\nabla\cdot\big(\tfrac{1}{c}\partial_t\mathbf{E}\big)$, y la elección más sencilla es $\mathbf{X}=\frac{1}{c}\,\partial\mathbf{E}/\partial t$, que es la cuarta ecuación de arriba. La coherencia con la carga fija la divergencia de $\mathbf{X}$; que $\mathbf{X}$ sea exactamente eso lo confirma el experimento: es lo que permite que existan las ondas electromagnéticas con velocidad $c$ (más abajo).
+
+\textbf{Imagen del condensador.} Entre las placas de un condensador que se carga no pasa ninguna carga, pero el campo $\mathbf{E}$ entre ellas crece. Ese $\partial\mathbf{E}/\partial t$ hace el papel de corriente: es la que «cierra el circuito» para el campo magnético.
+
+\paragraph{De Faraday y Ampère a la ecuación de onda en el vacío, sin saltarse nada.}
+Sin fuentes ($\rho=0$, $\mathbf{J}=0$):
+\begin{enumerate}[leftmargin=*]
+\item Se toma el rotacional de la ley de Faraday. Como las derivadas espaciales y la temporal se pueden intercambiar,
+\[
+\nabla\times(\nabla\times\mathbf{E})=-\frac{1}{c}\frac{\partial}{\partial t}\,(\nabla\times\mathbf{B}).
+\]
+\item Se sustituye $\nabla\times\mathbf{B}=\frac{1}{c}\partial_t\mathbf{E}$ (Ampère sin corriente):
+\[
+\nabla\times(\nabla\times\mathbf{E})=-\frac{1}{c^{2}}\frac{\partial^{2}\mathbf{E}}{\partial t^{2}}.
+\]
+\item Se usa la identidad vectorial $\nabla\times(\nabla\times\mathbf{E})=\nabla(\nabla\cdot\mathbf{E})-\nabla^{2}\mathbf{E}$. Como $\nabla\cdot\mathbf{E}=0$ (Gauss sin cargas), solo queda $-\nabla^{2}\mathbf{E}$.
+\emph{Comprobación con un ejemplo:} si $\mathbf{E}=E_x(z)\,\hat{\mathbf{x}}$, entonces $\nabla\times\mathbf{E}=\partial_zE_x\,\hat{\mathbf{y}}$ y $\nabla\times(\nabla\times\mathbf{E})=-\partial_z^{2}E_x\,\hat{\mathbf{x}}=-\nabla^{2}\mathbf{E}$.
+\item Igualando los pasos 2 y 3 y cambiando el signo a ambos lados:
+\end{enumerate}
 \begin{equation}
 \label{eq:onda-vacio}
 \nabla^{2}\mathbf{E}-\frac{1}{c^{2}}\frac{\partial^{2}\mathbf{E}}{\partial t^{2}}=0.
 \end{equation}
-Una onda plana $\mathbf{E}=\mathbf{E}_{0}\,e^{i(qz-\omega t)}$ la cumple si $q=\pm\omega/c$:
-la velocidad de fase es $c$ y el \'indice de refracci\'on del vac\'io es~$1$.
+Sin el término de desplazamiento en Ampère, el paso 2 daría $\nabla\times(\nabla\times\mathbf{E})=0$ y no habría ondas: \emph{la luz existe gracias a ese término}.
+
+Una onda plana $\mathbf{E}=\mathbf{E}_{0}\,e^{i(qz-\omega t)}$ cumple $\partial_z^{2}\mapsto-q^{2}$ y $\partial_t^{2}\mapsto-\omega^{2}$, de modo que \eqref{eq:onda-vacio} se reduce a $-q^{2}+\omega^{2}/c^{2}=0$, es decir $q=\pm\omega/c$:
+la velocidad de fase es $c$ y el índice de refracción del vacío es~$1$.
 
 \section{Del vac\'io al medio: polarizaci\'on y corriente}
 
 Un s\'olido no est\'a vac\'io: contiene \'atomos, electrones ligados y, en metales o semiconductores dopados, electrones libres.
 Como hay much\'isimos \'atomos y la luz \'optica o infrarroja tiene longitudes de onda mucho mayores que la distancia entre ellos, no se sigue a cada electr\'on por separado: se promedia su efecto y se trabaja con campos macrosc\'opicos~\cite{Jackson,electrodynamics}.
 
-Al llegar el campo el\'ectrico $\mathbf{E}$ ocurren dos contribuciones principales:
+Al llegar el campo el\'ectrico $\mathbf{E}$ ocurren dos cosas distintas:
 \begin{itemize}[leftmargin=*]
-\item \textbf{Polarizaci\'on} $\mathbf{P}$: los electrones ligados se desplazan un poco respecto al n\'ucleo y forman dipolos el\'ectricos.
-Si $\mathbf{P}$ cambia con el tiempo, ese movimiento equivale a una corriente de polarizaci\'on $\partial\mathbf{P}/\partial t$.
-\item \textbf{Corriente de conducci\'on} $\mathbf{J}_{\mathrm{cond}}$: los electrones libres se mueven.
+\item \textbf{Las cargas ligadas se estiran} (polarizaci\'on $\mathbf{P}$): los electrones ligados se desplazan un poco respecto al n\'ucleo y forman dipolos el\'ectricos.
+\item \textbf{Las cargas libres se mueven} (corriente de conducci\'on $\mathbf{J}_{\mathrm{cond}}$).
 En la aproximaci\'on de Ohm (respuesta lineal local),
 \begin{equation}
 \label{eq:ohm}
@@ -159,29 +211,82 @@ En la aproximaci\'on de Ohm (respuesta lineal local),
 \end{equation}
 donde $\sigma_1$ es la conductividad \'optica real (disipativa).
 \end{itemize}
-En \'optica de s\'olidos no ferromagn\'eticos la respuesta magn\'etica del material es d\'ebil frente a la el\'ectrica, as\'i que se toma permeabilidad $\mu=1$ y por tanto $\mathbf{B}=\mathbf{H}$.
+En \'optica de s\'olidos no ferromagn\'eticos la respuesta magn\'etica del material es d\'ebil frente a la el\'ectrica, as\'i que se toma permeabilidad $\mu=1$ y por tanto $\mathbf{B}=\mathbf{H}$ (en general $\mathbf{H}=\mathbf{B}-4\pi\mathbf{M}$ con $\mathbf{M}$ la magnetizaci\'on; aqu\'i $\mathbf{M}\approx0$).
 
-Se separa la densidad de carga en libre $\rho_{\mathrm{lib}}$ y ligada $\rho_{\mathrm{lig}}$,
-y la corriente en libre $\mathbf{J}_{\mathrm{lib}}$ (que incluye $\mathbf{J}_{\mathrm{cond}}$) y de polarizaci\'on.
-La polarizaci\'on macrosc\'opica $\mathbf{P}$ (momento dipolar por unidad de volumen) define la carga ligada
+La idea de esta secci\'on es una sola: \emph{las ecuaciones del vac\'o siguen valiendo}, pero hay que contar \emph{todas} las cargas y corrientes, incluidas las que el propio material crea. Despu\'es se agrupa lo que el material hace en un campo auxiliar, $\mathbf{D}$. Se hace en siete pasos.
+
+\paragraph{Paso 1. Qu\'e es $\mathbf{P}$.}
+Un \'atomo neutro, sin campo, tiene su carga negativa centrada sobre la positiva. Con $\mathbf{E}$, la nube electr\'onica se corre una distancia $\mathbf{x}$ diminuta y el \'atomo se vuelve un dipolo $\mathbf{p}=q\mathbf{x}$.
+La polarizaci\'on es el momento dipolar por unidad de volumen: si hay $N$ dipolos por unidad de volumen, $\mathbf{P}=N\mathbf{p}$.
+
+\paragraph{Paso 2. La polarizaci\'on deja carga ligada: $\rho_{\mathrm{lig}}=-\nabla\cdot\mathbf{P}$.}
+Si $\mathbf{P}$ es uniforme, dentro del material cada carga positiva tiene al lado una negativa y todo se cancela; solo quedan cargas sin pareja en las superficies. Si $\mathbf{P}$ cambia de un punto a otro, la cancelaci\'on falla tambi\'en por dentro.
+Para contarlo, se toma un volumen $V$ con superficie cerrada $S$. Al estirarse los dipolos, la carga positiva que cruza $S$ hacia afuera es $\oint_S\mathbf{P}\cdot d\mathbf{S}$, as\'i que la carga neta que queda dentro es
 \begin{equation}
+Q_{\mathrm{lig}}=-\oint_S\mathbf{P}\cdot d\mathbf{S}=-\int_V\nabla\cdot\mathbf{P}\,dV
+\quad\Longrightarrow\quad
 \rho_{\mathrm{lig}}=-\nabla\cdot\mathbf{P}.
 \end{equation}
-La ley de Gauss del vac\'io, $\nabla\cdot\mathbf{E}=4\pi(\rho_{\mathrm{lib}}+\rho_{\mathrm{lig}})$,
-se reescribe entonces como
-\begin{equation}
-\nabla\cdot\bigl(\mathbf{E}+4\pi\mathbf{P}\bigr)=4\pi\rho_{\mathrm{lib}}.
-\end{equation}
+(El signo menos: si $\mathbf{P}$ sale por la superficie, salen cargas positivas y dentro queda un exceso de negativas.)
+El segundo paso usa el teorema de la divergencia.
 
-\paragraph{Por qu\'e aparece $\mathbf{D}$.}
-Para no escribir por separado el campo en el vac\'io y el efecto de estirar dipolos ($\mathbf{P}$), se define el desplazamiento el\'ectrico
+\paragraph{Paso 3. Si $\mathbf{P}$ cambia, hay una corriente: $\mathbf{J}_{\mathrm{pol}}=\partial\mathbf{P}/\partial t$.}
+Es el eslab\'on que m\'as se suele dar por hecho. Hay dos maneras de verlo, y coinciden.
+
+\emph{(a) Directa.} Las cargas ligadas, al desplazarse, \emph{se mueven}, y carga en movimiento es corriente. Para $N$ cargas $q$ por unidad de volumen con velocidad $\mathbf{v}=\dot{\mathbf{x}}$, la densidad de corriente es $\mathbf{J}=Nq\mathbf{v}$. Pero $\mathbf{P}=Nq\mathbf{x}$, as\'i que derivando respecto al tiempo $\partial\mathbf{P}/\partial t=Nq\dot{\mathbf{x}}=\mathbf{J}$.
+
+\emph{(b) Por conservaci\'on de la carga.} La carga ligada tambi\'en cumple la ecuaci\'on de continuidad~\eqref{eq:continuidad}, $\partial_t\rho_{\mathrm{lig}}+\nabla\cdot\mathbf{J}_{\mathrm{pol}}=0$. Con el paso~2,
+\[
+-\nabla\cdot\frac{\partial\mathbf{P}}{\partial t}+\nabla\cdot\mathbf{J}_{\mathrm{pol}}=0
+\quad\Longrightarrow\quad
+\mathbf{J}_{\mathrm{pol}}=\frac{\partial\mathbf{P}}{\partial t}.
+\]
+Esta corriente existe \emph{solo mientras $\mathbf{P}$ cambia}: un dipolo congelado no genera corriente.
+
+\paragraph{Paso 4. Cargas y corrientes totales.}
+Se separan en libres (las que uno controla o conduce: $\rho_{\mathrm{lib}}$, $\mathbf{J}_{\mathrm{lib}}$, que incluye $\mathbf{J}_{\mathrm{cond}}$) y ligadas:
+\begin{equation}
+\rho=\rho_{\mathrm{lib}}+\rho_{\mathrm{lig}}=\rho_{\mathrm{lib}}-\nabla\cdot\mathbf{P},
+\qquad
+\mathbf{J}=\mathbf{J}_{\mathrm{lib}}+\frac{\partial\mathbf{P}}{\partial t}.
+\end{equation}
+Las ecuaciones de Maxwell del vac\'o~\eqref{eq:maxwell-vac} valen con estas $\rho$ y $\mathbf{J}$ totales.
+
+\paragraph{Paso 5. Gauss: aparece $\mathbf{D}$.}
+Se sustituye $\rho$ en $\nabla\cdot\mathbf{E}=4\pi\rho$:
+\[
+\nabla\cdot\mathbf{E}=4\pi\rho_{\mathrm{lib}}-4\pi\nabla\cdot\mathbf{P}
+\;\Longrightarrow\;
+\nabla\cdot\bigl(\mathbf{E}+4\pi\mathbf{P}\bigr)=4\pi\rho_{\mathrm{lib}}.
+\]
+La combinaci\'on que aparece se bautiza desplazamiento el\'ectrico:
 \begin{equation}
 \label{eq:D-def}
 \mathbf{D}\equiv\mathbf{E}+4\pi\mathbf{P},
+\qquad\text{de modo que}\qquad
+\nabla\cdot\mathbf{D}=4\pi\rho_{\mathrm{lib}}.
 \end{equation}
-de modo que $\nabla\cdot\mathbf{D}=4\pi\rho_{\mathrm{lib}}$.
-La corriente de polarizaci\'on $\partial\mathbf{P}/\partial t$ se agrupa con $\partial\mathbf{E}/\partial t$ dentro de $\partial\mathbf{D}/\partial t$.
-La ley de Amp\`ere--Maxwell macrosc\'opica queda entonces
+$\mathbf{D}$ no es un campo nuevo: es $\mathbf{E}$ m\'as la parte de la respuesta del material que ya se ha contado como carga ligada. Su ventaja es que su fuente son solo las cargas libres.
+
+\paragraph{Paso 6. Amp\`ere: de d\'onde sale $\partial\mathbf{D}/\partial t$.}
+Se parte de Amp\`ere--Maxwell del vac\'io con la corriente total, y se sustituye el paso~4:
+\begin{align*}
+\nabla\times\mathbf{B}
+&=\frac{4\pi}{c}\Bigl(\mathbf{J}_{\mathrm{lib}}+\frac{\partial\mathbf{P}}{\partial t}\Bigr)+\frac{1}{c}\frac{\partial\mathbf{E}}{\partial t}\\
+&=\frac{4\pi}{c}\mathbf{J}_{\mathrm{lib}}+\frac{1}{c}\Bigl(\frac{\partial\mathbf{E}}{\partial t}+4\pi\frac{\partial\mathbf{P}}{\partial t}\Bigr)\\
+&=\frac{4\pi}{c}\mathbf{J}_{\mathrm{lib}}+\frac{1}{c}\frac{\partial}{\partial t}\bigl(\mathbf{E}+4\pi\mathbf{P}\bigr)
+=\frac{4\pi}{c}\mathbf{J}_{\mathrm{lib}}+\frac{1}{c}\frac{\partial\mathbf{D}}{\partial t}.
+\end{align*}
+La segunda l\'inea solo reordena (se saca $1/c$ como factor com\'un); la tercera usa que la derivada de una suma es la suma de derivadas. As\'i que el t\'ermino $\frac{1}{c}\partial\mathbf{D}/\partial t$ \emph{no es un postulado nuevo}: son dos t\'erminos que ya estaban,
+\[
+\underbrace{\tfrac{1}{c}\,\partial_t\mathbf{E}}_{\text{desplazamiento del vac\'io}}
+\;+\;
+\underbrace{\tfrac{4\pi}{c}\,\partial_t\mathbf{P}}_{\text{corriente de polarizaci\'on}}
+\;=\;\tfrac{1}{c}\,\partial_t\mathbf{D}.
+\]
+
+\paragraph{Paso 7. $\mathbf{H}$ y la comprobaci\'on final.}
+Con $\mu=1$, $\mathbf{H}=\mathbf{B}$, y se escribe $\nabla\times\mathbf{H}$ en el lugar de $\nabla\times\mathbf{B}$. El resultado son las ecuaciones de Maxwell en medios~\cite{Jackson}:
 \begin{align}
 \label{eq:maxwell-medios}
 \nabla\cdot\mathbf{D}&=4\pi\rho_{\mathrm{lib}},&
@@ -190,8 +295,8 @@ La ley de Amp\`ere--Maxwell macrosc\'opica queda entonces
 \nabla\times\mathbf{H}&=\frac{4\pi}{c}\mathbf{J}_{\mathrm{lib}}
 +\frac{1}{c}\frac{\partial\mathbf{D}}{\partial t}.
 \end{align}
-Estas son las ecuaciones de Maxwell en medios~\cite{Jackson}:
-el material aparece en $\mathbf{D}$ y, si hay portadores libres, en $\mathbf{J}_{\mathrm{lib}}$.
+El material aparece en $\mathbf{D}$ (a trav\'es de $\mathbf{P}$) y, si hay portadores libres, en $\mathbf{J}_{\mathrm{lib}}$.
+\emph{Comprobaci\'on:} la divergencia del rotacional es cero, as\'i que $0=\frac{4\pi}{c}\nabla\cdot\mathbf{J}_{\mathrm{lib}}+\frac{1}{c}\partial_t(\nabla\cdot\mathbf{D})=\frac{4\pi}{c}\bigl(\nabla\cdot\mathbf{J}_{\mathrm{lib}}+\partial_t\rho_{\mathrm{lib}}\bigr)$: es la continuidad de la carga libre. Las ecuaciones son coherentes.
 
 \paragraph{Amp\`ere con $\varepsilon_1$ y $\sigma_1$ (antes del complejo).}
 En un medio lineal e is\'otropo, y sin corrientes externas distintas de la de conducci\'on, se escribe de momento
@@ -284,22 +389,28 @@ En lo que sigue se usa $\mathbf{D}=\hat\varepsilon\mathbf{E}$ y $\mathbf{B}=\mat
 
 \section{De Amp\`ere y Faraday a la ecuaci\'on de onda}
 
-\paragraph{Ecuaci\'on de onda en el dominio del tiempo.}
-Para ver c\'omo viaja la luz dentro del s\'olido se elimina $\mathbf{H}$ (con $\mathbf{B}=\mathbf{H}$ porque $\mu=1$).
-Se toma el rotacional de Faraday,
-\begin{equation}
-\nabla\times\mathbf{E}=-\frac{1}{c}\frac{\partial\mathbf{B}}{\partial t}
-=-\frac{1}{c}\frac{\partial\mathbf{H}}{\partial t},
-\end{equation}
-y se usa la identidad
-\begin{equation}
-\nabla\times(\nabla\times\mathbf{E})=\nabla(\nabla\cdot\mathbf{E})-\nabla^{2}\mathbf{E}.
-\end{equation}
-En un medio homog\'eneo sin densidad neta de cargas libres ($\rho_{\mathrm{lib}}=0$), $\nabla\cdot\mathbf{E}=0$,
-as\'i que el rotacional de Faraday da $-\nabla^{2}\mathbf{E}$ a la izquierda.
-A la derecha se sustituye $\nabla\times\mathbf{H}$ por~\eqref{eq:ampere-eps1-sigma1}
-(o, de forma equivalente, por Amp\`ere con $\hat\varepsilon$ ya en el dominio de la frecuencia).
-El resultado en el tiempo, con coeficientes $\varepsilon_1$ y $\sigma_1$, es
+\paragraph{Qu\'e se quiere.} Una ecuaci\'on que contenga solo $\mathbf{E}$ y diga c\'omo se propaga. Faraday relaciona $\mathbf{E}$ con $\mathbf{H}$, y Amp\`ere relaciona $\mathbf{H}$ con $\mathbf{E}$: se usa una para eliminar $\mathbf{H}$ en la otra.
+
+\paragraph{Ingredientes} (medio homog\'eneo e is\'otropo, $\mu=1$ as\'i que $\mathbf{B}=\mathbf{H}$):
+\begin{enumerate}[leftmargin=*,label=(\alph*)]
+\item Faraday: $\nabla\times\mathbf{E}=-\frac{1}{c}\,\partial_t\mathbf{H}$.
+\item Amp\`ere~\eqref{eq:ampere-eps1-sigma1}: $c\,\nabla\times\mathbf{H}=4\pi\sigma_1\mathbf{E}+\varepsilon_1\,\partial_t\mathbf{E}$.
+\item $\nabla\cdot\mathbf{E}=0$. En efecto, $\nabla\cdot\mathbf{D}=4\pi\rho_{\mathrm{lib}}=0$ (sin carga libre neta: en un conductor se disipa en un tiempo muy corto frente al periodo de la luz~\cite{Jackson}) y, con $\varepsilon_1$ uniforme, $\nabla\cdot\mathbf{D}=\varepsilon_1\nabla\cdot\mathbf{E}$. Para una onda transversal se cumple adem\'as autom\'aticamente ($\mathbf{q}\cdot\mathbf{E}_0=0$).
+\end{enumerate}
+
+\paragraph{Ecuaci\'on de onda en el dominio del tiempo, paso a paso.}
+\begin{enumerate}[leftmargin=*]
+\item Se toma el rotacional de (a). Las derivadas espacial y temporal se pueden intercambiar:
+\[
+\nabla\times(\nabla\times\mathbf{E})=-\frac{1}{c}\,\frac{\partial}{\partial t}\,(\nabla\times\mathbf{H}).
+\]
+\item Se despeja $\nabla\times\mathbf{H}=\frac{1}{c}\bigl(4\pi\sigma_1\mathbf{E}+\varepsilon_1\partial_t\mathbf{E}\bigr)$ de (b) y se sustituye. Cada $\partial_t$ de la derecha se aplica a ese par\'entesis:
+\[
+\nabla\times(\nabla\times\mathbf{E})=-\frac{1}{c^{2}}\Bigl(4\pi\sigma_1\frac{\partial\mathbf{E}}{\partial t}+\varepsilon_1\frac{\partial^{2}\mathbf{E}}{\partial t^{2}}\Bigr).
+\]
+\item Se usa la identidad vectorial $\nabla\times(\nabla\times\mathbf{E})=\nabla(\nabla\cdot\mathbf{E})-\nabla^{2}\mathbf{E}$. Por (c), el primer t\'ermino es cero y el miembro izquierdo es $-\nabla^{2}\mathbf{E}$.
+\item Se cambia el signo en ambos lados:
+\end{enumerate}
 \begin{equation}
 \label{eq:onda-tiempo}
 \nabla^{2}\mathbf{E}(\mathbf{r},t)
@@ -309,17 +420,26 @@ El resultado en el tiempo, con coeficientes $\varepsilon_1$ y $\sigma_1$, es
 +4\pi\sigma_1\frac{\partial\mathbf{E}}{\partial t}
 \right).
 \end{equation}
+\textbf{C\'omo leerla.} El t\'ermino con $\partial_t^{2}$ es el de propagaci\'on: si $\sigma_1=0$ es una onda de velocidad $c/\sqrt{\varepsilon_1}$ (comp\'arese con \eqref{eq:onda-vacio}, que es el caso $\varepsilon_1=1$). El t\'ermino con $\partial_t$ (primera derivada) es de rozamiento, como el de un p\'endulo en un fluido: hace que la amplitud decaiga.
 
 \paragraph{Forma arm\'onica (la que usa el an\'alisis).}
-Con $\partial_t\mapsto -i\omega$ y $\hat\varepsilon=\varepsilon_1+i 4\pi\sigma_1/\omega$,
-la misma f\'isica se escribe
+Con $\partial_t\mapsto-i\omega$ y $\partial_t^{2}\mapsto-\omega^{2}$, el par\'entesis de~\eqref{eq:onda-tiempo} se vuelve $\bigl(-\omega^{2}\varepsilon_1-i\omega\,4\pi\sigma_1\bigr)\mathbf{E}$. Se saca factor com\'un $-\omega^{2}$:
+\[
+-\omega^{2}\varepsilon_1-i\omega\,4\pi\sigma_1
+=-\omega^{2}\Bigl(\varepsilon_1+i\frac{4\pi\sigma_1}{\omega}\Bigr)=-\omega^{2}\hat\varepsilon(\omega),
+\]
+y entonces $\nabla^{2}\mathbf{E}=-\frac{\omega^{2}}{c^{2}}\hat\varepsilon\,\mathbf{E}$, es decir
 \begin{equation}
 \label{eq:onda-medio}
 \nabla^{2}\mathbf{E}+\frac{\omega^{2}}{c^{2}}\hat\varepsilon(\omega)\mathbf{E}=0.
 \end{equation}
-En efecto, Amp\`ere arm\'onico~\eqref{eq:ampere-eps-hat} es $\nabla\times\mathbf{H}=-(i\omega/c)\hat\varepsilon\mathbf{E}$;
-el rotacional de Faraday arm\'onico es $\nabla\times\mathbf{E}=(i\omega/c)\mathbf{H}$;
-al combinarlos con $\nabla\cdot\mathbf{E}=0$ se recupera~\eqref{eq:onda-medio}.
+Mismo resultado por la ruta armónica desde el principio: Faraday armónico es $\nabla\times\mathbf{E}=\frac{i\omega}{c}\mathbf{H}$ y Amp\`ere armónico~\eqref{eq:ampere-eps-hat} es $\nabla\times\mathbf{H}=-\frac{i\omega}{c}\hat\varepsilon\mathbf{E}$. Entonces
+\[
+\nabla\times(\nabla\times\mathbf{E})=\frac{i\omega}{c}\,\nabla\times\mathbf{H}
+=\frac{i\omega}{c}\Bigl(-\frac{i\omega}{c}\Bigr)\hat\varepsilon\mathbf{E}
+=\frac{\omega^{2}}{c^{2}}\hat\varepsilon\mathbf{E},
+\]
+porque $i\cdot(-i)=1$. Como el miembro izquierdo es $-\nabla^{2}\mathbf{E}$ (por (c)), se llega otra vez a~\eqref{eq:onda-medio}.
 
 \section{Onda plana y vector de onda complejo}
 
