@@ -210,13 +210,34 @@ $T$ & eq.~\eqref{eq:T} & exige espesor $d$ \\
 \end{tabular}
 \end{center}
 
-La luminiscencia se trata aparte: se analizan picos, integral, centroide y, si procede, una absorci\'on relativa v\'ia van Roosbroeck--Shockley~\cite{Roosbroeck}, sin fingir un par $(\varepsilon_1,\varepsilon_2)$.
+La luminiscencia se trata aparte (secci\'on~\ref{sec:lum}): se analizan picos, integral, centroide, temperatura de la cola y, si procede, una absorci\'on relativa, sin fingir un par $(\varepsilon_1,\varepsilon_2)$.
 
 \section{Constantes derivadas}
+\label{sec:derivadas}
 
-Una vez fijado el par diel\'ectrico, el resto es \'algebra~\cite{electrodynamics}:
-$n$, $k$, $R$, $-\mathrm{Im}(1/\varepsilon)$, $\alpha$, $\sigma_1$, $\sigma_2$, y ---con espesor--- $T$ y $A$.
-Ninguna de esas curvas es un segundo ajuste independiente.
+Una vez fijado el par diel\'ectrico, el resto es \'algebra~\cite{electrodynamics}. La tabla recoge todo lo que la aplicaci\'on calcula desde $(\varepsilon_1,\varepsilon_2)$, qu\'e es, y d\'onde se explica en esta tesis. Ninguna de esas curvas es un segundo ajuste independiente.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lp{5.2cm}p{4.2cm}@{}}
+\toprule
+Salida & Qu\'e es & D\'onde se explica \\
+\midrule
+$n$, $k$ & parte que refracta y parte que absorbe de $\hat N$ & secci\'on~\ref{ch:marco}.6 \\
+$R$ & fracci\'on reflejada a incidencia normal & ec.~\eqref{eq:R} \\
+$\alpha$ & coeficiente de absorci\'on, en cm$^{-1}$ & ec.~\eqref{eq:alpha} \\
+$\sigma_1$, $\sigma_2$ & conductividad \'optica, en $\Omega^{-1}$cm$^{-1}$ & ec.~\eqref{eq:sigma} \\
+$-\mathrm{Im}(1/\hat\varepsilon)$ & p\'erdida de energ\'ia (modos longitudinales) & secci\'on~\ref{sec:perdida} \\
+$T$, $A$ & transmitancia y absorbancia de una l\'amina (necesitan $d$) & secci\'on~\ref{sec:transmitancia} \\
+$\varepsilon_\infty$ & fondo de alta frecuencia, con su nota y su error & secci\'on~\ref{sec:eps-inf} \\
+$\chi^{2}$, $\chi^{2}/\mathrm{dof}$, residuos, $\pm1\sigma$ & calidad del ajuste & secci\'on~\ref{sec:calidad} \\
+Picos & posici\'on, altura, prominencia, FWHM, \'area & secci\'on~\ref{sec:picos} \\
+Avisos & observaciones que escribe el programa & secci\'on~\ref{sec:avisos} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+La luminiscencia no tiene par $(\varepsilon_1,\varepsilon_2)$ y sus resultados son otros (secci\'on~\ref{sec:lum}).
 
 \begin{figure}[H]
 \centering
@@ -224,6 +245,111 @@ Ninguna de esas curvas es un segundo ajuste independiente.
 \caption{De $\hat\varepsilon$ se leen reflexi\'on, refracci\'on y atenuaci\'on sin nuevos grados de libertad.}
 \label{fig:constants}
 \end{figure}
+
+\section{C\'omo leer la calidad del ajuste}
+\label{sec:calidad}
+
+El informe abre con unos pocos n\'umeros que dicen si el modelo reproduce la medida. Cada uno se explica desde cero.
+
+\paragraph{El residuo.}
+Para cada punto $i$, el \emph{residuo} es lo que el modelo no logra reproducir: $r_i=y_i-Q_i$ (dato menos modelo). En el informe aparece como la columna ``ajuste $-$ dato'' (con el signo opuesto, modelo menos dato). Un buen ajuste tiene residuos peque\~nos y sin patr\'on: unos positivos, otros negativos, repartidos al azar. Una curva sistem\'atica (por ejemplo, siempre positivos cerca de un pico) delata que el modelo pierde esa estructura.
+
+\paragraph{$\chi^{2}$ (chi cuadrado).}
+Si cada dato trae su error $\sigma_i$, lo natural es medir el residuo en \emph{barras de error}: $r_i/\sigma_i$ dice a cu\'antas $\sigma$ queda el modelo del punto. Se elevan al cuadrado, para que los positivos y los negativos no se cancelen, y se suman:
+\begin{equation}
+\chi^{2}=\sum_{i=1}^{N}\left(\frac{y_i-Q_i}{\sigma_i}\right)^{2}.
+\end{equation}
+Es la ec.~\eqref{eq:chi2}. No incluye los t\'erminos de suavidad ni de negatividad, que ayudan a minimizar pero no miden fidelidad a la medida. Si el modelo es correcto y los errores son honestos, un punto t\'ipico cae a unas $1\sigma$ del modelo, de modo que cada t\'ermino vale alrededor de $1$ y $\chi^{2}\approx N$. Sin tercera columna de error la aplicaci\'on toma $\sigma_i=1$: entonces $\chi^{2}$ tiene las unidades de los datos al cuadrado y no se compara con $N$, solo sirve para comparar un ajuste con otro del mismo espectro.
+
+\paragraph{Grados de libertad y $\chi^{2}/\mathrm{dof}$.}
+El ajuste us\'o $m$ n\'umeros libres (las alturas $A_k$ y, a veces, $\varepsilon_\infty$) para acercarse a los datos; cada uno ``gasta'' un dato. Los datos que quedan para juzgar al modelo son los \emph{grados de libertad}: $\mathrm{dof}=N-m$. El cociente
+\[
+\frac{\chi^{2}}{\mathrm{dof}}
+\]
+se lee as\'i: cerca de $1$, el modelo y los errores son coherentes; mucho mayor que $1$, el modelo no reproduce la estructura de los datos o los errores declarados son demasiado optimistas; mucho menor que $1$, hay sobreajuste (el modelo copia el ruido) o los errores est\'an sobrestimados. \emph{Ejemplo:} $N=100$, $m=40$ y $\chi^{2}=60$ dan $\mathrm{dof}=60$ y $\chi^{2}/\mathrm{dof}=1{,}0$. Con una malla de un ancla por dato, $m\ge N$, $\mathrm{dof}=0$: el modelo puede pasar por todos los puntos y $\chi^{2}\to0$ no demuestra nada, y por eso la aplicaci\'on escribe ``no aplica'' en vez de un n\'umero.
+
+\paragraph{RMS del residuo y punto m\'as alejado.}
+Como $\chi^{2}$ depende de los errores declarados, el informe a\~nade dos n\'umeros en las unidades de la medida, sin pesos. El \emph{RMS} (``root mean square'') es la ra\'iz del promedio de los residuos al cuadrado:
+\[
+\mathrm{RMS}=\sqrt{\frac1N\sum_{i=1}^{N}r_i^{2}}.
+\]
+Es el error t\'ipico del ajuste. \emph{Ejemplo:} con $R$, $\mathrm{RMS}=0{,}001$ significa que el modelo se desv\'ia de la reflectividad medida en una d\'ecima de punto porcentual. El \emph{punto m\'as alejado} es $\max_i|r_i|$ y la frecuencia donde ocurre: avisa de un fallo local que el promedio esconde.
+
+\paragraph{Barras $\pm1\sigma$.}
+Si el archivo trae la columna de error, el informe da una barra $\pm1\sigma$ para $\varepsilon_2$ y para la magnitud ajustada en cada punto, a partir de la curvatura de $\chi^{2}$ (cap\'itulo~\ref{ch:lm}). Significa: con los errores declarados, los datos permiten mover el valor dentro de esa barra sin empeorar el ajuste de forma apreciable. No incluye la incertidumbre de la extrapolaci\'on ni la de $\varepsilon_\infty$ cuando este se fija a mano.
+
+\paragraph{Pasos y convergencia.}
+El informe dice cu\'antos pasos de Levenberg--Marquardt se hicieron y por qu\'e par\'o: porque el residuo ya est\'a dentro del ruido de la medida, o porque $\chi^{2}$ dej\'o de mejorar m\'as de un 1\,\% (cap\'itulo~\ref{ch:lm}). Si llega al tope de pasos con alg\'un punto lejos, avisa de ello y muestra el mejor espectro aceptado, no el \'ultimo intentado.
+
+\section{\texorpdfstring{$\varepsilon_\infty$ en el informe}{Epsilon infinito en el informe}}
+\label{sec:eps-inf}
+
+$\varepsilon_\infty$ es la parte real de la respuesta que aportan las absorciones por \emph{encima} de la ventana medida (secci\'on~\ref{ch:kk}.7). El informe lo escribe con una nota que dice de d\'onde sali\'o:
+\begin{itemize}[leftmargin=*]
+\item \emph{Escrito por el usuario:} queda fijo, no se ajusta.
+\item \emph{Estimado desde $R$:} el extremo alto del espectro se toma como transparente ($k\approx0$) y $n=(1+\sqrt R)/(1-\sqrt R)$, $\varepsilon_\infty=n^{2}$ (l\'imite transparente de la secci\'on~\ref{ch:marco}.8). Si $n^{2}>25$ el extremo no es transparente y no se estima: se deja $\varepsilon_\infty=1$ y el informe lo dice.
+\item \emph{Ajustado junto con $\varepsilon_2$} (medidas $n$ y $\varepsilon_1$): lleva una barra $\pm1\sigma$ cuando hay errores experimentales.
+\item \emph{Fijo en 1} (medidas $\alpha$, $k$ y $T$): estas magnitudes no fijan la parte real, y el informe avisa de que $n$, $\varepsilon_1$, $R$ y la p\'erdida salen entonces bajas.
+\end{itemize}
+
+\section{Picos}
+\label{sec:picos}
+
+La tabla de picos recoge los m\'aximos locales de $\varepsilon_2$ (o de la intensidad, en luminiscencia). Se obtienen sin suavizar la curva (suavizar ensancha el pico y mueve su posici\'on y altura). Para cada m\'aximo se calcula:
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Posici\'on y altura.} La frecuencia y el valor $y$ del punto m\'as alto. La altura se mide desde \emph{cero}, no desde la base del pico.
+\item \textbf{Prominencia.} Es cu\'anto sobresale el pico de su entorno. Desde la cima se baja por cada lado, mientras no se encuentre un punto m\'as alto que ella, y se apunta el valle m\'as profundo de cada lado; la \emph{base} es el m\'as alto de los dos valles y
+\[
+\text{prominencia}=\text{altura}-\text{base}.
+\]
+Es como medir una cumbre: se baja hasta el collado por donde se podr\'ia pasar a una monta\~na m\'as alta, y se cuenta la altura desde ese collado.
+\item \textbf{FWHM} (``full width at half maximum'', ancho a media altura). Es el ancho del pico a la altura $\text{base}+\text{prominencia}/2$; los puntos de corte se calculan interpolando entre datos. Si la curva no baja hasta ese nivel dentro del rango, el informe escribe ``abierto''.
+\item \textbf{\'Area.} La integral (por trapecios) de la curva por encima de la base, entre los dos valles. El ``\% del \'area'' es su parte respecto de la suma de las \'areas listadas.
+\end{enumerate}
+\emph{Ejemplo:} un pico de altura $10$ con valles de $2$ y $4$ a sus lados tiene base $4$ y prominencia $6$; su FWHM se mide a la altura $4+3=7$.
+
+\paragraph{Qu\'e picos se listan.}
+Solo cuentan los m\'aximos con prominencia de al menos el 5\,\% del rango de la curva (m\'aximo menos m\'inimo); el resto se descarta como ruido. Se muestran los $12$ m\'as prominentes, ordenados por posici\'on. Un pico estrecho que cae dentro del ancho de otro al menos tres veces mayor se marca como \emph{rizo}: es una ondulaci\'on sobre el pico ancho, no un modo distinto. Como no se suaviza, un espectro muy ruidoso puede producir picos falsos por encima del 5\,\%; hay que mirar la curva.
+
+\section{Luminiscencia}
+\label{sec:lum}
+
+En la luminiscencia (fotoluminiscencia, electroluminiscencia, catodoluminiscencia) lo que se mide es la luz que el material \emph{emite}, con intensidad $I(E)$. No es $\varepsilon_2$ y no define un par Kramers--Kronig, por lo que la aplicaci\'on no ajusta ning\'un modelo causal: describe el espectro con cinco cantidades.
+
+\paragraph{Picos.} Los mismos de la secci\'on~\ref{sec:picos}, aplicados a $I$.
+
+\paragraph{Intensidad integrada y centroide.} La \emph{integral} $\int I\,dE$ (por trapecios) es la luz total emitida. El \emph{centroide} es el centro de masa del espectro:
+\[
+\langle E\rangle=\frac{\int E\,I(E)\,dE}{\int I(E)\,dE}.
+\]
+Es la energ\'ia ``promedio'' de los fotones emitidos, ponderada por la intensidad. \emph{Ejemplo:} dos l\'ineas iguales a $1{,}8$ y $2{,}0$~eV tienen centroide $1{,}9$~eV. Si el espectro est\'a en longitud de onda por intervalo de $\lambda$, hay que pasarlo antes a energ\'ia por intervalo de $E$ con el jacobiano de la secci\'on~\ref{ch:medidas}.1; la aplicaci\'on lo hace.
+
+\paragraph{Temperatura de la cola alta.}
+En un semiconductor en equilibrio, los portadores se reparten en energ\'ia seg\'un Boltzmann, $\propto e^{-E/k_{\mathrm B}T}$ ($k_{\mathrm B}=8{,}617\times10^{-5}$~eV/K). En la cola de alta energ\'ia la intensidad cae como
+\[
+I(E)\propto E^{2}\,e^{-E/k_{\mathrm B}T}\quad\Longrightarrow\quad \ln\frac{I}{E^{2}}=\text{const}-\frac{E}{k_{\mathrm B}T},
+\]
+una recta de pendiente $-1/(k_{\mathrm B}T)$ si la absorci\'on es casi constante en esa zona. La aplicaci\'on toma los puntos de la rama descendente entre el 50\,\% y el 5\,\% del m\'aximo, ajusta una recta a $\ln(I/E^{2})$ frente a $E$ y despeja $T=-1/(k_{\mathrm B}\cdot\text{pendiente})$. \emph{Ejemplo:} pendiente $-19{,}3$~eV$^{-1}$ da $k_{\mathrm B}T=0{,}0518$~eV, es decir, $T\simeq600$~K. Solo se informa si hay al menos $4$ puntos, la pendiente es negativa, el eje tiene unidad de energ\'ia, la recta es buena ($R^{2}\ge0{,}97$) y $T<5000$~K; si no, no sale temperatura, porque otra banda superpuesta o un perfil gaussiano curvan la cola. Una temperatura de cola mayor que la de la muestra indica portadores calientes.
+
+\paragraph{Absorci\'on relativa de van Roosbroeck--Shockley.}
+Esta relaci\'on~\cite{Roosbroeck} conecta emisi\'on y absorci\'on. La luz emitida a una energ\'ia $E$ es el producto de tres factores: (i) cu\'anto absorbe (y por reciprocidad, emite) el material a esa energ\'ia, $\alpha(E)$; (ii) cu\'antos modos de luz hay disponibles a esa energ\'ia, que crecen como $E^{2}$; (iii) la probabilidad de Boltzmann $e^{-E/k_{\mathrm B}T}$ de que haya portadores listos para emitir. Es decir, $I\propto\alpha\,E^{2}\,e^{-E/k_{\mathrm B}T}$, y despejando
+\[
+\alpha(E)\propto\frac{I(E)\,e^{E/k_{\mathrm B}T}}{E^{2}}.
+\]
+La aplicaci\'on eval\'ua esta forma solo donde $I$ pasa del 2\,\% del m\'aximo y la normaliza a $1$ en su m\'aximo, de manera que las constantes (el \'indice de refracci\'on, que se toma casi constante, y la poblaci\'on de portadores) desaparecen: da la \emph{forma} de la absorci\'on, no su valor en cm$^{-1}$. Usa la temperatura de la \emph{muestra} que escribe el usuario, no la de la cola.
+
+\section{Los avisos del programa}
+\label{sec:avisos}
+
+Al final del informe el programa escribe observaciones. Las principales, y qu\'e significan:
+\begin{itemize}[leftmargin=*]
+\item \emph{``venía en \%'':} $R$ o $T$ se dividieron entre $100$ al detectar valores hasta $100$.
+\item \emph{``$\varepsilon_\infty$ no es fiable'':} se asumi\'o un extremo alto transparente y el ajuste necesit\'o absorci\'on all\'i; hay que escribir un $\varepsilon_\infty$ conocido.
+\item \emph{``datos bajo cero'':} en $\varepsilon_2$ medida, hay valores negativos y el control de negatividad no deja que el ajuste los siga; si el valle es real, se pone ese control en $0$ (secci\'on~\ref{sec:pasividad}).
+\item \emph{``el borde de absorci\'on est\'a cortado por la ventana'':} $\varepsilon_2$ sube hasta el final del rango; el pico de la tabla es solo un m\'aximo local.
+\item \emph{``$T<0{,}001$'':} la l\'amina es opaca ah\'i y $k$ solo queda acotada por debajo; una l\'amina m\'as fina lo resuelve.
+\item \emph{``el ajuste se atasc\'o'':} muchos pasos sin mejora, o $\chi^{2}$ no finito; se muestra el mejor espectro aceptado.
+\end{itemize}
 
 \section{Flujo operativo del an\'alisis}
 

@@ -673,6 +673,25 @@ Con $\tilde\nu$ en cm$^{-1}$ y la conversi\'on est\'andar de la espectroscop\'ia
 Estas son las expresiones que reporta la aplicaci\'on una vez fijado el par $(\varepsilon_1,\varepsilon_2)$.
 No son un ajuste independiente: salen de~\eqref{eq:eps-sigma-inf} y de la onda plana en el medio.
 
+\paragraph{De d\'onde sale el 60.}
+Es solo un cambio de unidades. Se hace en tres pasos para $\sigma_1$ (para $\sigma_2$ es igual).
+\begin{enumerate}[leftmargin=*]
+\item La ec.~\eqref{eq:sigma-gauss} est\'a en unidades gaussianas: $\sigma_1=\omega\varepsilon_2/(4\pi)$, con $\sigma_1$ en s$^{-1}$. Con $\omega=2\pi c\tilde\nu$ (paso~D de la ley de Beer), el $2\pi$ del numerador y el $4\pi$ del denominador se simplifican y queda $\sigma_1=\tfrac12\,c\,\tilde\nu\,\varepsilon_2$. Con $c=2{,}998\times10^{10}$~cm/s,
+\[
+\sigma_1\simeq 1{,}499\times10^{10}\;\tilde\nu\,\varepsilon_2\quad[\mathrm{s}^{-1}].
+\]
+\item La unidad pr\'actica de los espectroscopistas es el $\Omega^{-1}\mathrm{cm}^{-1}$. La conductividad gaussiana vale $\sigma_{\mathrm{G}}=\sigma_{\mathrm{SI}}/(4\pi\epsilon_0)=8{,}988\times10^{9}\,\sigma_{\mathrm{SI}}$ (con $\sigma_{\mathrm{SI}}$ en $\Omega^{-1}\mathrm{m}^{-1}$), y como $1\,\Omega^{-1}\mathrm{cm}^{-1}=100\,\Omega^{-1}\mathrm{m}^{-1}$,
+\[
+1\,\Omega^{-1}\mathrm{cm}^{-1}=8{,}988\times10^{11}\ \mathrm{s}^{-1}.
+\]
+\item Se dividen las dos cantidades:
+\[
+\sigma_1=\frac{1{,}499\times10^{10}}{8{,}988\times10^{11}}\;\tilde\nu\,\varepsilon_2=\frac{\tilde\nu\,\varepsilon_2}{59{,}96}\simeq\frac{\tilde\nu\,\varepsilon_2}{60}\quad[\Omega^{-1}\mathrm{cm}^{-1}].
+\]
+\end{enumerate}
+\emph{Ejemplo.} A $\tilde\nu=1000$~cm$^{-1}$ con $\varepsilon_2=3$: $\sigma_1=1000\cdot3/60=50\ \Omega^{-1}\mathrm{cm}^{-1}$.
+Esto solo tiene sentido si el eje tiene unidad: con la escala ``otra'' no se conoce $\tilde\nu$ y la aplicaci\'on no calcula $\sigma_1$, $\sigma_2$ ni $\alpha$.
+
 \section{Experimento de reflectividad a incidencia normal}
 
 \paragraph{El montaje.}
@@ -787,36 +806,104 @@ n=\frac{1+\sqrt{R}}{1-\sqrt{R}},
 y $\varepsilon\simeq n^{2}$. As\'i se estima $\varepsilon_\infty$ desde el extremo de alta frecuencia de un espectro de $R$ cuando $k$ es peque\~no. \emph{Comprobaci\'on:} con $R=0{,}04$, $\sqrt R=0{,}2$ y $n=1{,}2/0{,}8=1{,}5$, que es el vidrio del ejemplo.
 
 \section{Transmitancia de una l\'amina}
+\label{sec:transmitancia}
 
-Para una l\'amina de espesor $d$ en aire, sumando reflexiones m\'ultiples incoherentes,
+\paragraph{La pregunta.}
+Se coloca una l\'amina del material, de espesor $d$, en el aire, y se hace pasar luz perpendicularmente. Lo que se mide es la fracci\'on de la intensidad que sale por la otra cara,
 \begin{equation}
-\label{eq:T}
-T=\frac{(1-R)^{2}x}{1-R^{2}x^{2}},
-\qquad
+T(\omega)=\frac{I_{\mathrm{transmitida}}(\omega)}{I_{\mathrm{incidente}}(\omega)}\in[0,1].
+\end{equation}
+Dos cosas le quitan luz al haz: la \emph{reflexi\'on} en las dos superficies y la \emph{absorci\'on} dentro del material. Se ve c\'omo se combinan siguiendo la luz paso a paso.
+
+\paragraph{Paso 1. Entrar por la cara delantera.}
+Una fracci\'on $R$ de la luz rebota (ec.~\eqref{eq:R}) y el resto, $1-R$, entra. Una superficie no absorbe: lo que no se refleja, pasa.
+
+\paragraph{Paso 2. Cruzar el espesor.}
+Dentro, la intensidad cae seg\'un la ley de Beer: tras recorrer $d$ queda la fracci\'on
+\begin{equation}
 x=e^{-\alpha d}=e^{-4\pi\tilde\nu k\,d},
 \end{equation}
-y la absorbancia decadica (densidad \'optica)
+con $\alpha=4\pi\tilde\nu k$ (ec.~\eqref{eq:alpha}), $\tilde\nu$ en cm$^{-1}$ y $d$ en cm. Si $x=0{,}37$, la l\'amina se ha quedado con el 63\,\% de la luz que entr\'o.
+
+\paragraph{Paso 3. Salir por la cara trasera.}
+En la segunda superficie se pierde otra vez una fracci\'on $R$ (se usa la misma $R$ para las dos caras, que es la hip\'otesis habitual), y sale $1-R$ de lo que llegaba. El primer haz que atraviesa la l\'amina lleva entonces tres factores:
+\[
+(1-R)\cdot x\cdot(1-R)=(1-R)^{2}x .
+\]
+
+\paragraph{Paso 4. Los rebotes internos.}
+La fracci\'on $R$ que se reflej\'o en la cara trasera no desaparece: vuelve hacia la delantera (cruza otra vez, factor $x$), all\'i se refleja de nuevo (factor $R$) y vuelve a cruzar hacia atr\'as (otro $x$). Esa luz llega de nuevo a la cara trasera y una parte sale. Cada ida y vuelta completa multiplica, pues, por
+\[
+R\cdot x\cdot R\cdot x=R^{2}x^{2}.
+\]
+Con una vuelta extra sale $(1-R)^{2}x\cdot R^{2}x^{2}$; con dos, $(1-R)^{2}x\cdot(R^{2}x^{2})^{2}$; y as\'i sucesivamente. Se suma todo lo que sale por la cara trasera. Como $R^{2}x^{2}<1$, es una serie geom\'etrica ($1+q+q^{2}+\cdots=1/(1-q)$ para $q<1$):
 \begin{equation}
-A=-\log_{10}T.
+\label{eq:T}
+T=(1-R)^{2}x\sum_{m=0}^{\infty}(R^{2}x^{2})^{m}=\frac{(1-R)^{2}x}{1-R^{2}x^{2}} .
 \end{equation}
-Para ver el origen de la expresi\'on de $T$, definimos $x=e^{-\alpha d}$ como la fracci\'on de intensidad que sobrevive a un recorrido de espesor $d$. La primera contribuci\'on transmitida es $(1-R)^2x$: un factor $(1-R)$ en cada interfaz. Cada recorrido adicional dentro de la l\'amina agrega dos reflexiones y dos recorridos, es decir, un factor $R^2x^2$. Al sumar las contribuciones incoherentes,
+Se suman las \emph{intensidades} (no las amplitudes): se supone que las fases de los rebotes se promedian, es decir, que no hay franjas de interferencia (Fabry--P\'erot).
+
+\paragraph{Tres comprobaciones.}
+\begin{itemize}[leftmargin=*]
+\item \emph{Sin reflexi\'on} ($R=0$): $T=x=e^{-\alpha d}$, la ley de Beer pura.
+\item \emph{Sin absorci\'on} ($k=0$, es decir $x=1$): $T=(1-R)^{2}/(1-R^{2})=(1-R)/(1+R)$. Para vidrio, $R=0{,}04$ da $T=0{,}96/1{,}04=0{,}923$: un vidrio perfectamente transparente deja pasar el 92{,}3\,\%, no el 100\,\%, porque pierde luz en las dos caras.
+\item \emph{Muy absorbente} ($x\to0$): $T\to0$.
+\end{itemize}
+
+\paragraph{Un ejemplo completo.}
+$R=0{,}04$, $\alpha=100$~cm$^{-1}$ y $d=100\ \mu$m $=0{,}01$~cm. Entonces $\alpha d=1$ y $x=e^{-1}=0{,}368$. El numerador es $(0{,}96)^{2}\cdot0{,}368=0{,}339$ y el denominador $1-(0{,}04)^{2}(0{,}368)^{2}=0{,}9998$, de modo que $T=0{,}339$. Los rebotes internos casi no cuentan (la correcci\'on es de 0{,}02\,\%) porque $R$ es peque\~no; con $R$ grande (un semiconductor, $R\sim0{,}3$) s\'i importan.
+
+\paragraph{Absorbancia.}
+La aplicaci\'on tambi\'en reporta la absorbancia (densidad \'optica)
 \begin{equation}
-T=(1-R)^2x\left[1+R^2x^2+(R^2x^2)^2+\cdots\right]
-=(1-R)^2x\sum_{m=0}^{\infty}(R^2x^2)^m
-=\frac{(1-R)^2x}{1-R^2x^2}.
+A=-\log_{10}T .
 \end{equation}
-Esta suma supone dos interfaces equivalentes aire--muestra, espesor uniforme y fases internas promediadas; no describe una pel\'icula sobre sustrato ni interferencia Fabry--P\'erot coherente.
-Sin espesor no hay $T$ ni $A$ bien definidos desde el modelo.
+Se lee as\'i: $A=0$ es $T=1$ (pasa todo); $A=1$ es $T=0{,}1$ (pasa el 10\,\%); $A=2$ es $T=0{,}01$ (pasa el 1\,\%). Cada unidad de $A$ es un factor $10$ menos de luz. Se usa porque, sin reflexiones, $A=\alpha d/\ln10\simeq0{,}434\,\alpha d$ crece \emph{proporcional} al espesor y a $\alpha$. En el ejemplo anterior, $A=-\log_{10}0{,}339=0{,}47$, algo mayor que $0{,}434$ por las p\'erdidas de reflexi\'on.
+
+\paragraph{L\'imites.}
+No describe una pel\'icula sobre un sustrato ni interferencia coherente dentro de la l\'amina: para eso hace falta otro modelo~\cite{OpticalTechniques}. Sin el espesor $d$ no hay $T$ ni $A$ bien definidos, y la aplicaci\'on tampoco necesita calcularlos.
 
 \section{Funci\'on de p\'erdida}
+\label{sec:perdida}
 
-La funci\'on de p\'erdida de energ\'ia
+\paragraph{Qu\'e es.}
+La aplicaci\'on reporta, adem\'as de $\varepsilon_1$ y $\varepsilon_2$, la cantidad
 \begin{equation}
--\mathrm{Im}\!\left(\frac{1}{\hat\varepsilon}\right)
-=\frac{\varepsilon_2}{\varepsilon_1^{2}+\varepsilon_2^{2}}
+\label{eq:loss}
+L(\omega)=-\mathrm{Im}\!\left(\frac{1}{\hat\varepsilon}\right)=\frac{\varepsilon_2}{\varepsilon_1^{2}+\varepsilon_2^{2}} .
 \end{equation}
-resalta modos longitudinales y el plasm\'on.
-Un $\varepsilon_\infty$ demasiado bajo infla artificialmente esta magnitud porque $|1/\varepsilon|$ crece.
+Se la llama \emph{funci\'on de p\'erdida de energ\'ia}. Mientras que $\varepsilon_2$ mide cu\'anto absorbe el material una onda de luz (transversal), $L$ mide cu\'anto absorbe una excitaci\'on \emph{longitudinal}. Se ve en cuatro pasos.
+
+\paragraph{Paso 1. Del inverso a la f\'ormula.}
+Para un n\'umero complejo $z=a+ib$, $1/z=z^{*}/|z|^{2}=(a-ib)/(a^{2}+b^{2})$. Con $z=\hat\varepsilon=\varepsilon_1+i\varepsilon_2$,
+\[
+\frac{1}{\hat\varepsilon}=\frac{\varepsilon_1-i\varepsilon_2}{\varepsilon_1^{2}+\varepsilon_2^{2}}
+\ \Longrightarrow\
+\mathrm{Im}\!\left(\frac{1}{\hat\varepsilon}\right)=-\frac{\varepsilon_2}{\varepsilon_1^{2}+\varepsilon_2^{2}},
+\]
+y el signo menos de la definici\'on lo vuelve positivo. Como $\varepsilon_2\ge0$ en un medio pasivo (secci\'on~\ref{sec:pasividad}), $L\ge0$.
+
+\paragraph{Paso 2. Qu\'e es una oscilaci\'on longitudinal.}
+Una onda de luz es transversal: $\mathbf{E}$ es perpendicular a la direcci\'on de avance, y su ecuaci\'on de onda da $q^{2}=\hat\varepsilon\,\omega^{2}/c^{2}$ (ec.~\eqref{eq:q2-eps}). Un movimiento \emph{longitudinal} de las cargas, en cambio, es una ``onda de densidad de carga'': el campo $\mathbf{E}$ apunta \emph{a lo largo} de $q$. Sin cargas libres externas, la ley de Gauss en el medio es $\nabla\cdot\mathbf{D}=0$, con $\mathbf{D}=\hat\varepsilon\mathbf{E}$. Para $\mathbf{E}=E_0\,e^{i(qx-\omega t)}\hat{\mathbf{x}}$ (paralelo a la direcci\'on de avance $x$) la divergencia es $iq\,\hat\varepsilon E_0\,e^{i(qx-\omega t)}$, que se anula solo si
+\[
+\hat\varepsilon(\omega)=0 .
+\]
+Es decir: \emph{los modos longitudinales viven donde $\hat\varepsilon$ se anula}, y los transversales donde $\hat\varepsilon$ ``explota'' (donde $\varepsilon_2$ tiene sus picos de absorci\'on).
+
+\paragraph{Paso 3. Por qu\'e $L$ tiene un pico ah\'i.}
+Cerca de $\hat\varepsilon=0$ el cociente $1/\hat\varepsilon$ se hace enorme. Con $\varepsilon_1=0$ y $\varepsilon_2$ peque\~no, $L=\varepsilon_2/\varepsilon_2^{2}=1/\varepsilon_2$: grande. Tres valores lo muestran:
+\begin{itemize}[leftmargin=*]
+\item $\hat\varepsilon=2+0{,}5i$ (dieléctrico t\'ipico): $L=0{,}5/(4+0{,}25)=0{,}12$.
+\item $\hat\varepsilon=0+0{,}5i$ (cruce de $\varepsilon_1$ por cero): $L=0{,}5/0{,}25=2{,}0$. Es el pico.
+\item $\hat\varepsilon=-3+4i$ (metal bajo su frecuencia de plasma): $L=4/(9+16)=0{,}16$.
+\end{itemize}
+Por tanto, los picos de $L$ marcan las frecuencias de los modos longitudinales: en un cristal i\'onico, el fon\'on \'optico longitudinal (LO); en un metal, el plasm\'on.
+
+\paragraph{Paso 4. Qu\'e mide en un experimento.}
+Un electr\'on r\'apido que atraviesa el material arrastra un campo coulombiano, que es longitudinal. La probabilidad de que el material le quite una energ\'ia $\hbar\omega$ es proporcional a $L(\omega)$ (resultado est\'andar de la teor\'ia de la p\'erdida de energ\'ia de electrones~\cite{electrodynamics}); de ah\'i el nombre. La luz, en cambio, ve $\varepsilon_2$.
+
+\paragraph{C\'omo leerla en la aplicaci\'on.}
+$L$ se calcula desde el par $(\varepsilon_1,\varepsilon_2)$, sin grados de libertad nuevos. Como $\varepsilon_1=\varepsilon_\infty+\sum_kA_kK_k$, un cambio de $\varepsilon_\infty$ desplaza $\varepsilon_1$ entero hacia arriba o abajo; eso mueve el punto donde $\varepsilon_1$ cruza por cero y, con \'el, la posici\'on del pico de $L$. Por eso $L$ depende de $\varepsilon_\infty$ bastante m\'as que $\varepsilon_2$. Si no se conoce $\varepsilon_\infty$ (con $\alpha$, $k$ o $T$ el valor de partida es $1$), la aplicaci\'on avisa de que $\varepsilon_1$, $R$ y $L$ salen bajas.
 
 
 \chapter{Causalidad y relaciones Kramers--Kronig}
