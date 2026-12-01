@@ -63,14 +63,16 @@ $(\varepsilon_1,\varepsilon_2)$ construido por Kramers--Kronig reproduzca la mag
 \begin{equation}
 \min_{\{A_k\},\,\varepsilon_\infty}\,
 \Phi
-=\chi^{2}_{\mathrm{datos}}+P_{\mathrm{suavidad}}+P_{\mathrm{negatividad}},
+=\chi^{2}_{\mathrm{datos}}+P_{\mathrm{suavidad}}
+\bigl[+P_{\mathrm{negatividad}}\bigr],
 \qquad
 \chi^{2}_{\mathrm{datos}}
 =\sum_{i=1}^{N}
 \left(\frac{y_i-Q(\omega_i;\{A_k\},\varepsilon_\infty)}{\sigma_i}\right)^{2},
 \end{equation}
 sin abandonar Kramers--Kronig en ning\'un paso del ajuste.
-En el ajuste acoplado por Kramers--Kronig, $P_{\mathrm{negatividad}}$ no es un término de $\Phi$: la negatividad se impone como cota (sección~\ref{sec:pasividad}).
+El t\'ermino entre corchetes solo entra cuando se ajusta $\varepsilon_2$ directamente (camino de banda).
+En el ajuste acoplado por Kramers--Kronig ---el caso habitual de $R$, $n$, $k$, $\alpha$ o $T$--- la negatividad no es un t\'ermino de $\Phi$: se impone como cota $\varepsilon_2\ge 0$ en las anclas (secci\'on~\ref{sec:pasividad}).
 Ese es el n\'ucleo del an\'alisis variacional restringido de Kuzmenko~\cite{constrained}, implementado en este trabajo.
 
 \section{Objetivos}
@@ -1167,6 +1169,9 @@ La aproximación es buena solo para $\omega$ lejos de $\omega_{\max}$; por eso c
 \end{figure}
 
 Si se mide un pico de absorción (un $\varepsilon_2$ grande en una banda), la relación \eqref{eq:kk1} dice que $\varepsilon_1$ tiene que subir a un lado del pico y bajar al otro. No se puede elegir $\varepsilon_1$ libremente. Eso es lo que hace útil la relación: restringe el ajuste.
+
+\paragraph{Cómo leer la figura.}
+La curva de $\varepsilon_2$ es un pico (absorción). La de $\varepsilon_1$ no es un segundo pico independiente: sube \emph{antes} del máximo de $\varepsilon_2$ y cae \emph{después}, pasando a menudo por un mínimo negativo. Esa forma dispersiva es la huella de Kramers--Kronig. Si en un ajuste se vieran dos picos de $\varepsilon_1$ y $\varepsilon_2$ ``sueltos'', sin esa relación de lados, el par no sería causal.
 
 \section{Pasividad}
 \label{sec:pasividad}

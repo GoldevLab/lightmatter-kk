@@ -48,8 +48,15 @@ Un $\chi^{2}_{\mathrm{datos}}$ bajo con una curva casi plana frente a un espectr
 \section{Prueba C --- Kramers--Kronig num\'erica independiente}
 
 Aunque el modelo es causal por construcci\'on, conviene verificar que la $\varepsilon_1$ reportada coincide con una transformada num\'erica independiente de la $\varepsilon_2$ reportada (misma $\varepsilon_\infty$ y mismas colas).
+
+\paragraph{Qu\'e se hace, en una frase.}
+Se toma la $\varepsilon_2$ del informe, se integra la f\'ormula de Kramers--Kronig \eqref{eq:kk1} con un m\'etodo num\'erico distinto del n\'ucleo cerrado $G$ que usa el ajuste, y se comprueba que sale la misma $\varepsilon_1$.
+
+\paragraph{Por qu\'e hace falta.}
+Si el c\'odigo del ajuste tuviera un error en $K_k$, o se mezclaran dos parametrizaciones, $\chi^{2}$ podr\'ia seguir bajo y el par dejar\'ia de ser la transformada de s\'i mismo. Esta prueba no mira los datos: mira la consistencia interna del informe.
+
 La desviaci\'on media relativa debe permanecer muy por debajo de la incertidumbre experimental.
-Esta prueba certifica que no hubo mezcla inadvertida de dos parametrizaciones.
+En el caso \texttt{R1.DAT} (cap\'itulo~\ref{ch:r1}) queda del orden de $10^{-10}$.
 
 \section{Prueba D --- Sensibilidad a \texorpdfstring{$\varepsilon_\infty$}{epsilon infinito}}
 
@@ -76,7 +83,15 @@ Esta prueba cuantifica la capacidad de recuperaci\'on bajo el modelo generador e
 
 Sobre el \emph{mismo} archivo de datos, la misma unidad de $\omega$, la misma magnitud y las mismas hip\'otesis de $\varepsilon_\infty$ (fija o auto), se obtiene $\hat\varepsilon$ con este trabajo y con RefFIT~\cite{guide}.
 Se comparan $\chi^{2}_{\mathrm{datos}}$, $\varepsilon_1(\omega)$, $\varepsilon_2(\omega)$ y, cuando aplique, el modelo de osciladores frente a la malla triangular.
-La Prueba~G es el cierre experimental del Seminario~III: no sustituye A--F; las supone. Sus resultados, frente a los modelos guardados de Kuzmenko y de Speqqle, est\'an en el cap\'itulo~\ref{ch:kuz}.
+La Prueba~G es el cierre experimental del Seminario~III: no sustituye A--F; las supone.
+
+\paragraph{Dos comparaciones distintas (no hay que confundirlas).}
+RefFIT tiene \emph{dos} modos relevantes:
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Modelo de osciladores} (Drude--Lorentz, Fano, \ldots): pocos polos con interpretaci\'on microsc\'opica. Es lo que guarda \texttt{MODEL3.RFM} y la sesi\'on de Speqqle del SrTiO$_3$.
+\item \textbf{Funci\'on diel\'ectrica variacional} (an\'alisis KK triangular, el de~\cite{constrained}): la misma idea que Lightmatter. La macro \texttt{KK.rfs} del tutorial lo activa sobre \texttt{R1.DAT}.
+\end{enumerate}
+La comparaci\'on justa del m\'etodo es triangular frente a triangular (modo~2). La comparaci\'on frente a osciladores (modo~1) sirve para ver cu\'ando un modelo de polos basta y cu\'ando no. En esta tesis hay resultados del modo~1 (cap\'itulo~\ref{ch:kuz}); el modo~2 queda abierto hasta correr \texttt{KK.rfs} en RefFIT y exportar su $\hat\varepsilon$.
 
 
 \chapter{Evidencia cuantitativa: recuperaci\'on sint\'etica}
@@ -155,6 +170,10 @@ Ambos reg\'imenes son accesibles al mismo formalismo~\cite{constrained}.
 
 RefFIT es el programa de escritorio desarrollado por A.~B.~Kuzmenko para modelar espectros \'opticos a partir de reflectividad, transmisi\'on, elipsometr\'ia y otras medidas~\cite{guide}.
 Implementa, entre otras opciones, el an\'alisis variacional Kramers--Kronig restringido publicado en~\cite{constrained} ---el mismo formalismo de tri\'angulos y n\'ucleo anal\'itico $K_k$ que fundamenta este trabajo--- y una biblioteca de modelos microsc\'opicos (Drude--Lorentz, Fano, etc.) con motor Levenberg--Marquardt.
+Speqqle es otro programa del mismo autor, usado aqu\'i solo como fuente de la sesi\'on de SrTiO$_3$ (modelo de osciladores y tres detectores).
+
+\paragraph{¿Hay que usar el an\'alisis KK de RefFIT?}
+S\'i, si se quiere cerrar la comparaci\'on del \emph{mismo m\'etodo}. Lightmatter implementa los tri\'angulos de Kuzmenko; RefFIT tambi\'en los tiene (macro \texttt{KK.rfs}). Sin esa salida, lo que se puede contrastar son las frecuencias y las formas frente a un modelo de osciladores, no si dos implementaciones del formalismo triangular dan el mismo $\hat\varepsilon$. Eso no invalida las pruebas A--F ni la recuperaci\'on sint\'etica: invalida solo el criterio~1 de la Prueba~G (triangular frente a triangular). El trabajo futuro de esta tesis es, precisamente, correr esa macro.
 
 Por tanto, la comparaci\'on no es arbitraria: RefFIT es la referencia de la comunidad para el m\'etodo que aqu\'i se formula e implementa.
 El objetivo de este cap\'itulo no es ``ganar'' a RefFIT, sino responder tres preguntas de tesis:

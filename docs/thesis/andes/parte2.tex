@@ -45,29 +45,83 @@ As\'i, en cada iteraci\'on del ajuste el par $(\varepsilon_1,\varepsilon_2)$ es 
 
 \section{N\'ucleo anal\'itico del tri\'angulo}
 
-Para obtener $K_k$, se sustituye el tri\'angulo unitario $\Lambda_k$ en~\eqref{eq:kk1} (con fondo nulo). Definamos los espaciamientos $\Delta_- = \omega_k-\omega_{k-1}$ y $\Delta_+ = \omega_{k+1}-\omega_k$. Al separar las dos pendientes del tri\'angulo, la integral queda
+Para no integrar num\'ericamente en cada iteraci\'on del ajuste, la transformada de Kramers--Kronig de un tri\'angulo se calcula en forma cerrada. Se deduce en cinco pasos, que solo usan \'algebra y la integral del logaritmo.
+
+\paragraph{Notaci\'on.}
+El tri\'angulo $\Lambda_k$ tiene tres nodos: $a=\omega_{k-1}$ (donde empieza a subir), $c=\omega_k$ (la cima, con valor $1$) y $b=\omega_{k+1}$ (donde vuelve a cero). Sus anchos son $\Delta_-=c-a$ y $\Delta_+=b-c$. Sustituir $\Lambda_k$ en la ec.~\eqref{eq:kk1} (con fondo nulo) da, separando las dos pendientes,
 \begin{equation}
 \label{eq:Kk-integral}
 K_k(\omega)=\frac{2}{\pi}\,\mathcal{P}\left[
-\frac{1}{\Delta_-}\int_{\omega_{k-1}}^{\omega_k}\frac{x\,(x-\omega_{k-1})}{x^{2}-\omega^{2}}\,dx
-+\frac{1}{\Delta_+}\int_{\omega_k}^{\omega_{k+1}}\frac{x\,(\omega_{k+1}-x)}{x^{2}-\omega^{2}}\,dx
+\frac{1}{\Delta_-}\int_{a}^{c}\frac{x\,(x-a)}{x^{2}-\omega^{2}}\,dx
++\frac{1}{\Delta_+}\int_{c}^{b}\frac{x\,(b-x)}{x^{2}-\omega^{2}}\,dx
 \right].
 \end{equation}
-Cada tramo admite primitiva en t\'erminos de logaritmos. Para escribir el resultado de forma compacta se define
+
+\paragraph{Paso 1. Partir la fracci\'on.}
+Se cumple $\dfrac{x}{x^{2}-\omega^{2}}=\dfrac12\left[\dfrac{1}{x-\omega}+\dfrac{1}{x+\omega}\right]$ (se comprueba sumando las dos fracciones: el numerador es $(x+\omega)+(x-\omega)=2x$). Con ello, y escribiendo $\Lambda_k(x)$ en lugar de las dos pendientes,
+\[
+K_k(\omega)=\frac1\pi\Bigl[H(\omega)+H(-\omega)\Bigr],
+\qquad
+H(y)=\mathcal{P}\!\int\frac{\Lambda_k(x)}{x-y}\,dx .
+\]
+El segundo t\'ermino es la misma $H$ evaluada en $-\omega$: es el efecto de usar solo frecuencias positivas (secci\'on~\ref{ch:kk}.6). Basta, pues, calcular $H(y)$ para un tri\'angulo.
+
+\paragraph{Paso 2. Un tramo recto.}
+En el tramo ascendente, $\Lambda_k=(x-a)/\Delta_-$. Se escribe $x-a=(x-y)+(y-a)$, de modo que el cociente se parte en una constante y una fracci\'on que se integra a un logaritmo ($\int dx/(x-y)=\ln|x-y|$; el valor absoluto es lo que hace que el valor principal funcione cuando $y$ cae dentro del tramo):
+\[
+\int_a^c\frac{x-a}{x-y}\,dx=(c-a)+(y-a)\ln\left|\frac{c-y}{a-y}\right| .
+\]
+Igual en el tramo descendente, con $b-x=(b-y)-(x-y)$:
+\[
+\int_c^b\frac{b-x}{x-y}\,dx=(b-y)\ln\left|\frac{b-y}{c-y}\right|-(b-c).
+\]
+
+\paragraph{Paso 3. Sumar los dos tramos.}
+Se divide cada tramo entre su ancho ($\Delta_-$ y $\Delta_+$). Las constantes valen $(c-a)/\Delta_-=1$ y $-(b-c)/\Delta_+=-1$, y se cancelan. Queda $H$ como suma de tres logaritmos, uno por nodo:
+\[
+H(y)=-\frac{y-a}{\Delta_-}\ln|a-y|
++\left[\frac{y-a}{\Delta_-}-\frac{b-y}{\Delta_+}\right]\ln|c-y|
++\frac{b-y}{\Delta_+}\ln|b-y| .
+\]
+
+\paragraph{Paso 4. Reunir $H(\omega)+H(-\omega)$, nodo por nodo.}
+Se define, para compactar,
 \begin{equation}
 \label{eq:G}
 G(x,y)=(x+y)\ln|x+y|-(x-y)\ln|x-y|,
 \end{equation}
-donde el t\'ermino $0\ln 0$ se toma por su l\'imite, igual a cero. Tras integrar~\eqref{eq:Kk-integral}, el factor $2$ queda absorbido en la combinaci\'on de $G$ y el n\'ucleo se reduce a~\cite{constrained}
+donde $0\ln 0$ se toma por su l\'imite, cero. Sumar $H$ en $y=\omega$ y en $y=-\omega$ da, para cada nodo:
+\begin{itemize}[leftmargin=*]
+\item \emph{nodo $a$:} $\dfrac{1}{\Delta_-}\bigl[(\omega+a)\ln|\omega+a|-(\omega-a)\ln|\omega-a|\bigr]=\dfrac{G(\omega,a)}{\Delta_-}$;
+\item \emph{nodo $b$:} $\dfrac{1}{\Delta_+}\bigl[(\omega+b)\ln|\omega+b|-(\omega-b)\ln|\omega-b|\bigr]=\dfrac{G(\omega,b)}{\Delta_+}$;
+\item \emph{nodo $c$:} el corchete se simplifica con $a=c-\Delta_-$ y $b=c+\Delta_+$. Como $\frac{y-a}{\Delta_-}=1+\frac{y-c}{\Delta_-}$ y $\frac{b-y}{\Delta_+}=1+\frac{c-y}{\Delta_+}$, su diferencia es $(y-c)\bigl(\frac1{\Delta_-}+\frac1{\Delta_+}\bigr)=(y-c)\frac{\Delta_-+\Delta_+}{\Delta_-\Delta_+}$. Evaluada en $y=\pm\omega$ y sumada, queda $-\dfrac{\Delta_-+\Delta_+}{\Delta_-\Delta_+}\,G(\omega,c)$.
+\end{itemize}
+
+\paragraph{Paso 5. Resultado.}
+Juntando los tres nodos y el factor $1/\pi$ del paso~1,
 \begin{equation}
 \label{eq:Kk}
 K_k(\omega)=\frac{1}{\pi}\left[
-\frac{G(\omega,\omega_{k-1})}{\Delta_-}
--\frac{\Delta_-+\Delta_+}{\Delta_-\Delta_+}G(\omega,\omega_k)
-+\frac{G(\omega,\omega_{k+1})}{\Delta_+}
-\right].
+\frac{G(\omega,a)}{\Delta_-}
+-\frac{\Delta_-+\Delta_+}{\Delta_-\Delta_+}G(\omega,c)
++\frac{G(\omega,b)}{\Delta_+}
+\right],
 \end{equation}
-Aunque cada logaritmo contiene una frecuencia dimensional, cualquier escala de referencia com\'un se cancela en esta combinaci\'on. Por tanto, en cada iteraci\'on no hace falta volver a integrar num\'ericamente: basta evaluar~\eqref{eq:Kk} y sumar las contribuciones $A_kK_k$.
+que es la forma de Kuzmenko~\cite{constrained}. Aunque cada logaritmo contiene una frecuencia con unidades, cualquier escala de referencia com\'un se cancela en esta combinaci\'on. Por tanto, en cada iteraci\'on no hace falta volver a integrar: basta evaluar~\eqref{eq:Kk} y sumar las contribuciones $A_kK_k$.
+
+\paragraph{Comprobaci\'on num\'erica y qu\'e significa.}
+Para el tri\'angulo con nodos $(a,c,b)=(1,\,2,\,3{,}5)$, la ec.~\eqref{eq:Kk} y la integraci\'on num\'erica directa de~\eqref{eq:Kk-integral} coinciden a $10^{-11}$:
+\begin{center}
+\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+$\omega$ & $0{,}4$ & $1{,}3$ & $2{,}0$ & $2{,}7$ & $6$ \\
+\midrule
+$K_k(\omega)$ & $+0{,}409$ & $+0{,}733$ & $+0{,}226$ & $-0{,}375$ & $-0{,}057$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Se lee as\'i: por debajo del tri\'angulo (y en su subida) $K_k>0$, y por encima $K_k<0$. Es la forma dispersiva de la figura~\ref{fig:kk-pair}: un pico de absorci\'on hace subir $\varepsilon_1$ por debajo de \'el y la hace bajar por encima.
 
 \section{Malla de anclas y colas}
 
@@ -149,8 +203,8 @@ Para $Q=\varepsilon_1$ o $\varepsilon_2$, las derivadas respecto de la funci\'on
 
 \section{Convergencia e incertidumbres}
 
-En cada paso lineal el sistema se resuelve con Gauss--Jordan (bloqueado) o con Cholesky; el modo autom\'atico usa Gauss--Jordan hasta unas $2500$ anclas y Cholesky por encima.
-En la malla final la parada sigue el principio de discrepancia: cuando la mediana de $|y-Q|/\sigma$ ya est\'a en el ruido \emph{y} el residuo m\'aximo no pasa de unas cinco veces ese ruido, seguir solo copiar\'ia fluctuaciones en $\varepsilon_2$.
+Cada paso de Levenberg--Marquardt exige resolver el sistema lineal de arriba. Gauss--Jordan es la eliminaci\'on que se ense\~na en \'algebra lineal y sirve para cualquier matriz; Cholesky aprovecha que $\alpha$ es sim\'etrica y definida positiva y cuesta menos operaciones, as\'i que conviene cuando hay muchas anclas. El modo autom\'atico usa Gauss--Jordan (bloqueado) hasta unas $2500$ anclas y Cholesky por encima.
+En la malla final la parada sigue el principio de discrepancia, cuya idea es que un ajuste no debe ser m\'as preciso que la propia medida (ajustar por debajo del ruido es copiar el ruido): cuando la mediana de $|y-Q|/\sigma$ ya est\'a en el ruido \emph{y} el residuo m\'aximo no pasa de unas cinco veces ese ruido, seguir solo copiar\'ia fluctuaciones en $\varepsilon_2$.
 Si el archivo no trae columna de error, ese $\sigma$ es el ruido local estimado de la medida, no el $\sigma_i=1$ con el que se acumula $\chi^{2}_{\mathrm{datos}}$.
 Si el amortiguamiento $\lambda$ crece sin reducir el objetivo, el resultado se marca como estancado; alcanzar el m\'aximo de iteraciones tampoco equivale por s\'i solo a converger.
 Cuando se suministran errores experimentales y el problema est\'a bien condicionado, la inversa de la curvatura de los datos $\alpha_{\mathrm{datos}}^{-1}$ permite estimar barras $\pm 1\sigma$ de los par\'ametros~\cite{NR}:
