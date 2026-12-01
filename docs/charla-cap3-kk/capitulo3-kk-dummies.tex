@@ -1,0 +1,319 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{setspace}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{hyperref}
+\geometry{margin=2.2cm}
+\onehalfspacing
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Capítulo 3 · Kramers--Kronig · versión para explicar}
+\fancyhead[R]{\small \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\titleformat{\section}{\large\bfseries\color{black}}{\thesection.}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection.}{0.5em}{}
+\setlist[enumerate]{leftmargin=*,itemsep=0.35em}
+\setlist[itemize]{leftmargin=*,itemsep=0.25em}
+
+\title{\textbf{Capítulo 3 para dummies}\\[0.3em]
+\large Causalidad y relaciones Kramers--Kronig\\[0.2em]
+\normalsize Guía de explicación (sin tocar la tesis)}
+\author{Lightmatter / trabajo de grado}
+\date{}
+
+\begin{document}
+\maketitle
+\noindent\textit{Esto es un guión aparte para mañana. La tesis no se modifica. El contenido sigue el capítulo~3: causalidad $\to$ analiticidad $\to$ Cauchy $\to$ partes real/imaginaria $\to$ frecuencias positivas $\to$ ventana y $\varepsilon_\infty$ $\to$ pasividad.}
+
+\tableofcontents
+\vspace{0.8em}
+\noindent\hrulefill
+
+\section*{Cómo usar este PDF mañana}
+\begin{itemize}
+\item Tiempo sugerido: \textbf{25--35~min} de pizarra + 5~min de preguntas.
+\item En cada sección hay: \textbf{(1)} la idea en una frase, \textbf{(2)} analogía, \textbf{(3)} pasos, \textbf{(4)} qué decir en voz alta.
+\item No hace falta derivar todos los detalles del contorno si el tiempo aprieta: lo imprescindible es la cadena y las dos fórmulas finales \eqref{eq:kk1} y \eqref{eq:pasiva}.
+\end{itemize}
+
+\section{La idea en una frase}
+\label{sec:idea}
+
+\paragraph{Idea.}
+Un material \emph{no puede responder a la luz antes de que la luz llegue}. Esa obviedad, escrita con matemáticas, obliga a que la parte que absorbe ($\varepsilon_2$) y la parte que dispersa ($\varepsilon_1$) no sean independientes.
+
+\paragraph{Analogía.}
+Si oyes un eco, el eco siempre llega \emph{después} del grito. Nunca antes. Si alguien te muestra una grabación donde el eco suena antes que el grito, sabes que está trucada. Kramers--Kronig es esa misma regla aplicada a $\varepsilon_1$ y $\varepsilon_2$.
+
+\paragraph{La cadena (memorízala).}
+\[
+\text{causalidad}
+\ \Rightarrow\
+\text{analiticidad arriba}
+\ \Rightarrow\
+\text{Cauchy}
+\ \Rightarrow\
+\text{partes Re/Im}
+\ \Rightarrow\
+\text{solo }\omega>0.
+\]
+
+\paragraph{Qué decir.}
+«No voy a pedir análisis complejo avanzado. Voy a justificar cada flecha en una frase y llegar a la fórmula que usa el ajuste: $\varepsilon_1$ se calcula desde $\varepsilon_2$.»
+
+\section{De la respuesta temporal a la frecuencia}
+\label{sec:tiempo}
+
+\paragraph{Idea.}
+En el tiempo, el material ``recuerda'' el campo del pasado. En frecuencia, eso se convierte en un número complejo $\hat\varepsilon(\omega)$.
+
+\paragraph{Paso 1. Polarización = suma del pasado.}
+\begin{equation}
+\mathbf{P}(t)=\int_{-\infty}^{t}\chi(t-t')\,\mathbf{E}(t')\,dt'.
+\end{equation}
+$\chi$ es la función de respuesta: cuánto ``recuerda'' el material un impulso que llegó hace $t-t'$.
+
+\paragraph{Paso 2. Causalidad.}
+El material no responde antes: $\chi(\tau)=0$ si $\tau<0$. Por eso la integral solo mira el pasado.
+
+\paragraph{Paso 3. Cambio de variable $\tau=t-t'$.}
+\begin{equation}
+\mathbf{P}(t)=\int_{0}^{\infty}\chi(\tau)\,\mathbf{E}(t-\tau)\,d\tau .
+\end{equation}
+
+\paragraph{Paso 4. Campo armónico $e^{-i\omega t}$.}
+Sale
+\begin{equation}
+\mathbf{P}(t)=\hat\chi(\omega)\,\mathbf{E}(t),\qquad
+\hat\chi(\omega)=\int_{0}^{\infty}\chi(\tau)\,e^{i\omega\tau}\,d\tau,
+\end{equation}
+y $\hat\varepsilon(\omega)=1+4\pi\hat\chi(\omega)$.
+
+\paragraph{Paso 5. Analiticidad ``arriba''.}
+Si $\omega$ se vuelve complejo $z=\omega+i\eta$ con $\eta>0$, aparece $e^{-\eta\tau}$ y la integral converge. Entonces $\hat\varepsilon(z)$ es \emph{analítica} en el semiplano superior (sin polos arriba).
+
+\paragraph{Analogía.}
+``Analítica arriba'' = la respuesta, vista en el plano complejo, no tiene ``agujeros'' por encima del eje real. Eso es lo que permite usar Cauchy después.
+
+\paragraph{Qué decir.}
+«Causalidad en el tiempo es $\chi(\tau)=0$ para $\tau<0$. Eso, al pasar a frecuencia, obliga a que $\hat\varepsilon$ sea suave (analítica) arriba del eje real.»
+
+\section{Por qué salen integrales (y no solo sumas)}
+\label{sec:integrales}
+
+\paragraph{Idea.}
+En el ajuste numérico hay sumas (datos, triángulos). En la teoría exacta hay integrales, porque el espectro es continuo y Cauchy promedio \emph{todo} el eje.
+
+\paragraph{Puente con el método.}
+Cada triángulo $\Lambda_k$ tiene su transformada
+\[
+K_k(\omega)=\frac{2}{\pi}\,\mathcal{P}\!\int_{0}^{\infty}\frac{x\,\Lambda_k(x)}{x^{2}-\omega^{2}}\,dx,
+\]
+y $\varepsilon_1=\varepsilon_\infty+\sum A_k K_k$. La suma finita del ajuste está hecha de estas integrales.
+
+\paragraph{Qué decir.}
+«Las sumas del software no reemplazan a Kramers--Kronig: las \emph{implementan}.»
+
+\section{La fórmula de Cauchy, paso a paso}
+\label{sec:cauchy}
+
+\paragraph{Idea.}
+Si una función $F$ es analítica arriba y se anula en el infinito, su valor en el eje real se escribe como un promedio (valor principal) de sus valores en el resto del eje.
+
+Sea $F(\omega)=\hat\varepsilon(\omega)-1$. Hipótesis:
+\begin{enumerate}
+\item analítica arriba;
+\item $F\to0$ cuando $|\omega|\to\infty$;
+\item regular en $\omega=0$ (los conductores se tratan aparte).
+\end{enumerate}
+
+\paragraph{Contorno (dibujo en pizarra).}
+\begin{enumerate}
+\item Eje real de $-R$ a $R$, cerrado con un semicírculo grande arriba.
+\item Alrededor del punto $\omega$ del eje: un semicírculo pequeño \emph{por encima}, para dejar $\omega$ fuera.
+\item Dentro no hay singularidades $\Rightarrow$ la integral cerrada vale 0.
+\item El arco grande $\to0$. El arco pequeño da $-i\pi F(\omega)$.
+\item Queda
+\begin{equation}
+\label{eq:cauchy-F}
+F(\omega)=\frac{1}{i\pi}\,\mathcal{P}\!\int_{-\infty}^{\infty}\frac{F(\omega')}{\omega'-\omega}\,d\omega' .
+\end{equation}
+\end{enumerate}
+
+\paragraph{$\mathcal{P}$ = valor principal.}
+Se excluye un entorno simétrico de $\omega'=\omega$ y se toma el límite. Hace falta porque el denominador se anula ahí.
+
+\paragraph{Qué decir si el tiempo aprieta.}
+«Cauchy convierte ``analítica arriba'' en una relación integral entre el valor en $\omega$ y el resto del eje. Eso es el motor matemático de Kramers--Kronig.»
+
+\section{Partes real e imaginaria}
+\label{sec:partes}
+
+\paragraph{Idea.}
+Como la respuesta en el tiempo es real, $F(-\omega)=F(\omega)^{*}$. Entonces la parte real $F_1$ es \emph{par} y la imaginaria $F_2$ es \emph{impar}. Separando \eqref{eq:cauchy-F} salen dos ecuaciones: cada parte determina a la otra.
+
+\paragraph{Mensaje clave.}
+Conocer $\varepsilon_2$ en todo el eje determina $\varepsilon_1$ (salvo una constante), y viceversa. \textbf{No son dos ajustes independientes.}
+
+\paragraph{Qué decir.}
+«Si alguien ajusta $\varepsilon_1$ y $\varepsilon_2$ por separado sin esta relación, puede violar causalidad aunque el $\chi^{2}$ baje.»
+
+\section{Solo frecuencias positivas (las fórmulas que importan)}
+\label{sec:positivas}
+
+\paragraph{Idea.}
+En el lab solo se mide $\omega>0$. Se ``pliega'' la integral de $-\infty$ a $+\infty$ usando la paridad.
+
+\paragraph{La fórmula estrella (la del análisis).}
+\begin{equation}
+\label{eq:kk1}
+\varepsilon_1(\omega)-1
+=\frac{2}{\pi}\,\mathcal{P}\!\int_{0}^{\infty}\frac{x\,\varepsilon_2(x)}{x^{2}-\omega^{2}}\,dx .
+\end{equation}
+
+\paragraph{La pareja.}
+\begin{equation}
+\label{eq:kk2}
+\varepsilon_2(\omega)=-\frac{2\omega}{\pi}\,\mathcal{P}\!\int_{0}^{\infty}\frac{\varepsilon_1(x)-1}{x^{2}-\omega^{2}}\,dx+\frac{4\pi\sigma_{\mathrm{dc}}}{\omega}.
+\end{equation}
+
+\paragraph{Término de conductor.}
+Un metal tiene $\sigma_{\mathrm{dc}}\neq0$ y $\varepsilon_2\sim 4\pi\sigma_{\mathrm{dc}}/\omega$ cerca de cero. Ese término se añade a \eqref{eq:kk2}, pero \textbf{no cambia} $\varepsilon_1$ (su integral en \eqref{eq:kk1} vale 0).
+
+\paragraph{Qué decir.}
+«En la práctica del ajuste usamos \eqref{eq:kk1}: modelamos $\varepsilon_2$ y calculamos $\varepsilon_1$. El término de conductor solo importa si hay metal con $\sigma_{\mathrm{dc}}$.»
+
+\section{La ventana finita y $\varepsilon_\infty$}
+\label{sec:ventana}
+
+\paragraph{Idea.}
+Kramers--Kronig pide todo el eje $[0,\infty)$. El experimento solo cubre $[\omega_{\min},\omega_{\max}]$. Lo que falta arriba se resume en una constante: $\varepsilon_\infty$.
+
+\paragraph{Por qué es constante.}
+Para $x\gg\omega$, $\dfrac{x}{x^{2}-\omega^{2}}\approx\dfrac{1}{x}$. La cola alta aporta
+\[
+\frac{2}{\pi}\int_{\omega_{\max}}^{\infty}\frac{\varepsilon_2(x)}{x}\,dx ,
+\]
+que no depende de $\omega$. Esa constante se llama $\varepsilon_\infty$:
+\begin{equation}
+\label{eq:eps1-window}
+\varepsilon_1(\omega)
+=\varepsilon_\infty
++\frac{2}{\pi}\,\mathcal{P}\!\int_{\omega_{\min}}^{\omega_{\max}}
+\frac{x\,\varepsilon_2(x)}{x^{2}-\omega^{2}}\,dx
++\text{(colas bajas)} .
+\end{equation}
+
+\paragraph{Práctica (sin entrar al código).}
+\begin{itemize}
+\item Si se conoce $n$ en zona transparente: $\varepsilon_\infty=n^{2}$.
+\item Con $R$ y extremo alto transparente: $n=(1+\sqrt{R})/(1-\sqrt{R})$, $\varepsilon_\infty=n^{2}$.
+\item Con $\alpha$, $k$ o $T$: la medida no fija $\varepsilon_\infty$; el valor por defecto $1$ puede dejar $n$, $R$ y la pérdida bajas.
+\end{itemize}
+
+\paragraph{Qué decir.}
+«$\varepsilon_\infty$ no es magia: es la contribución de lo que no mediste a alta frecuencia. Declararla mal desplaza $\varepsilon_1$ entero.»
+
+\section{Qué se ve en una figura}
+\label{sec:figura}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.88\textwidth]{learn-kk.jpg}
+\caption{Un pico de $\varepsilon_2$ impone la forma dispersiva de $\varepsilon_1$.}
+\end{figure}
+
+\paragraph{Cómo leerla.}
+\begin{itemize}
+\item $\varepsilon_2$: pico = absorción (modo transversal).
+\item $\varepsilon_1$: sube \emph{antes} del pico y cae \emph{después} (a menudo pasa por un mínimo negativo).
+\item Esa forma en ``S'' de $\varepsilon_1$ es la huella de \eqref{eq:kk1}.
+\end{itemize}
+
+\paragraph{Qué decir.}
+«Si en un ajuste $\varepsilon_1$ y $\varepsilon_2$ parecen dos picos sueltos, sin esa relación de lados, el par no es causal.»
+
+\section{Pasividad (lo que KK no garantiza)}
+\label{sec:pasividad}
+
+\paragraph{Idea.}
+Causal $\neq$ pasivo. Un láser puede ser causal y aún así amplificar ($\varepsilon_2<0$). Pasividad pide
+\begin{equation}
+\label{eq:pasiva}
+\varepsilon_2(\omega)\ge 0\qquad(\omega>0).
+\end{equation}
+
+\paragraph{De dónde sale, en tres líneas.}
+\begin{enumerate}
+\item Potencia entregada por unidad de volumen: $p=\mathbf{J}\cdot\mathbf{E}$.
+\item Promedio en un ciclo: $\langle p\rangle=\tfrac12\sigma_1|\mathbf{E}_0|^{2}$.
+\item Como $\sigma_1=\omega\varepsilon_2/(4\pi)$, $\langle p\rangle\propto\varepsilon_2$. Absorber $\Leftrightarrow\varepsilon_2\ge0$ $\Leftrightarrow k\ge0$.
+\end{enumerate}
+
+\paragraph{En el ajuste.}
+Con triángulos, $\varepsilon_2(\omega_k)=A_k$. Entonces $\varepsilon_2\ge0$ en todas partes $\Leftrightarrow A_k\ge0$. En el camino KK eso se impone como \textbf{cota}, no como término de $\chi^{2}$.
+
+\paragraph{Qué decir.}
+«Kramers--Kronig fija la relación entre $\varepsilon_1$ y $\varepsilon_2$. Pasividad fija el signo de $\varepsilon_2$. Hacen falta las dos.»
+
+\section{Resumen de pizarra (1 minuto)}
+\label{sec:resumen}
+
+\begin{enumerate}
+\item Causalidad: $\chi(\tau)=0$ para $\tau<0$.
+\item $\Rightarrow$ $\hat\varepsilon$ analítica arriba.
+\item $\Rightarrow$ fórmula de Cauchy.
+\item $\Rightarrow$ par Kramers--Kronig: $\varepsilon_1\leftrightarrow\varepsilon_2$.
+\item Laboratorio: solo $\omega>0$ $\Rightarrow$ \eqref{eq:kk1}.
+\item Ventana finita $\Rightarrow$ aparece $\varepsilon_\infty$.
+\item Pasividad aparte: $\varepsilon_2\ge0$.
+\end{enumerate}
+
+\section{Preguntas típicas y respuestas cortas}
+\label{sec:faq}
+
+\paragraph{«¿Por qué no ajusto $\varepsilon_1$ y $\varepsilon_2$ por separado?»}
+Porque la causalidad los acopla. Si los sueltas, puedes reproducir datos y aun así inventar un material imposible.
+
+\paragraph{«¿KK necesita el espectro infinito?»}
+Sí, en teoría. En la práctica se corta la ventana y se mete lo de arriba en $\varepsilon_\infty$ (y colas bajas).
+
+\paragraph{«¿Un metal rompe KK?»}
+No. Solo hay que tratar el término $4\pi\sigma_{\mathrm{dc}}/\omega$ con cuidado; no cambia $\varepsilon_1$.
+
+\paragraph{«¿$\varepsilon_2$ negativa es un bug?»}
+Puede ser ruido, fondo mal restado, o un material con ganancia. KK sola no lo prohíbe; la pasividad sí.
+
+\paragraph{«¿Dónde entra esto en Lightmatter?»}
+Se parametriza $\varepsilon_2=\sum A_k\Lambda_k$ y se calcula $\varepsilon_1=\varepsilon_\infty+\sum A_k K_k$ en cada evaluación. KK no es un post-proceso: es la definición de $\varepsilon_1$.
+
+\section{Guión hablado sugerido (aprox.\ 30~min)}
+\label{sec:guion}
+
+\begin{enumerate}
+\item \textbf{2~min.} Idea + analogía del eco + cadena en la pizarra.
+\item \textbf{6~min.} Tiempo $\to$ frecuencia $\to$ analiticidad (pasos 1--5).
+\item \textbf{2~min.} Por qué hay integrales.
+\item \textbf{7~min.} Cauchy en dibujo (o versión corta) + partes Re/Im.
+\item \textbf{5~min.} Fórmulas \eqref{eq:kk1}--\eqref{eq:kk2}, conductor, $\varepsilon_\infty$.
+\item \textbf{4~min.} Figura + pasividad.
+\item \textbf{2~min.} Resumen + puente: «mañana / en el método, los triángulos implementan esto».
+\item \textbf{Resto.} Preguntas.
+\end{enumerate}
+
+\vspace{1.2em}
+\noindent\hrulefill\\
+{\small\textit{Documento auxiliar. No forma parte del cuerpo de la tesis. Generado para la explicación oral del capítulo~3.}}
+
+\end{document}
