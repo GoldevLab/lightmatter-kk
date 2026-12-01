@@ -225,19 +225,6 @@ Ninguna de esas curvas es un segundo ajuste independiente.
 \label{fig:constants}
 \end{figure}
 
-\section{Borde de Tauc}
-
-El m\'etodo de Tauc~\cite{Tauc} no es una transformaci\'on universal de cualquier espectro: supone que, cerca del borde de absorci\'on, domina una transici\'on interbanda con una ley de potencia conocida. Para las formas permitidas m\'as comunes se comparan dos gr\'aficas:
-\begin{equation}
-Y_{\mathrm{directa}}(E)=[\alpha(E)E]^2,\qquad
-Y_{\mathrm{indirecta}}(E)=[\alpha(E)E]^{1/2}.
-\end{equation}
-Si una de ellas es aproximadamente lineal en el intervalo del borde, puede escribirse $Y(E)\simeq m(E-E_g)$. La brecha estimada es el corte con el eje de energ\'ia: al imponer $Y(E_g)=0$, resulta $E_g=-b/m$ si la recta se expresa como $Y=mE+b$.
-
-La implementaci\'on de este trabajo busca antes del m\'aximo de $\alpha E$ la tangente de mayor pendiente positiva en la subida de la curva transformada, y toma su intersecci\'on con el eje $E$. Solo considera puntos entre el 10\% y el 90\% del m\'aximo de $Y$; el $R^2$ se calcula por regresi\'on lineal en la franja donde $\alpha E$ est\'a entre el 5\% y el 70\% de su m\'aximo, con al menos cinco puntos. Si ambas formas son candidatas, la aplicaci\'on solo las distingue cuando una alcanza $R^2\ge0.90$ y supera a la otra por al menos 0.08; de lo contrario, informa que la asignaci\'on es ambigua u orientativa.
-
-Estas reglas son criterios num\'ericos de la aplicaci\'on, no leyes adicionales del material. Adem\'as, el c\'alculo exige que la primera energ\'ia sea al menos $0.2\,\mathrm{eV}$, que el valor inicial de $Y$ no supere el 5\% de su m\'aximo y que haya suficientes puntos para la regresi\'on. La estimaci\'on requiere que el borde est\'e cubierto y que $\alpha$ arranque cerca de cero; si la ventana corta la subida o no cumple esas condiciones, el valor debe tratarse como no determinado o como una cota, no como una segunda brecha.
-
 \section{Flujo operativo del an\'alisis}
 
 \begin{enumerate}[leftmargin=*]
@@ -284,7 +271,7 @@ $\to$ \texttt{run\_fit} $\to$ \texttt{FitReport} $\to$ gr\'aficas / JSON / CSV /
 
 \begin{description}[style=nextline,leftmargin=1.15cm]
 \item[\texttt{src/measure.rs}]
-Tipos \texttt{Measure} y \texttt{Unit}; proyecciones $Q(\varepsilon_1,\varepsilon_2)$ y sus derivadas parciales (\texttt{quantity}, \texttt{quantity\_grad}); \'optica $n,k,R$ (\texttt{optics}); siembra de $\varepsilon_2$ (\texttt{seed\_eps2}); $\varepsilon_\infty$ desde $R$ transparente (\texttt{eps\_inf\_if\_transparent}); Tauc, picos y utilidades espectrales.
+Tipos \texttt{Measure} y \texttt{Unit}; proyecciones $Q(\varepsilon_1,\varepsilon_2)$ y sus derivadas parciales (\texttt{quantity}, \texttt{quantity\_grad}); \'optica $n,k,R$ (\texttt{optics}); siembra de $\varepsilon_2$ (\texttt{seed\_eps2}); $\varepsilon_\infty$ desde $R$ transparente (\texttt{eps\_inf\_if\_transparent}); picos y utilidades espectrales.
 \item[\texttt{src/fit.rs}]
 Orquestaci\'on: parseo del espectro, \texttt{run\_fit}, informe \texttt{FitReport}, camino de banda para $\varepsilon_2$ puro, exportaci\'on y pruebas.
 \item[\texttt{src/dense.rs}]
@@ -324,7 +311,7 @@ Una vez validado el espectro (longitudes, $\omega>0$, l\'imites de puntos, unida
 \item \textbf{Modelo.} $\varepsilon_2$ es la suma de tri\'angulos; $\varepsilon_1=\varepsilon_\infty+\sum A_k K_k$ m\'as la extrapolaci\'on elegida. No se resta un fondo Drude.
 \item \textbf{Levenberg--Marquardt.} Se minimiza $\Phi$ en \texttt{dense::solve} (medidas acopladas) o en el camino de banda ($\varepsilon_2$). El paso lineal es Gauss--Jordan o Cholesky. En $R$, $\varepsilon_\infty$ no es un par\'ametro libre. Donde s\'i se ajusta ($n$ o $\varepsilon_1$), las mallas gruesas pueden congelarlo en su valor de partida para que no se intercambie con $\varepsilon_2$ donde la muestra es transparente.
 \item \textbf{Parada.} En la malla final: residuo t\'ipico dentro del ruido (mediana) y residuo m\'aximo no disparado; o $\Phi$ plano; o $\lambda$ grande; tope de $2000$ pasos.
-\item \textbf{Informe.} Se construye \texttt{FitReport}: $\varepsilon_1$, $\varepsilon_2$, $n$, $k$, $R$, p\'erdida, $\sigma_1$, $\sigma_2$, $\alpha$, $T$, Tauc si aplica, $\chi^{2}$, avisos, malla y solver usados.
+\item \textbf{Informe.} Se construye \texttt{FitReport}: $\varepsilon_1$, $\varepsilon_2$, $n$, $k$, $R$, p\'erdida, $\sigma_1$, $\sigma_2$, $\alpha$, $T$, $\chi^{2}$, avisos, malla y solver usados.
 \end{enumerate}
 
 \section{Estructuras clave en Rust}
