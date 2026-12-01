@@ -63,13 +63,6 @@ pub fn suggest(report: &FitReport, lang: Lang) -> (String, String) {
             Lang::Zh => format!("{kind}，峰在 {} {axis}", num(p.position)),
             Lang::Pt => format!("{kind}, pico em {} {axis}", num(p.position)),
         }
-    } else if let Some(g) = report.tauc_direct.or(report.tauc_indirect) {
-        match lang {
-            Lang::Es => format!("{kind}, borde cerca de {} eV", num(g)),
-            Lang::En => format!("{kind}, edge near {} eV", num(g)),
-            Lang::Zh => format!("{kind}，带边约 {} eV", num(g)),
-            Lang::Pt => format!("{kind}, borda perto de {} eV", num(g)),
-        }
     } else {
         match lang {
             Lang::Es => format!("{kind}, {} puntos", report.points_used),

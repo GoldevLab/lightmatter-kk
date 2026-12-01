@@ -8,7 +8,7 @@ use crate::dense;
 use crate::measure::{
     eps_inf_if_transparent, find_peaks, guess_eps_inf, high_end_maximum, high_end_reflectivity, integral_and_centroid,
     nm_to_ev, optics, quantity, quantity_grad,
-    roosbroeck_shockley, seed_eps2, tail_temperature, tauc_account, tauc_edge, Measure, Peak, Unit, EV_PER_CM,
+    roosbroeck_shockley, seed_eps2, tail_temperature, Measure, Peak, Unit, EV_PER_CM,
 };
 
 /// Qué se midió, en qué unidades, y lo que la física de esa medida necesita.
@@ -255,21 +255,6 @@ pub struct FitReport {
     #[serde(default)]
     pub eps_inf_note: String,
     #[serde(default)]
-    pub tauc_direct: Option<f64>,
-    #[serde(default)]
-    pub tauc_indirect: Option<f64>,
-    /// R² de la subida en (αE)² y en (αE)^½.
-    #[serde(default)]
-    pub tauc_direct_r2: Option<f64>,
-    #[serde(default)]
-    pub tauc_indirect_r2: Option<f64>,
-    /// Qué corte mostrar: direct, indirect, both, rough, o vacío.
-    #[serde(default)]
-    pub tauc_show: String,
-    /// Frase que dice cuál fórmula describe el borde.
-    #[serde(default)]
-    pub tauc_note: String,
-    #[serde(default)]
     pub integral: Option<f64>,
     #[serde(default)]
     pub centroid: Option<f64>,
@@ -334,12 +319,6 @@ impl FitReport {
             eps_inf: None,
             eps_inf_err: None,
             eps_inf_note: String::new(),
-            tauc_direct: None,
-            tauc_indirect: None,
-            tauc_direct_r2: None,
-            tauc_indirect_r2: None,
-            tauc_show: String::new(),
-            tauc_note: String::new(),
             integral: None,
             centroid: None,
             carrier_temp: None,
@@ -1788,24 +1767,6 @@ pub fn run_fit(input: &FitRequest) -> Result<FitReport, String> {
             ));
         }
     }
-    let energies: Option<Vec<f64>> = omega.iter().map(|&om| unit.energy(om)).collect();
-    let rising = absorption.last().is_some_and(|last| {
-        absorption.iter().copied().fold(f64::NEG_INFINITY, f64::max) > 0.0
-            && *last >= 0.98 * absorption.iter().copied().fold(f64::NEG_INFINITY, f64::max)
-    });
-    let (direct_edge, indirect_edge) = match (&energies, absorption.len() == omega.len()) {
-        (Some(e), true) => (tauc_edge(e, &absorption, 2.0), tauc_edge(e, &absorption, 0.5)),
-        _ => (None, None),
-    };
-    let (tauc_show, tauc_note) = tauc_account(direct_edge, indirect_edge, rising);
-    let tauc_show = tauc_show.to_string();
-    if !tauc_note.is_empty() {
-        warnings.push(tauc_note.clone());
-    }
-    let tauc_direct = direct_edge.map(|e| e.gap);
-    let tauc_indirect = indirect_edge.map(|e| e.gap);
-    let tauc_direct_r2 = direct_edge.map(|e| e.r2);
-    let tauc_indirect_r2 = indirect_edge.map(|e| e.r2);
     let drude = drude.map(|mut d| {
         d.eps_inf = base;
         d
@@ -1851,12 +1812,6 @@ pub fn run_fit(input: &FitRequest) -> Result<FitReport, String> {
         eps_inf: Some(base),
         eps_inf_err,
         eps_inf_note,
-        tauc_direct,
-        tauc_indirect,
-        tauc_direct_r2,
-        tauc_indirect_r2,
-        tauc_show,
-        tauc_note,
         mesh_used,
         solver_used,
         mesh_levels,
@@ -2442,21 +2397,7 @@ pub fn report_dat(report: &FitReport) -> String {
             p.fwhm.map(|v| format!("{v:.8}")).unwrap_or_else(|| "-".into())
         ));
     }
-    if let Some(g) = report.tauc_direct {
-        let r2 = report.tauc_direct_r2.map(|v| format!("  R2 = {v:.2}")).unwrap_or_default();
-        out.push_str(&format!("# Tauc directa = {g:.6} eV{r2}\n"));
-    }
-    if let Some(g) = report.tauc_indirect {
-        let r2 = report.tauc_indirect_r2.map(|v| format!("  R2 = {v:.2}")).unwrap_or_default();
-        out.push_str(&format!("# Tauc indirecta = {g:.6} eV{r2}\n"));
-    }
-    if !report.tauc_note.is_empty() {
-        out.push_str(&format!("# {}\n", report.tauc_note));
-    }
     for w in &report.warnings {
-        if w == &report.tauc_note {
-            continue;
-        }
         out.push_str(&format!("# {w}\n"));
     }
     let n = report.omega.len();

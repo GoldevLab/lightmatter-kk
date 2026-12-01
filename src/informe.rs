@@ -241,17 +241,6 @@ fn highlights(out: &mut String, report: &FitReport, n: &mut u32, lang: Lang) {
                 true,
             );
         }
-        if let Some(g) = report.tauc_direct {
-            let r2 = report.tauc_direct_r2.map(|v| format!(" · R² = {}", fmt(v))).unwrap_or_default();
-            kv(out, "Corte de Tauc directo", &format!("{} eV{r2}", fmt(g)), true);
-        }
-        if let Some(g) = report.tauc_indirect {
-            let r2 = report.tauc_indirect_r2.map(|v| format!(" · R² = {}", fmt(v))).unwrap_or_default();
-            kv(out, "Corte de Tauc indirecto", &format!("{} eV{r2}", fmt(g)), true);
-        }
-        if !report.tauc_note.is_empty() {
-            kv(out, "Lectura del borde", &report.tauc_note, false);
-        }
     }
     out.push_str("</tbody></table>");
     out.push_str("<p class=\"note\">Las filas en verde son las que resumen el ajuste. El resto del archivo es el detalle, punto a punto.</p>");
@@ -484,7 +473,6 @@ fn definitions(out: &mut String, report: &FitReport, section: &mut u32, lang: La
         if report.options.unit.known() {
             item(out, "α = 4π ν̃ k, en cm⁻¹. σ₁ = ν̃ ε₂ / 60 y σ₂ = ν̃ (ε∞ − ε₁) / 60, en Ω⁻¹ cm⁻¹.");
             item(out, "T y A. Con espesor d en cm y x = exp(−α d), T = (1−R)² x / (1 − R² x²) para una lámina en aire, sumando reflexiones múltiples incoherentes. A = −log₁₀(T).");
-            item(out, "Tauc. Corte de la tangente más empinada de (αE)², borde directo, o de (αE)^½, borde indirecto, antes del máximo.");
         }
     }
     out.push_str("</ul>");
@@ -565,7 +553,7 @@ fn axis_note(unit: Unit, lang: Lang) -> &'static str {
         Unit::Nm => tx(lang, "El archivo estaba en nm. Las tablas usan E = 1239,84193 / λ, en eV.", "The file was in nm. The tables use E = 1239.84193 / λ, in eV.", "文件原来是 nm。表格使用 E = 1239.84193 / λ，单位 eV。", "O arquivo estava em nm. As tabelas usam E = 1239,84193 / λ, em eV."),
         Unit::Cm => tx(lang, "El eje es el número de onda, en cm⁻¹.", "The axis is the wavenumber, in cm⁻¹.", "坐标轴是波数，单位 cm⁻¹。", "O eixo é o número de onda, em cm⁻¹."),
         Unit::Ev => tx(lang, "El eje es la energía, en eV.", "The axis is the energy, in eV.", "坐标轴是能量，单位 eV。", "O eixo é a energia, em eV."),
-        Unit::Other => tx(lang, "El eje no tiene unidad física. No hay α, conductividad ni brecha de Tauc.", "The axis has no physical unit. There is no α, conductivity, or Tauc gap.", "坐标轴没有物理单位。没有 α、电导率或 Tauc 带隙。", "O eixo não tem unidade física. Não há α, condutividade nem lacuna de Tauc."),
+        Unit::Other => tx(lang, "El eje no tiene unidad física. No hay α ni conductividad.", "The axis has no physical unit. There is no α or conductivity.", "坐标轴没有物理单位。没有 α 或电导率。", "O eixo não tem unidade física. Não há α nem condutividade."),
     }
 }
 

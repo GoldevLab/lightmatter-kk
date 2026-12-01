@@ -53,7 +53,7 @@ pub fn page(_req: FlowRequest) -> View {
                     <li>"cm⁻¹: el número de onda ya está en la unidad del cálculo."</li>
                     <li>"eV: el eje se queda en energía. El número de onda sale de E / 1.23984193×10⁻⁴."</li>
                     <li>"nm: primero pasa a eV con E = 1239.84193 / λ. En luminiscencia la intensidad se multiplica por λ²/hc, porque un intervalo de longitud de onda no es el mismo intervalo de energía. El error se transforma igual. Después del análisis el cuadro muestra esas energías, no los nanómetros originales."</li>
-                    <li>"Otra: el eje no tiene unidad física. Salen ε, n, k, R y la pérdida. No salen α, σ₁, σ₂ ni la brecha de Tauc, porque esas fórmulas necesitan cm⁻¹."</li>
+                    <li>"Otra: el eje no tiene unidad física. Salen ε, n, k, R y la pérdida. No salen α, σ₁ ni σ₂, porque esas fórmulas necesitan cm⁻¹."</li>
                 </ul>
                 <p>"Si el cociente entre la ω más alta y la más baja pasa de 20, el eje de las gráficas se dibuja en logaritmo. También puedes forzarlo con la casilla."</p>
                 {axis_warning(lang)}
@@ -98,7 +98,7 @@ pub fn page(_req: FlowRequest) -> View {
                     proof_g(lang),
                 )}
                 <p>"Fuera del rango medido hay que suponer algo, y los datos no lo fijan. Por defecto se mira la reflectividad: si el extremo bajo sigue por encima de R = 0.95, o el extremo alto no es transparente, ε₂ continúa con σ₁ constante por debajo y una caída ω⁻³ por encima. Si no, se usa la malla del trabajo de grado: un ancla extra a cada lado con coeficiente cero, y ε₂ baja en línea recta hasta cero. Una cola de conductividad constante en un aislante infla ε₂ en las primeras anclas; cortarla en un conductor deforma el borde. La tesis contempla añadir un oscilador fuera de la ventana si hace falta; esta app no ofrece ese control. La casilla de dibujar fuera del rango muestra la extrapolación: no son datos nuevos."</p>
-                <p>"Esta es la restricción variacional de Kuzmenko (2005). El triángulo es flexible: no supone que el material sea un oscilador de Lorentz, ni un Tauc–Lorentz, ni un Fano. Esos modelos siguen siendo útiles para interpretar, pero aquí no se imponen."</p>
+                <p>"Esta es la restricción variacional de Kuzmenko (2005). El triángulo es flexible: no supone que el material sea un oscilador de Lorentz, ni un Fano. Esos modelos siguen siendo útiles para interpretar, pero aquí no se imponen."</p>
                 <h3 id="eps-inf">"ε∞ — qué es, auto y cómo fijar n²"</h3>
                 <p>"ε∞ es el valor de ε₁ por encima de tu ventana de medida: junta toda la absorción a frecuencias más altas que no mediste. En la fórmula de Kramers–Kronig aparece como el fondo constante al que se suma la integral de ε₂. No es un segundo ajuste de la curva medida; es la hipótesis sobre lo que hay fuera del rango."</p>
                 <p>"En un cristal dieléctrico típico, ε∞ suele estar entre ~1 y ~10. Donde la muestra es transparente (k ≈ 0), ε₁ ≈ n², así que ε∞ ≈ n² en esa zona. Un resultado cerca de 0 o de cientos casi siempre es un artefacto del ajuste, no una constante del material."</p>
@@ -195,8 +195,6 @@ pub fn page(_req: FlowRequest) -> View {
                 <p class="formula">"T = (1−R)² x / (1 − R² x²)"</p>
                 <p class="formula">"A = −log₁₀(T)"</p>
                 <p>"A es la absorbancia decádica, la densidad óptica. No es α. Sin espesor no se inventan. Si la medida ya era T, el ajuste usa esta misma fórmula y el espesor es obligatorio."</p>
-                <h3>"Brecha de Tauc"</h3>
-                <p>"Solo con ω en cm⁻¹, eV o nm, y si la energía arranca en al menos 0.2 eV y la absorción empieza cerca de cero. Se mira (α E)², borde directo, y (α E)^½, borde indirecto. El corte es la tangente más empinada de esa curva antes del máximo, entre el 10 % y el 90 % de la altura, prolongada hasta el eje. Se muestra la fórmula que es una recta, con R² de la subida entre el 15 % y el 85 %. La otra, si no es recta, no es una segunda brecha. Si α sigue en su máximo al final de la ventana, el corte queda por encima del inicio visible del borde: la ventana cortó la subida."</p>
                 <h3>"Picos de ε₂"</h3>
                 <p>"Máximos locales cuya prominencia —la altura sobre el valle más alto a los lados— pasa del 5 % del rango de ε₂. Se listan hasta 12, con posición, ancho a media altura, área y el porcentaje de esa área sobre la suma de los picos listados. Si la mitad no se alcanza dentro de la ventana, el ancho se marca abierto. Un máximo que sigue subiendo al final del rango es el borde cortado por la ventana y no entra como pico cerrado."</p>
             </section>

@@ -434,59 +434,6 @@ fn report_button(download_href: &str, lang: Lang) -> String {
     )
 }
 
-fn push_tauc_facts(items: &mut Vec<(String, String)>, report: &FitReport, lang: Lang) {
-    let direct = report.tauc_direct;
-    let indirect = report.tauc_indirect;
-    let gap = tx(lang, "Brecha de Tauc", "Tauc gap", "Tauc 带隙", "Lacuna de Tauc");
-    let direct_cut = tx(lang, "Corte directo (Tauc)", "Direct edge (Tauc)", "直接带边（Tauc）", "Corte direto (Tauc)");
-    let indirect_cut = tx(lang, "Corte indirecto (Tauc)", "Indirect edge (Tauc)", "间接带边（Tauc）", "Corte indireto (Tauc)");
-    let rough_cut = tx(lang, "Corte de Tauc", "Tauc edge", "Tauc 带边", "Corte de Tauc");
-    let direct_gap = tx(lang, "Brecha directa (Tauc)", "Direct gap (Tauc)", "直接带隙（Tauc）", "Lacuna direta (Tauc)");
-    let indirect_gap = tx(lang, "Brecha indirecta (Tauc)", "Indirect gap (Tauc)", "间接带隙（Tauc）", "Lacuna indireta (Tauc)");
-    let directa = tx(lang, "directa", "direct", "直接", "direta");
-    let indirecta = tx(lang, "indirecta", "indirect", "间接", "indireta");
-    let rough = tx(lang, "orientativo", "indicative", "仅供参考", "indicativo");
-    match report.tauc_show.as_str() {
-        "direct" => {
-            if let Some(g) = direct {
-                items.push((gap.into(), format!("{} eV · {directa}", num(g))));
-            }
-        }
-        "indirect" => {
-            if let Some(g) = indirect {
-                items.push((gap.into(), format!("{} eV · {indirecta}", num(g))));
-            }
-        }
-        "both" => {
-            if let Some(g) = direct {
-                items.push((direct_cut.into(), format!("{} eV", num(g))));
-            }
-            if let Some(g) = indirect {
-                items.push((indirect_cut.into(), format!("{} eV", num(g))));
-            }
-        }
-        "rough" => {
-            let direct_r = report.tauc_direct_r2.unwrap_or(0.0);
-            let indirect_r = report.tauc_indirect_r2.unwrap_or(0.0);
-            if direct_r >= indirect_r {
-                if let Some(g) = direct {
-                    items.push((rough_cut.into(), format!("{} eV · {directa}, {rough}", num(g))));
-                }
-            } else if let Some(g) = indirect {
-                items.push((rough_cut.into(), format!("{} eV · {indirecta}, {rough}", num(g))));
-            }
-        }
-        _ => {
-            if let Some(g) = direct {
-                items.push((direct_gap.into(), format!("{} eV", num(g))));
-            }
-            if let Some(g) = indirect {
-                items.push((indirect_gap.into(), format!("{} eV", num(g))));
-            }
-        }
-    }
-}
-
 fn push_peak_facts(items: &mut Vec<(String, String)>, report: &FitReport, lang: Lang) {
     let top = report.peaks.iter().max_by(|a, b| a.height.partial_cmp(&b.height).unwrap_or(std::cmp::Ordering::Equal));
     if let Some((imax, ymax)) = high_end_maximum(&report.eps2) {
@@ -878,7 +825,6 @@ pub fn result_markup(source: &str, report: &FitReport, download_href: &str, lang
     if report.options.thickness_um > 0.0 {
         items.push((tx(lang, "Espesor", "Thickness", "厚度", "Espessura").to_string(), format!("{} µm", num(report.options.thickness_um))));
     }
-    push_tauc_facts(&mut items, report, lang);
     push_peak_facts(&mut items, report, lang);
     let measure_note = match measure {
         Measure::Eps2 => tx(lang, "La columna que pegaste, tratada como ε₂.", "The column you pasted, treated as ε₂.", "你粘贴的列，按 ε₂ 处理。", "A coluna que você colou, tratada como ε₂.").to_string(),
@@ -893,18 +839,18 @@ pub fn result_markup(source: &str, report: &FitReport, download_href: &str, lang
     let units_note = if unit.known() {
         tx(
             lang,
-            "<li><strong>α</strong> 4πν̃k en cm⁻¹. <strong>σ₁</strong> ν̃ε₂/60 y <strong>σ₂</strong> ν̃(ε∞ − ε₁)/60, en Ω⁻¹cm⁻¹. <strong>T</strong> y <strong>A</strong> salen si escribiste el espesor: T es la transmitancia de una lámina en aire, con las reflexiones múltiples incoherentes, y A = −log₁₀(T). <strong>Tauc</strong> Corte de la tangente más empinada de (αE)² (directa) o (αE)^½ (indirecta), antes del máximo. Se muestra la fórmula que es una recta. La otra, si no lo es, no es una segunda brecha.</li>",
-            "<li><strong>α</strong> 4πν̃k in cm⁻¹. <strong>σ₁</strong> ν̃ε₂/60 and <strong>σ₂</strong> ν̃(ε∞ − ε₁)/60, in Ω⁻¹cm⁻¹. <strong>T</strong> and <strong>A</strong> appear if you entered the thickness: T is the transmittance of a slab in air, with incoherent multiple reflections, and A = −log₁₀(T). <strong>Tauc</strong> Intercept of the steepest tangent of (αE)² (direct) or (αE)^½ (indirect), before the maximum. The formula that is a straight line is shown. The other one, if it is not, is not a second gap.</li>",
-            "<li><strong>α</strong> 为 cm⁻¹ 下的 4πν̃k。<strong>σ₁</strong> 为 ν̃ε₂/60，<strong>σ₂</strong> 为 ν̃(ε∞ − ε₁)/60，单位 Ω⁻¹cm⁻¹。若填写了厚度，则给出 <strong>T</strong> 和 <strong>A</strong>：T 是空气中薄片的透射率，含非相干多次反射，A = −log₁₀(T)。<strong>Tauc</strong> 是最大值之前 (αE)²（直接）或 (αE)^½（间接）最陡切线的截距。只显示成直线的那个公式。另一个若不是直线，就不是第二个带隙。</li>",
-            "<li><strong>α</strong> 4πν̃k em cm⁻¹. <strong>σ₁</strong> ν̃ε₂/60 e <strong>σ₂</strong> ν̃(ε∞ − ε₁)/60, em Ω⁻¹cm⁻¹. <strong>T</strong> e <strong>A</strong> aparecem se você escreveu a espessura: T é a transmitância de uma lâmina no ar, com reflexões múltiplas incoerentes, e A = −log₁₀(T). <strong>Tauc</strong> Corte da tangente mais íngreme de (αE)² (direta) ou (αE)^½ (indireta), antes do máximo. Mostra-se a fórmula que é uma reta. A outra, se não for, não é uma segunda lacuna.</li>",
+            "<li><strong>α</strong> 4πν̃k en cm⁻¹. <strong>σ₁</strong> ν̃ε₂/60 y <strong>σ₂</strong> ν̃(ε∞ − ε₁)/60, en Ω⁻¹cm⁻¹. <strong>T</strong> y <strong>A</strong> salen si escribiste el espesor: T es la transmitancia de una lámina en aire, con las reflexiones múltiples incoherentes, y A = −log₁₀(T).</li>",
+            "<li><strong>α</strong> 4πν̃k in cm⁻¹. <strong>σ₁</strong> ν̃ε₂/60 and <strong>σ₂</strong> ν̃(ε∞ − ε₁)/60, in Ω⁻¹cm⁻¹. <strong>T</strong> and <strong>A</strong> appear if you entered the thickness: T is the transmittance of a slab in air, with incoherent multiple reflections, and A = −log₁₀(T).</li>",
+            "<li><strong>α</strong> 为 cm⁻¹ 下的 4πν̃k。<strong>σ₁</strong> 为 ν̃ε₂/60，<strong>σ₂</strong> 为 ν̃(ε∞ − ε₁)/60，单位 Ω⁻¹cm⁻¹。若填写了厚度，则给出 <strong>T</strong> 和 <strong>A</strong>：T 是空气中薄片的透射率，含非相干多次反射，A = −log₁₀(T)</li>",
+            "<li><strong>α</strong> 4πν̃k em cm⁻¹. <strong>σ₁</strong> ν̃ε₂/60 e <strong>σ₂</strong> ν̃(ε∞ − ε₁)/60, em Ω⁻¹cm⁻¹. <strong>T</strong> e <strong>A</strong> aparecem se você escreveu a espessura: T é a transmitância de uma lâmina no ar, com reflexões múltiplas incoerentes, e A = −log₁₀(T).</li>",
         )
     } else {
         tx(
             lang,
-            "<li><strong>Unidades</strong> Con ω en cm⁻¹, eV o nm salen además α, σ₁, σ₂ y la brecha de Tauc. T y A piden además el espesor.</li>",
-            "<li><strong>Units</strong> With ω in cm⁻¹, eV, or nm, α, σ₁, σ₂, and the Tauc gap are also shown. T and A also need the thickness.</li>",
-            "<li><strong>单位</strong> ω 为 cm⁻¹、eV 或 nm 时，还会给出 α、σ₁、σ₂ 和 Tauc 带隙。T 和 A 还需要厚度。</li>",
-            "<li><strong>Unidades</strong> Com ω em cm⁻¹, eV ou nm também saem α, σ₁, σ₂ e a lacuna de Tauc. T e A pedem ainda a espessura.</li>",
+            "<li><strong>Unidades</strong> Con ω en cm⁻¹, eV o nm salen además α, σ₁ y σ₂. T y A piden además el espesor.</li>",
+            "<li><strong>Units</strong> With ω in cm⁻¹, eV, or nm, α, σ₁, and σ₂ are also shown. T and A also need the thickness.</li>",
+            "<li><strong>单位</strong> ω 为 cm⁻¹、eV 或 nm 时，还会给出 α、σ₁ 和 σ₂。T 和 A 还需要厚度。</li>",
+            "<li><strong>Unidades</strong> Com ω em cm⁻¹, eV ou nm também saem α, σ₁ e σ₂. T e A pedem ainda a espessura.</li>",
         )
     };
     let g_chi = tx(lang, "Suma de ((dato − modelo) / error)², solo de", "Sum of ((data − model) / error)², only for", "((数据 − 模型) / 误差)² 之和，只计", "Soma de ((dado − modelo) / erro)², só de");
