@@ -906,6 +906,72 @@ Un electr\'on r\'apido que atraviesa el material arrastra un campo coulombiano, 
 $L$ se calcula desde el par $(\varepsilon_1,\varepsilon_2)$, sin grados de libertad nuevos. Como $\varepsilon_1=\varepsilon_\infty+\sum_kA_kK_k$, un cambio de $\varepsilon_\infty$ desplaza $\varepsilon_1$ entero hacia arriba o abajo; eso mueve el punto donde $\varepsilon_1$ cruza por cero y, con \'el, la posici\'on del pico de $L$. Por eso $L$ depende de $\varepsilon_\infty$ bastante m\'as que $\varepsilon_2$. Si no se conoce $\varepsilon_\infty$ (con $\alpha$, $k$ o $T$ el valor de partida es $1$), la aplicaci\'on avisa de que $\varepsilon_1$, $R$ y $L$ salen bajas.
 
 
+\section{Para qu\'e sirve cada magnitud}
+\label{sec:para-que}
+
+Hasta aqu\'i se han definido $\hat\varepsilon$, $\hat N$, $\hat\sigma$, $R$, $\alpha$, $T$ y $L$. Son muchas, y la pregunta natural es cu\'al es ``la buena''. La respuesta corta: todas salen de la misma funci\'on $\hat\varepsilon(\omega)$, y ninguna dice algo que las dem\'as no digan. Lo que cambia es la pregunta que responde cada una y qu\'e parte de la respuesta del material se ve m\'as clara.
+
+\paragraph{Qu\'e hay realmente en el material.}
+A cada frecuencia, la respuesta del material tiene dos partes independientes: una que dispersa y refracta la luz ($\varepsilon_1$) y otra que absorbe energ\'ia ($\varepsilon_2$). Se escriben como dos n\'umeros reales, o como $(n,k)$, o como $(\sigma_1,\sigma_2)$; son formas distintas del mismo par. Por eso una magnitud no puede decir algo que el par $(\varepsilon_1,\varepsilon_2)$ no contenga.
+
+\paragraph{Una analog\'ia.}
+Es como describir una monta\~na con su altura, su pendiente o su sombra al mediod\'ia. Son tres descripciones de la misma monta\~na. Un topógrafo querr\'a la altura, un ciclista la pendiente, y un fot\'ografo la sombra. Ninguna es ``la verdadera'': cada una responde a otra pregunta.
+
+La tabla resume qu\'e pregunta responde cada magnitud y cu\'ando conviene.
+\small
+\begin{longtable}{@{}p{2.4cm}p{4.3cm}p{4.9cm}@{}}
+\toprule
+Magnitud & Pregunta que responde & Cu\'ando es la m\'as clara \\
+\midrule
+\endhead
+$\varepsilon_1$, $\varepsilon_2$ & \'Como responde el material al campo el\'ectrico, en fase y fuera de fase. & Es la respuesta ``base''. $\varepsilon_2$ marca directamente d\'onde absorbe. Las dem\'as se construyen desde aqu\'i. \\
+$n$, $k$ & Qu\'e le pasa a una onda que entra: cu\'anto se frena ($n$) y cu\'anto se apaga ($k$). & Para intuici\'on de propagaci\'on: velocidad y longitud de onda dentro del material, y apagado por ciclo. \\
+$R$ & Qu\'e fracci\'on de la luz rebota en la superficie. & Es lo que se mide directamente, sin preparar l\'amina ni conocer el espesor. Destaca bandas fuertes, como las de reststrahlen. Mezcla $n$ y $k$. \\
+$\alpha$ & A qu\'e profundidad se apaga la luz: $1/\alpha$. & Para absorciones intensas y para comparar con la escala de la muestra en cm$^{-1}$. \\
+$\sigma_1$ & Cu\'anta corriente sale en fase con el campo, es decir, cu\'anta energ\'ia se disipa. & Para comparar con transporte y conductividad. Tiene las mismas formas que $\varepsilon_2$, escaladas por $\tilde\nu$. \\
+$T$, $A$ & Cu\'anta luz atraviesa una l\'amina de espesor $d$. & Cuando la muestra es transparente y se conoce el espesor. Con absorci\'on fuerte, $T\to0$ y no se ve nada. \\
+$L$, $-\mathrm{Im}(1/\hat\varepsilon)$ & Cu\'anta energ\'ia pierde una excitaci\'on longitudinal (un electr\'on r\'apido, un plasm\'on, un fon\'on LO). & Para modos longitudinales, que aparecen donde $\varepsilon_1$ cruza cero. No se ven bien en $R$ ni en $\alpha$. \\
+\bottomrule
+\end{longtable}
+\normalsize
+
+\paragraph{Por qu\'e $\hat\varepsilon$ suele ser el punto de partida.}
+Las dem\'as magnitudes son funciones exactas de $\varepsilon_1$ y $\varepsilon_2$:
+\[
+\hat N^{2}=\hat\varepsilon,\qquad
+\alpha=\frac{2\pi\tilde\nu\,\varepsilon_2}{n},\qquad
+\sigma_1=\frac{\tilde\nu\,\varepsilon_2}{60}\ \text{(a la unidad)},\qquad
+L=\frac{\varepsilon_2}{\varepsilon_1^{2}+\varepsilon_2^{2}}.
+\]
+La de $\alpha$ sale de $k=\varepsilon_2/(2n)$ (ec.~\eqref{eq:nk-from-eps}) y de $\alpha=4\pi\tilde\nu k$: la absorci\'on se diferencia de $\varepsilon_2$ solo por el \'indice $n$. Adem\'as, la causalidad de la secci\'on~\ref{ch:kk} se formula para la respuesta lineal, y $\varepsilon$ es esa respuesta escrita de forma adimensional. Con $\sigma$ pasa lo mismo, a trav\'es de $\hat\varepsilon=1+4\pi i\hat\sigma/\omega$. La diferencia es el t\'ermino $1$ y el polo en $\omega=0$ (el t\'ermino de conductor de la ec.~\eqref{eq:kk2}), que en $\sigma$ no aparecen igual.
+
+As\'i que ninguna es ``mejor'' en sentido absoluto. $\hat\varepsilon$ es la base porque las dem\'as se leen de ella, no porque d\'e m\'as informaci\'on.
+
+\paragraph{Un ejemplo con todas.}
+Tomemos un material con $\hat\varepsilon=4+2i$ a $\tilde\nu=1000$~cm$^{-1}$, y una l\'amina de $d=1\,\mu$m. Se usan $n$, $k$, $R$, $\alpha$, $\sigma_1$, $L$ y $T$ de las f\'ormulas de esta secci\'on.
+\begin{enumerate}[leftmargin=*]
+\item $|\hat\varepsilon|=\sqrt{4^{2}+2^{2}}=4{,}472$. Entonces $n=\sqrt{(4{,}472+4)/2}=2{,}058$ y $k=\sqrt{(4{,}472-4)/2}=0{,}486$. Comprobaci\'on: $n^{2}-k^{2}=4$ y $2nk=2$.
+\item $R=\dfrac{(n-1)^{2}+k^{2}}{(n+1)^{2}+k^{2}}=\dfrac{1{,}356}{9{,}588}=0{,}141$.
+\item $\alpha=4\pi\tilde\nu k=4\pi\cdot1000\cdot0{,}486=6{,}1\times10^{3}$~cm$^{-1}$, es decir, $1/\alpha=1{,}6\,\mu$m.
+\item $\sigma_1=\tilde\nu\varepsilon_2/60=1000\cdot2/60=33\ \Omega^{-1}\mathrm{cm}^{-1}$.
+\item $L=\varepsilon_2/|\hat\varepsilon|^{2}=2/20=0{,}10$.
+\item $T=\dfrac{(1-R)^{2}x}{1-R^{2}x^{2}}$ con $x=e^{-\alpha d}=e^{-0{,}61}=0{,}543$: $T=0{,}40$.
+\end{enumerate}
+Un mismo material da 14\,\% de luz reflejada, una penetraci\'on de $1{,}6\,\mu$m, $33\ \Omega^{-1}\mathrm{cm}^{-1}$ y 40\,\% de transmisi\'on en la l\'amina. Son seis n\'umeros para un solo material. Ninguno sobra: cada uno responde a una pregunta distinta.
+
+Ahora cambiemos solo $\hat\varepsilon$ a $0+0{,}5i$, es decir, $\varepsilon_1=0$ (cruce por cero, zona de modo longitudinal): $n=k=0{,}5$, $R=0{,}20$, $\alpha=6{,}3\times10^{3}$~cm$^{-1}$, $\sigma_1=8{,}3$ y $L=2{,}0$.
+\emph{La funci\'on de p\'erdida se multiplica por veinte}, mientras que $R$ apenas sube de $0{,}14$ a $0{,}20$ y $\sigma_1$ baja. Por eso $L$ es la magnitud que delata un modo longitudinal: est\'a hecha para verlo, y $R$ o $\alpha$ no.
+
+\paragraph{Cu\'al mirar, seg\'un la pregunta.}
+\begin{itemize}[leftmargin=*]
+\item \emph{Absorci\'on y posici\'on de los modos transversales:} $\varepsilon_2$ (o $\alpha$, si se quiere la escala de profundidad).
+\item \emph{Modos longitudinales (LO, plasm\'on):} $L$, que tiene picos donde $\varepsilon_1$ cruza cero.
+\item \emph{Lo que se mide directamente en una superficie:} $R$. El programa ajusta $R$ y deriva las dem\'as desde $(\varepsilon_1,\varepsilon_2)$.
+\item \emph{Transporte, o comparar con conductividad:} $\sigma_1$.
+\item \emph{Muestra transparente de espesor conocido:} $T$ o $A$.
+\end{itemize}
+Hay una advertencia que sale del propio modelo. Las medidas que no ven $\varepsilon_1$ directamente, como $\alpha$, $k$ o $T$, no fijan la parte real por encima de la ventana: por eso la aplicaci\'on fija $\varepsilon_\infty=1$ en ellas y avisa de que $n$, $R$ y $L$ pueden salir bajas (secci\'on~\ref{sec:eps-inf}). La medida que pides condiciona lo que se puede concluir.
+
 \chapter{Causalidad y relaciones Kramers--Kronig}
 \label{ch:kk}
 
