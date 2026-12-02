@@ -1,0 +1,138 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{longtable}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\geometry{margin=2.2cm}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Fly.io billing · org personal Gravitad}
+\fancyhead[R]{\small \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\title{\textbf{Billing Fly.io}\\[0.25em]
+\large Apps en marcha (sin Lightmatter ni YouTubeText)}
+\author{Org personal: Gravitad · snapshot 2~dic~2026}
+\date{}
+\begin{document}
+\maketitle
+\noindent\textit{Estimación con la tabla pública de precios de Fly.io (base \texttt{iad}/30~días). Otras regiones suelen salir un poco más caras. No incluye egress (tráfico saliente). Excluidas a petición: \texttt{lightmatter-kk} y \texttt{youtubetotext}.}
+
+\section{Cómo cobra Fly}
+\begin{itemize}[leftmargin=*]
+\item \textbf{Machines encendidas:} por segundo (CPU + RAM).
+\item \textbf{Machines paradas:} solo el rootfs ($\sim \$0{,}15$/GB·mes).
+\item \textbf{Volúmenes:} $\$0{,}15$/GB·mes aunque la máquina esté parada o el volumen esté suelto.
+\item \textbf{IPv4 compartida + IPv6:} gratis. IPv4 dedicada: $\$2$/mes (aquí no hay).
+\item Org personal: suele haber $\$5$/mes de crédito Free plan si hay tarjeta.
+\end{itemize}
+
+Precios de referencia (Ashburn \texttt{iad}, 30 días siempre encendido):
+\begin{center}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Preset & Precio / mes \\
+\midrule
+\texttt{shared-cpu-1x} 512~MB & $\$3{,}69$ \\
+\texttt{shared-cpu-1x} 1~GB & $\$6{,}70$ \\
+\texttt{shared-cpu-2x} 2~GB & $\$13{,}39$ \\
+\texttt{performance-1x} 2~GB & $\$33{,}00$ \\
+Volumen & $\$0{,}15$/GB \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Inventario (sin Lightmatter / YouTubeText)}
+
+{\small
+\begin{longtable}{@{}p{3.6cm}p{2.0cm}p{4.6cm}p{1.6cm}r@{}}
+\toprule
+App & Estado & Máquinas & Volúmenes & Est.\ / 30~d$^{*}$ \\
+\midrule
+\endfirsthead
+\toprule
+App & Estado & Máquinas & Volúmenes & Est.\ / 30~d$^{*}$ \\
+\midrule
+\endhead
+\texttt{timelock-knrt} & 2 started & 2$\times$ \texttt{performance-1x} 2~GB (\texttt{iad}+\texttt{cdg}) & 2$\times$1~GB & $\$66$--$75$ + $\$0{,}30$ \\
+\texttt{orionchain-evm-blockchain} & 4 started & 1$\times$ \texttt{shared-2x} 2~GB + 3$\times$ \texttt{shared-1x} 1~GB (\texttt{dfw}) & 4$\times$10~GB & $\$33$--$35$ + $\$6{,}00$ \\
+\texttt{orionchain-explorer-db} & started (Postgres) & 1$\times$ \texttt{shared-2x} 2~GB (\texttt{dfw}) & 3~GB & $\$13{,}40$ + $\$0{,}45$ \\
+\texttt{koolinart} & started & 1$\times$ \texttt{shared-2x} 512~MB (\texttt{ams}) & 1~GB & $\$5$--$8$ + $\$0{,}15$ \\
+\texttt{orionchain-bots} & started & 1$\times$ \texttt{shared-1x} 512~MB (\texttt{gru}) & 1~GB & $\$4$--$5$ + $\$0{,}15$ \\
+\texttt{orionchain-dex} & started & 1$\times$ \texttt{shared-1x} 512~MB (\texttt{dfw}) & 1~GB & $\$3{,}7$--$4{,}5$ + $\$0{,}15$ \\
+\texttt{orionchain-block-explorer} & started & 1$\times$ \texttt{shared-1x} 512~MB (\texttt{dfw}) & --- & $\$3{,}7$--$4{,}5$ \\
+\texttt{koolinart-token} & stopped & 1$\times$ \texttt{shared-1x} 512~MB (\texttt{iad}) & 1~GB & $\$0{,}2$--$0{,}5$ + $\$0{,}15$ \\
+\bottomrule
+\end{longtable}
+}
+
+\noindent{\small $^{*}$Solo compute + discos. Sin egress. Rangos cubren variación regional.}
+
+\section{Orden de magnitud del mes}
+Solo estas apps: \textbf{aprox.\ $\$130$--$150$/mes} de compute+discos, más tráfico saliente.
+
+Lo que más pesa:
+\begin{enumerate}[leftmargin=*]
+\item \textbf{\texttt{timelock-knrt}} ($\sim$mitad del total): dos máquinas \texttt{performance}.
+\item \textbf{\texttt{orionchain-evm-blockchain}}: cuatro nodos + \textbf{40~GB} de disco.
+\item \textbf{\texttt{orionchain-explorer-db}}: Postgres \texttt{shared-2x} 2~GB.
+\end{enumerate}
+
+\section{Detalle por app}
+
+\subsection{\texttt{timelock-knrt}}
+Dos Machines \texttt{performance-1x} / 2048~MB en \texttt{iad} y \texttt{cdg}, ambas \texttt{started}, con volumen \texttt{uploads} de 1~GB cada una. Host: \texttt{timelock-knrt.fly.dev}.
+
+\subsection{\texttt{orionchain-evm-blockchain}}
+Cuatro Machines en \texttt{dfw}:
+\begin{itemize}[leftmargin=*]
+\item \texttt{polished-river-7115} (grupo \texttt{app}): \texttt{shared-cpu-2x} / 2048~MB + vol 10~GB.
+\item \texttt{orion-peer-1}, \texttt{orion-peer-2}, \texttt{orion-peer-3}: \texttt{shared-cpu-1x} / 1024~MB + vol 10~GB cada una.
+\end{itemize}
+\texttt{orion-peer-3} se creó hace pocas horas: suma $\sim\$6{,}70$/mes + $\$1{,}50$ de volumen.
+
+\subsection{\texttt{orionchain-explorer-db}}
+Postgres Flex \texttt{17.2} (hay update a \texttt{17.7}), Machine \texttt{shared-cpu-2x} / 2048~MB, volumen \texttt{pg\_data} 3~GB. Checks: 2/3 (uno \textbf{critical}). Solo IP privada (correcto para DB).
+
+\subsection{\texttt{koolinart}}
+Una Machine \texttt{shared-cpu-2x} / 512~MB en \texttt{ams}, volumen SQLite 1~GB.
+
+\subsection{\texttt{orionchain-bots} / \texttt{dex} / \texttt{block-explorer}}
+Una Machine \texttt{shared-cpu-1x} / 512~MB cada una (\texttt{gru}, \texttt{dfw}, \texttt{dfw}). Bots y dex llevan 1~GB de volumen; el explorer no.
+
+\subsection{\texttt{koolinart-token}}
+App \texttt{suspended}, Machine \texttt{stopped}. Casi no gasta CPU; el volumen de 1~GB \emph{sí} se cobra.
+
+\section{Avisos}
+\begin{itemize}[leftmargin=*]
+\item \texttt{orionchain-explorer-db}: check critical + imagen Postgres desactualizada.
+\item Volúmenes se cobran aunque la app esté suspended.
+\item El egress no está en esta tabla: $\$0{,}02$/GB (NA/EU) o $\$0{,}04$/GB (APAC/SA) según región de salida.
+\end{itemize}
+
+\section{Dónde ver la factura exacta}
+\begin{center}
+\url{https://fly.io/dashboard/personal/billing}
+\end{center}
+Upcoming invoice / Cost Explorer dan el desglose real del período.
+
+\section*{Ideas de recorte (si se quiere bajar la factura)}
+\begin{enumerate}[leftmargin=*]
+\item \texttt{timelock-knrt}: dejar una sola región, o bajar de \texttt{performance} a \texttt{shared} $\to$ puede ahorrar $\sim\$30$--$50$/mes.
+\item \texttt{orionchain-evm}: apagar un peer de prueba $\to$ $\sim\$8$/mes (Machine+vol).
+\item Destruir volúmenes de apps que ya no uses (\texttt{koolinart-token} si no vuelve).
+\item Auto-stop en apps web con poco tráfico (no aplica bien a blockchain/bots 24/7).
+\end{enumerate}
+
+\vspace{1em}
+\noindent\hrulefill\\
+{\small\textit{Documento auxiliar. Snapshot de \texttt{fly apps/machines/volumes} el 2~dic~2026. Precios según \url{https://fly.io/docs/about/pricing/}.}}
+
+\end{document}
